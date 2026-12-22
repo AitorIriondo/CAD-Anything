@@ -93,6 +93,10 @@ class Camera:
         return {"location_mm": self.pos.tolist(), "matrix": Rcw.tolist(), "fov_x_deg": math.degrees(2 * math.atan(self.w / 2 / self.f)),
                 "resolution": [self.w, self.h], "shift": [(self.w / 2 - self.cx) / self.w, (self.cy - self.h / 2) / self.w]}
 
+    def projection(self):
+        """dict for projected materials (materials kind "projected"): how this camera maps world mm to pixels."""
+        return {"pos": self.pos.tolist(), "R": self.R.tolist(), "f": self.f, "cx": self.cx, "cy": self.cy, "w": self.w, "h": self.h}
+
     # ------------------------------------------------------------------ fitting
     @staticmethod
     def fit(cam, points, pixels, fit_focal=True, fit_roll=True, fixed_pos=None):

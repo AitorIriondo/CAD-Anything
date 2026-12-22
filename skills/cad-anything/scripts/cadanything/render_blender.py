@@ -25,7 +25,7 @@ from pathlib import Path
 import numpy as np
 
 from .camera import Camera
-from .materials import used
+from .materials import used, get
 from .mesh import triangles
 
 SCRIPT = Path(__file__).resolve().parent / "blender_scene.py"
@@ -104,6 +104,14 @@ def write_bundle(model, folder, camera=None, lights=None, world=None, size=(1600
         arrays[f"v{i}"] = (L / 1000.0).astype(np.float32)
         arrays[f"f{i}"] = F.astype(np.int32)
         M = np.eye(4); M[:3, :3] = R; M[:3, 3] = c / 1000.0
+        mat = get(p.material)
+        if mat.get("kind") == "projected":                # UVs: where the photo's camera saw each vertex
+            pc = mat["camera"]
+            Cc = (V - np.asarray(pc["pos"])) @ np.asarray(pc["R"]).T
+            z = np.maximum(Cc[:, 2], 1e-6)
+            u = (pc["cx"] + pc["f"] * Cc[:, 0] / z) / pc["w"]
+            v = 1.0 - (pc["cy"] + pc["f"] * Cc[:, 1] / z) / pc["h"]
+            arrays[f"uv{i}"] = np.stack([u, v], 1).astype(np.float32)
         parts.append({"i": i, "label": p.label, "material": p.material, "matrix": M.tolist()})
     np.savez_compressed(folder / "parts.npz", **arrays)
     P = np.concatenate([arrays[k] for k in arrays if k.startswith("v")]) if arrays else np.zeros((1, 3))

@@ -8,4 +8,5 @@ examples/*/out/*.step
 examples/*/out/*.glb
 examples/*/out/*.png
 examples/*/out/calib.*
+examples/*/out/texture.*
 !examples/*/out/drawings/*.png

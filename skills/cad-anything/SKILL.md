@@ -67,6 +67,20 @@ Then `Camera.look(...)`, and every mark becomes a point: `ground_point(u, v, z)`
 `plane_point(u, v, point, normal)` on a wall or table, `height_at` for a vertical edge. `Camera.fit` refines a
 camera on known model points and reports the reprojection error.
 
+**A regular grid is the best ruler** (pegboard holes, tiles, a perforated sheet, a calibration board):
+`grid.detect_dots` + `grid.fit_grid` index hundreds of points; fit one camera to all of them with each panel's
+origin free (`Camera.fit`, or a joint least squares as in `examples/workshop/measure.py`). Fit each panel of a board on
+its own (`grid.row_residuals` shows a seam as a jump). Roll and a panel's own rotation trade against each other:
+set roll from vertical edges. The grid's pitch in mm still comes from known sizes.
+
+**Many objects at once: masks.** For a cluttered scene, outline objects with a segmenter instead of by hand:
+`scripts/segment_sam3.py photo.jpg outlines.json "pliers" "spray can" "tool" ...` (SAM 3, optional, its own
+environment and GPU). Ask specific words first, then general ones; merge duplicates (a detection mostly inside one
+already kept). Keep the JSON with the example, so the build does not need the segmenter. Then
+`frommask.extrude_on_plane` (flat things on a wall or board), `frommask.lathe_standing` / `lathe_at_depth` (round
+things standing or hanging) and `frommask.box_standing` turn each mask into a solid at its measured place. Where two
+outlines overlap, put the smaller in front; a thing whose foot is hidden stands at the back of its top.
+
 Write every mark into a `measure.py` with a comment saying what it is, and write the results to a JSON file.
 Measure plants and soft things too: trace each visible leaf (base, tip, width) and place it at its plant's depth
 (`library.plants.traced_plant`).
@@ -97,6 +111,11 @@ GPU when there is one) from the source's own camera; `overlay.side_by_side` puts
 Calibrate the light level on matt patches (`overlay.exposure_offset`, the median stop difference) instead of by
 eye; use the Standard view transform for photo matching. Light from the real sources (shadows show where they are).
 Then list what still differs, fix one group of things per round, and say when a change made something worse.
+
+**Colour from the photo** for faces the camera saw head on: `phototex.albedo_texture` divides out the light
+(measured on a surface of one colour, a pegboard or a painted wall) and reduces every object's print to its colour
+patches, so no label or logo is readable; then `materials.define(name, "projected", rgb, image=..., camera=
+cam.projection())`. Faces the photo never saw (sides, backs) get the sampled `rgb`. Exports keep `rgb`.
 
 ## 7. Deliver
 

@@ -8,6 +8,10 @@ patterns, concrete, leaves, metals, glass, light-emitting shades) from `kind` an
 
 Colours are sRGB 0-255 as read from a photo (sample a matt, evenly lit area). `scale_mm` is the size of one repeat
 of a pattern on the object (a plank, a weave cell, a rug motif).
+
+kind "projected" takes its colour from an image seen by a camera (the source photo, de-lit and filtered by
+cadanything.phototex): settings image=<path>, camera=<Camera.blender_projection() dict>, plus rough. Use it for faces
+the photo saw head on (things on a wall, fronts of boxes); exports and the fast renderer use `rgb`.
 """
 from __future__ import annotations
 
@@ -15,7 +19,7 @@ import colorsys
 import hashlib
 
 KINDS = ("plain", "wood", "fabric", "velvet", "leather", "rattan", "rug", "metal", "brushed", "glass", "frosted",
-         "mirror", "ceramic", "plaster", "concrete", "leaf", "plastic", "rubber", "emit", "paper", "screen", "terrazzo")
+         "mirror", "ceramic", "plaster", "concrete", "leaf", "plastic", "rubber", "emit", "paper", "screen", "terrazzo", "projected")
 
 MATERIALS = {
     "white":        dict(kind="plastic", rgb=(236, 236, 232), rough=0.45),

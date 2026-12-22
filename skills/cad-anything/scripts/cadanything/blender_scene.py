@@ -87,9 +87,14 @@ def use_gpu():
 
 # ---------------------------------------------------------------------------------------------- materials
 def node(nt, kind, **inputs):
+    """A shader node; keywords set its properties (operation, data_type) first, then its input sockets."""
     n = nt.nodes.new(kind)
     for k, v in inputs.items():
-        n.inputs[k].default_value = v
+        if k in ("operation", "data_type", "blend_type", "interpolation"):
+            setattr(n, k, v)
+    for k, v in inputs.items():
+        if k not in ("operation", "data_type", "blend_type", "interpolation"):
+            n.inputs[k].default_value = v
     return n
 
 
@@ -118,6 +123,9 @@ def bump(nt, bsdf, height_socket, strength=0.2, distance=0.002):
     b = node(nt, "ShaderNodeBump", Strength=strength, Distance=distance)
     nt.links.new(height_socket, b.inputs["Height"])
     nt.links.new(b.outputs["Normal"], bsdf.inputs["Normal"])
+
+
+IMAGES = {}
 
 
 def make_material(name, M):
@@ -301,6 +309,31 @@ def make_material(name, M):
             I["Emission Color"].default_value = lin(M.get("glow", (40, 60, 90))); I["Emission Strength"].default_value = M["strength"]
     elif kind == "plastic":
         I["Specular IOR Level"].default_value = 0.5
+    elif kind == "projected":                            # colour from the photo through the part's UVs
+        img = IMAGES.get(M["image"])
+        if img is None:
+            img = IMAGES[M["image"]] = bpy.data.images.load(M["image"])
+        tx = node(nt, "ShaderNodeTexImage"); tx.image = img; tx.extension = "EXTEND"; tx.interpolation = "Cubic"
+        uvn = node(nt, "ShaderNodeUVMap")
+        nt.links.new(uvn.outputs["UV"], tx.inputs["Vector"])
+        # the photo saw only faces turned toward its camera: elsewhere (sides, backs) use the sampled colour
+        geo = node(nt, "ShaderNodeNewGeometry")
+        cpos = node(nt, "ShaderNodeCombineXYZ", X=M["camera"]["pos"][0] / 1000, Y=M["camera"]["pos"][1] / 1000,
+                    Z=M["camera"]["pos"][2] / 1000)
+        to_cam = node(nt, "ShaderNodeVectorMath", operation="SUBTRACT")
+        nt.links.new(cpos.outputs["Vector"], to_cam.inputs[0]); nt.links.new(geo.outputs["Position"], to_cam.inputs[1])
+        nrm = node(nt, "ShaderNodeVectorMath", operation="NORMALIZE"); nt.links.new(to_cam.outputs["Vector"], nrm.inputs[0])
+        dot = node(nt, "ShaderNodeVectorMath", operation="DOT_PRODUCT")
+        nt.links.new(nrm.outputs["Vector"], dot.inputs[0]); nt.links.new(geo.outputs["True Normal"], dot.inputs[1])
+        ramp = node(nt, "ShaderNodeMapRange", **{"From Min": 0.30, "From Max": 0.60})
+        nt.links.new(dot.outputs["Value"], ramp.inputs["Value"])
+        mix = node(nt, "ShaderNodeMix", data_type="RGBA")
+        mix.inputs[6].default_value = lin(rgb)
+        nt.links.new(ramp.outputs["Result"], mix.inputs["Factor"])
+        nt.links.new(tx.outputs["Color"], mix.inputs[7])
+        nt.links.new(mix.outputs[2], I["Base Color"])
+        I["Specular IOR Level"].default_value = M.get("spec", 0.35)
+        I["Metallic"].default_value = M.get("metallic", 0.0)
     if M.get("alpha") is not None:
         I["Alpha"].default_value = M["alpha"]
     nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
@@ -323,6 +356,10 @@ def build_parts(clay=False):
         me.polygons.add(len(F)); me.polygons.foreach_set("loop_start", np.arange(0, F.size, 3))
         me.polygons.foreach_set("use_smooth", np.ones(len(F), bool))
         me.update(calc_edges=True); me.validate(clean_customdata=False)
+        if f"uv{p['i']}" in DATA.files:
+            UV = DATA[f"uv{p['i']}"]
+            vi = np.zeros(len(me.loops), np.int32); me.loops.foreach_get("vertex_index", vi)
+            me.uv_layers.new(name="UVMap").data.foreach_set("uv", UV[vi].ravel())
         ob = bpy.data.objects.new(p["label"][:60], me)
         ob.matrix_world = Matrix(p["matrix"])
         ob.data.materials.append(mats[p["material"]])

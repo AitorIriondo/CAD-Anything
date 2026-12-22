@@ -72,9 +72,10 @@ flowchart LR
 | example | source | what it shows |
 |---|---|---|
 | [living-room](examples/living-room/) | one photo | single-view metrology: horizon from floor boards, focal length from a circle and a square, scale from four typical sizes with two hold-out checks, traced plants, light calibrated on matt patches |
+| [workshop](examples/workshop/) | one photo | a pegboard as the ruler: 778 holes fit the camera to 1.7 px, A4 and a 50-tooth chainring give the 32 mm hole pitch, the TV comes out 50.1 in; 176 objects outlined by SAM 3 text prompts and turned into solids; colours from the de-lit photo with all print removed |
 
-More examples (a workshop wall, an open-plan office, a tiny house from a video, a parking lot from a text
-description) are being added.
+More examples (an open-plan office, a tiny house from a video, a parking lot from a text description) are being
+added.
 
 ## How well it works
 
@@ -88,6 +89,15 @@ Living room, one photo of 4500 × 8000:
 | board rows | 218 mm apart, seven times over |
 | model edges vs photo edges | median 4 px; 63 % within 8 px |
 | light | seven matt patches within ±0.4 stops after calibration |
+
+Workshop, one photo of 4576 × 3432:
+
+| | |
+|---|---|
+| camera | f = 6787 px (a 50 mm lens) from 778 pegboard holes on four panels, median error 1.7 px |
+| hole pitch | 32.0 mm ± 1.5 % from an A4 sheet and a 50-tooth chainring (teeth counted in the photo) |
+| hold-out checks | TV 50.1 in; fire extinguisher 300 mm (1-2 kg units: 280-400) |
+| model edges vs photo edges | median 4 px; 73 % within 8 px (80 % for the boards and what hangs on them) |
 
 These numbers come from one photo with no tape measure: the scale rests on typical sizes, and the README of each example
 says how far that goes.
@@ -106,11 +116,15 @@ says how far that goes.
 | `materials` | named finishes used by every renderer and exporter |
 | `check` | penetration, floating and support checks |
 | `overlay` | the model over the photo, edge agreement, exposure matching |
+| `grid` | dots of a regular grid (pegboard holes, tiles) found, indexed and fitted |
+| `frommask` | solids from object masks: extruded on a plane, turned, boxes, at their measured place |
+| `phototex` | photo colour for rendered faces: light divided out, print reduced to colour patches |
 | `render_fast`, `render_blender` | numpy check renders; Blender Cycles renders through its Python API |
 | `drawing` | A3 engineering drawings from the solids |
 | `mesh` | tessellation; STEP, GLB, STL export |
 
-Tests: `python -m unittest discover tests`.
+Tests: `python -m unittest discover tests`. `scripts/segment_sam3.py` outlines objects from text prompts with SAM 3
+(optional).
 
 ## Credits and licence
 
