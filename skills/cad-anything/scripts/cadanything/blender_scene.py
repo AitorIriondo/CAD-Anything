@@ -134,9 +134,12 @@ def make_material(name, M):
     I["Roughness"].default_value = rough
     if kind in ("metal", "brushed", "mirror"):
         I["Metallic"].default_value = 1.0
+        if M.get("hammer"):
+            vo = node(nt, "ShaderNodeTexVoronoi", Scale=1000.0 / M["hammer"]); nt.links.new(tex_coords(nt), vo.inputs["Vector"])
+            bump(nt, bsdf, vo.outputs["Distance"], M.get("hammer_strength", 0.35), 0.003)
     if kind == "wood":
         v = tex_coords(nt, (scale * 0.15, scale, scale))
-        w = node(nt, "ShaderNodeTexWave", Scale=2.2, Distortion=6.0, Detail=4.0)
+        w = node(nt, "ShaderNodeTexWave", Scale=M.get("ring_scale", 1.4), Distortion=M.get("distortion", 9.0), Detail=6.0)
         w.wave_type = "RINGS"; w.rings_direction = "X"
         nt.links.new(v, w.inputs["Vector"])
         fib = node(nt, "ShaderNodeTexNoise", Scale=60.0, Detail=6.0)
@@ -144,12 +147,22 @@ def make_material(name, M):
         nt.links.new(v2, fib.inputs["Vector"])
         ramp = nt.nodes.new("ShaderNodeValToRGB")
         ramp.color_ramp.elements[0].color = lin(rgb2); ramp.color_ramp.elements[1].color = lin(rgb)
-        ramp.color_ramp.elements[0].position = 0.15; ramp.color_ramp.elements[1].position = 0.75
+        ramp.color_ramp.elements[0].position = M.get("ramp_lo", 0.15); ramp.color_ramp.elements[1].position = M.get("ramp_hi", 0.75)
         add = node(nt, "ShaderNodeMath"); add.operation = "MULTIPLY_ADD"
         nt.links.new(fib.outputs["Fac"], add.inputs[0]); add.inputs[1].default_value = 0.25
         nt.links.new(w.outputs["Fac"], add.inputs[2])
         nt.links.new(add.outputs[0], ramp.inputs["Fac"])
-        nt.links.new(ramp.outputs["Color"], I["Base Color"])
+        col_out = ramp.outputs["Color"]
+        if M.get("board_var"):                    # every part (board, plank, slat) its own shade
+            oi = nt.nodes.new("ShaderNodeObjectInfo")
+            hsv = nt.nodes.new("ShaderNodeHueSaturation")
+            mr = node(nt, "ShaderNodeMapRange")
+            mr.inputs["To Min"].default_value = 1 - M["board_var"]; mr.inputs["To Max"].default_value = 1 + M["board_var"]
+            nt.links.new(oi.outputs["Random"], mr.inputs["Value"])
+            nt.links.new(mr.outputs["Result"], hsv.inputs["Value"])
+            nt.links.new(col_out, hsv.inputs["Color"])
+            col_out = hsv.outputs["Color"]
+        nt.links.new(col_out, I["Base Color"])
         bump(nt, bsdf, add.outputs[0], 0.08, 0.0006)
         I["Coat Weight"].default_value = M.get("coat", 0.15)
     elif kind in ("fabric", "velvet", "leather"):
@@ -196,6 +209,40 @@ def make_material(name, M):
             nt.links.new(ch.outputs["Fac"], mul.inputs[0]); nt.links.new(n.outputs["Fac"], mul.inputs[1])
             th = node(nt, "ShaderNodeMath"); th.operation = "GREATER_THAN"; th.inputs[1].default_value = M.get("threshold", 1.05)
             nt.links.new(mul.outputs[0], th.inputs[0]); fac = th.outputs[0]
+        elif pat == "grid_dashes":                 # a dark dash in every cell of a grid, edges jittered by noise
+            cx, cy = M.get("cell_x_mm", 22.0), M.get("cell_y_mm", 60.0)
+            tc = nt.nodes.new("ShaderNodeTexCoord")
+            nz = node(nt, "ShaderNodeTexNoise", Scale=M.get("jitter_scale", 18.0), Detail=3.0)
+            nt.links.new(tc.outputs["Object"], nz.inputs["Vector"])
+            jit = node(nt, "ShaderNodeVectorMath"); jit.operation = "SCALE"; jit.inputs["Scale"].default_value = M.get("jitter", 0.012)
+            nt.links.new(nz.outputs["Color"], jit.inputs[0])
+            pos = node(nt, "ShaderNodeVectorMath"); pos.operation = "ADD"
+            nt.links.new(tc.outputs["Object"], pos.inputs[0]); nt.links.new(jit.outputs[0], pos.inputs[1])
+            sc = node(nt, "ShaderNodeVectorMath"); sc.operation = "MULTIPLY"; sc.inputs[1].default_value = (1000.0 / cx, 1000.0 / cy, 1.0)
+            nt.links.new(pos.outputs[0], sc.inputs[0])
+            fr = node(nt, "ShaderNodeVectorMath"); fr.operation = "FRACTION"; nt.links.new(sc.outputs[0], fr.inputs[0])
+            sep = nt.nodes.new("ShaderNodeSeparateXYZ"); nt.links.new(fr.outputs[0], sep.inputs[0])
+            def band(sock, lo, hi):
+                g1 = node(nt, "ShaderNodeMath"); g1.operation = "GREATER_THAN"; g1.inputs[1].default_value = lo; nt.links.new(sock, g1.inputs[0])
+                g2 = node(nt, "ShaderNodeMath"); g2.operation = "LESS_THAN"; g2.inputs[1].default_value = hi; nt.links.new(sock, g2.inputs[0])
+                mu_ = node(nt, "ShaderNodeMath"); mu_.operation = "MULTIPLY"; nt.links.new(g1.outputs[0], mu_.inputs[0]); nt.links.new(g2.outputs[0], mu_.inputs[1])
+                return mu_.outputs[0]
+            dw, dl = M.get("dash_w", 0.5), M.get("dash_l", 0.65)
+            bx_ = band(sep.outputs["X"], 0.5 - dw / 2, 0.5 + dw / 2); by_ = band(sep.outputs["Y"], 0.5 - dl / 2, 0.5 + dl / 2)
+            mu = node(nt, "ShaderNodeMath"); mu.operation = "MULTIPLY"
+            nt.links.new(bx_, mu.inputs[0]); nt.links.new(by_, mu.inputs[1]); fac = mu.outputs[0]
+        elif pat == "dashes":                     # short dark dashes in columns, running along local y
+            dl = 1000.0 / max(M.get("dash_mm", 45.0), 1.0)
+            vd = tex_coords(nt, (scale, dl, dl))
+            w = node(nt, "ShaderNodeTexWave", Scale=1.0, Distortion=1.5, Detail=2.0); w.wave_type = "BANDS"; w.bands_direction = "X"
+            nt.links.new(tex_coords(nt, (scale, scale, scale)), w.inputs["Vector"])
+            n = node(nt, "ShaderNodeTexNoise", Scale=1.0, Detail=1.0, Roughness=0.3); nt.links.new(vd, n.inputs["Vector"])
+            a1 = node(nt, "ShaderNodeMath"); a1.operation = "GREATER_THAN"; a1.inputs[1].default_value = M.get("column", 0.55)
+            nt.links.new(w.outputs["Fac"], a1.inputs[0])
+            a2 = node(nt, "ShaderNodeMath"); a2.operation = "GREATER_THAN"; a2.inputs[1].default_value = M.get("threshold", 0.48)
+            nt.links.new(n.outputs["Fac"], a2.inputs[0])
+            mu = node(nt, "ShaderNodeMath"); mu.operation = "MULTIPLY"
+            nt.links.new(a1.outputs[0], mu.inputs[0]); nt.links.new(a2.outputs[0], mu.inputs[1]); fac = mu.outputs[0]
         else:
             w = node(nt, "ShaderNodeTexWave", Scale=1.0, Distortion=0.4); w.wave_type = "BANDS"; w.bands_direction = "X"
             nt.links.new(v, w.inputs["Vector"]); fac = w.outputs["Fac"]
@@ -213,9 +260,20 @@ def make_material(name, M):
         else:
             col = mix_rgb(nt, n.outputs["Fac"], lin(rgb), lin(rgb2))
         if kind == "terrazzo":
-            vo = node(nt, "ShaderNodeTexVoronoi", Scale=scale * 6); nt.links.new(tex_coords(nt), vo.inputs["Vector"])
-            th = node(nt, "ShaderNodeMath"); th.operation = "LESS_THAN"; th.inputs[1].default_value = 0.18
-            nt.links.new(vo.outputs["Distance"], th.inputs[0])
+            vo = node(nt, "ShaderNodeTexVoronoi", Scale=1000.0 / M.get("chip_mm", 160.0)); vo.feature = "F1"
+            vin = tex_coords(nt)
+            nd = node(nt, "ShaderNodeTexNoise", Scale=6.0, Detail=4.0); nt.links.new(vin, nd.inputs["Vector"])
+            mixv = node(nt, "ShaderNodeVectorMath"); mixv.operation = "ADD"
+            sc = node(nt, "ShaderNodeVectorMath"); sc.operation = "SCALE"; sc.inputs["Scale"].default_value = M.get("warp", 0.06)
+            nt.links.new(nd.outputs["Color"], sc.inputs[0]); nt.links.new(vin, mixv.inputs[0]); nt.links.new(sc.outputs[0], mixv.inputs[1])
+            nt.links.new(mixv.outputs[0], vo.inputs["Vector"])
+            th = node(nt, "ShaderNodeMath"); th.operation = "GREATER_THAN"; th.inputs[1].default_value = M.get("chip_share", 0.82)
+            nt.links.new(vo.outputs["Color"], th.inputs[0]) if False else None
+            sep = nt.nodes.new("ShaderNodeSeparateColor"); nt.links.new(vo.outputs["Color"], sep.inputs[0])
+            nt.links.new(sep.outputs[0], th.inputs[0])
+            if M.get("chip_metal"):
+                mm = node(nt, "ShaderNodeMath"); mm.operation = "MULTIPLY"; mm.inputs[1].default_value = 0.9
+                nt.links.new(th.outputs[0], mm.inputs[0]); nt.links.new(mm.outputs[0], I["Metallic"])
             col = mix_rgb(nt, th.outputs[0], col, lin(M.get("chip", (200, 160, 90))))
         nt.links.new(col, I["Base Color"])
         fine = node(nt, "ShaderNodeTexNoise", Scale=400.0, Detail=4.0); nt.links.new(tex_coords(nt), fine.inputs["Vector"])
@@ -302,7 +360,10 @@ def camera():
         fov = 2 * math.atan(18 / cd.lens) if W >= H else 2 * math.atan(18 * W / H / cd.lens)
         dist = r / math.sin(fov / 2) * c.get("margin", 1.08)
         a, e = math.radians(c["az"]), math.radians(c["el"])
-        ob.location = Vector(tgt + dist * np.array([math.cos(e) * math.cos(a), math.cos(e) * math.sin(a), math.sin(e)]))
+        if c.get("location_mm"):                       # an explicit viewpoint (inside a room, say)
+            ob.location = Vector(np.array(c["location_mm"]) / 1000.0)
+        else:
+            ob.location = Vector(tgt + dist * np.array([math.cos(e) * math.cos(a), math.cos(e) * math.sin(a), math.sin(e)]))
         aim(ob, tgt)
     if SPEC.get("dof"):
         cd.dof.use_dof = True; cd.dof.focus_distance = SPEC["dof"]["focus_m"]; cd.dof.aperture_fstop = SPEC["dof"].get("fstop", 4.0)

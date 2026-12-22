@@ -1,0 +1,10 @@
+{
+  "name": "cad-anything",
+  "version": "0.1.0",
+  "description": "Real CAD from photos, videos, drawings or text: measured, checked against ground truth, rendered and drawn.",
+  "author": { "name": "Aitor Iriondo Pascual", "url": "https://github.com/AitorIriondo" },
+  "repository": "https://github.com/AitorIriondo/CAD-Anything",
+  "license": "MIT",
+  "keywords": ["cad", "cadquery", "step", "photogrammetry", "camera-calibration", "single-view-metrology", "blender", "engineering-drawings", "agent-skills"],
+  "skills": "./skills"
+}

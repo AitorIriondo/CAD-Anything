@@ -115,7 +115,7 @@ def write_bundle(model, folder, camera=None, lights=None, world=None, size=(1600
     elif camera in (None, "iso") or isinstance(camera, dict):
         o = camera if isinstance(camera, dict) else {}
         cam = {"kind": "auto", "az": o.get("az", -50), "el": o.get("el", 22), "lens": o.get("lens", 60),
-               "margin": o.get("margin", 1.08), "target_mm": o.get("target_mm")}
+               "margin": o.get("margin", 1.08), "target_mm": o.get("target_mm"), "location_mm": o.get("location_mm")}
     spec = {"name": model.name, "parts": parts, "materials": used(model), "camera": cam,
             "lights": [l.__dict__ for l in (lights or [])], "world": world, "size": list(size), "samples": samples,
             "studio": (lights is None) if studio is None else studio, "transparent": transparent,

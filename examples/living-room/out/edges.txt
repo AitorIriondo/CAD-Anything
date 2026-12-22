@@ -1,0 +1,26 @@
+edge agreement at 1/4 size: median 4.0 px (full-resolution pixels), 63 % of model edge pixels within 8 px of a photo edge
+per object (median px, share within 8 px, edge pixels):
+  Floor lamp                     20.4     36 %     909
+  Armchair                       16.5     36 %    2122
+  Throw pillow                   12.6     40 %    1091
+  Table lamp                     12.0     32 %     271
+  Banana plant                    8.0     51 %    6741
+  Room                            8.0     54 %    7935
+  String of pearls                8.0     54 %    1564
+  Vase                            8.0     53 %     149
+  Mirror                          5.7     62 %    2485
+  U sculpture                     5.7     59 %     176
+  Shelf banana plant              5.7     61 %     857
+  Side table                      5.7     57 %     348
+  Clay knot                       4.0     89 %      79
+  Sideboard                       4.0     83 %    4182
+  Pouf                            4.0     74 %     541
+  Snake plant                     4.0     74 %    4128
+  Shaker                          4.0     93 %      91
+  Floor                           4.0     57 %    8589
+  Rug                             4.0     93 %    2825
+  Planter shelf                   4.0     76 %     543
+  Dieffenbachia                   4.0     66 %    4295
+  Pampas grass                    4.0     74 %    5510
+  Tray                            4.0     80 %     427
+  Stone knot                      4.0     76 %     118

@@ -42,8 +42,9 @@ def key2(xy):
 
 
 def check(model, skip=r"^$", wall_mounted=r"(poster|tv|window|mirror|frame|shelf|lamp|light|clock|bracket|print|pegboard|board|curtain|sign)",
-          floor=r"^(Floor|Room|Ground|Walls?)\b", tol_mm=8.0, spacing_mm=6.5, top=40):
-    """Consistency report of a cadanything Model (see the module notes)."""
+          floor=r"^(Floor|Room|Ground|Walls?)\b", tol_mm=8.0, spacing_mm=6.5, top=40, allow=()):
+    """Consistency report of a cadanything Model (see the module notes). allow: object pairs that are meant to
+    overlap (a plant rooted in its soil, a cushion pressed into a seat); they are listed, not reported."""
     tol, spacing = tol_mm / 1000.0, spacing_mm / 1000.0
     rng = np.random.default_rng(0)
     skip = re.compile(skip)
@@ -150,11 +151,15 @@ def check(model, skip=r"^$", wall_mounted=r"(poster|tv|window|mirror|frame|shelf
         if not supported:
             unsupported.append((o, round(float(z0), 3), round(gap, 3) if gap < 9 else None))
 
-    pen = sorted(worst.items(), key=lambda kv: -kv[1][0])
+    allowed = {tuple(sorted(p)) for p in allow}
+    pen = sorted(((k, v) for k, v in worst.items() if k not in allowed), key=lambda kv: -kv[1][0])
+    ok_pairs = [k for k in worst if k in allowed]
     L = [f"{len(objects)} objects, {len(labels)} parts, {len(P)} samples",
          f"PENETRATIONS deeper than {tol * 1000:.0f} mm: {len(pen)} pairs (deepest first)"]
     for (o1, o2), (d, at, l1, l2) in pen[:top]:
         L.append(f"  {d * 1000:5.0f} mm  {o1}  <->  {o2}   at {[round(1000 * v) for v in at]} mm   [{l1} / {l2}]")
+    if ok_pairs:
+        L.append("allowed contacts (meant to overlap): " + "; ".join(f"{a} / {b}" for a, b in ok_pairs))
     L.append(f"FLOATING (touch nothing, not on the floor): {len(floating)}")
     L += [f"  {o}  (lowest point z {z0 * 1000:.0f} mm)" for o, z0 in floating]
     L.append(f"UNSUPPORTED (touch something, nothing under the lowest points within 15 mm): {len(unsupported)}")

@@ -80,9 +80,9 @@ def side_by_side(photo, render, out, height=900, gap=12, labels=("source", "mode
     return S
 
 
-def edge_agreement(model, cam, photo, scale=0.5, canny=(60, 160), max_px=25):
-    """{"median_px", "within_3px", "objects": {obj: (median px, share within 3 px, edge pixels)}} at the given scale
-    (pixel distances are reported in full-resolution pixels)."""
+def edge_agreement(model, cam, photo, scale=0.5, canny=(60, 160), max_px=25, tol_px=8.0):
+    """{"median_px", "within", "tol_px", "objects": {obj: (median px, share within tol_px, edge pixels)}} at the given
+    scale; distances are in full-resolution pixels (one pixel at scale s is 1/s full pixels)."""
     import cv2
     from scipy.ndimage import distance_transform_edt
     rgb, zb, pid = from_camera(model, cam, scale)
@@ -100,6 +100,23 @@ def edge_agreement(model, cam, photo, scale=0.5, canny=(60, 160), max_px=25):
         ks = [i for i, n in enumerate(names) if n == o]
         sel = np.isin(owner, ks)
         if sel.sum() >= 20:
-            objs[o] = (float(np.median(d[sel])), float((d[sel] <= 3).mean()), int(sel.sum()))
-    return {"median_px": float(np.median(d)) if len(d) else None, "within_3px": float((d <= 3).mean()) if len(d) else None,
+            objs[o] = (float(np.median(d[sel])), float((d[sel] <= tol_px).mean()), int(sel.sum()))
+    return {"median_px": float(np.median(d)) if len(d) else None, "within": float((d <= tol_px).mean()) if len(d) else None, "tol_px": tol_px,
             "edge_pixels": int(me.sum()), "objects": dict(sorted(objs.items(), key=lambda kv: -kv[1][0]))}
+
+
+def exposure_offset(photo, render, patches, scale=None):
+    """Stops to add to the render's exposure so matt patches match the photo: median of log2(photo / render) in
+    linear light over patches [(x0, y0, x1, y1)] given in PHOTO pixels. Returns (stops, per-patch stops)."""
+    def lin(a):
+        a = a / 255.0
+        return np.where(a <= 0.04045, a / 12.92, ((a + 0.055) / 1.055) ** 2.4)
+    P = Image.open(photo).convert("RGB")
+    R = Image.open(render).convert("RGB")
+    k = R.width / P.width if scale is None else scale
+    out = []
+    for x0, y0, x1, y1 in patches:
+        p = lin(np.asarray(P.crop((x0, y0, x1, y1))).astype(float)).mean()
+        r = lin(np.asarray(R.crop((round(x0 * k), round(y0 * k), round(x1 * k), round(y1 * k)))).astype(float)).mean()
+        out.append(float(np.log2(max(p, 1e-6) / max(r, 1e-6))))
+    return float(np.median(out)), out

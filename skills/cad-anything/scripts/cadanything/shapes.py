@@ -36,7 +36,8 @@ def box(x, y, z, at=(0, 0, 0), centered=(True, True, False)):
 
 
 def bx(x0, x1, y0, y1, z0, z1):
-    """Box between coordinates."""
+    """Box between coordinates (in any order)."""
+    x0, x1 = sorted((x0, x1)); y0, y1 = sorted((y0, y1)); z0, z1 = sorted((z0, z1))
     return cq.Workplane("XY").box(x1 - x0, y1 - y0, z1 - z0, centered=False).translate((x0, y0, z0))
 
 
@@ -58,7 +59,14 @@ def cyl(r, h, at=(0, 0, 0), axis="z"):
 
 
 def tube(points, r, closed=False):
-    """A round bar along a polyline (mm), with rounded joints. Points are 3D."""
+    """A round bar along a polyline (mm), with rounded joints. Points are 3D; repeated points are dropped."""
+    clean = []
+    for p in points:
+        if not clean or math.dist(p, clean[-1]) > 1e-3:
+            clean.append(tuple(map(float, p)))
+    if len(clean) < 2:
+        raise ValueError("tube: needs two distinct points")
+    points = clean
     pts = [cq.Vector(*p) for p in points]
     path = cq.Workplane("XY").polyline([tuple(p) for p in points])
     if closed:
@@ -83,15 +91,27 @@ def _perp(d):
 
 def lathe(profile, at=(0, 0, 0)):
     """A solid of revolution about z from a profile [(r, z), ...] (closed back along the axis)."""
-    pts = [(0.0, profile[0][1])] + [tuple(p) for p in profile] + [(0.0, profile[-1][1])]
-    return cq.Workplane("XZ").polyline(pts).close().revolve(360, (0, 0, 0), (0, 1, 0)).translate(at)
+    pts = [(0.0, profile[0][1])] + [tuple(map(float, p)) for p in profile] + [(0.0, profile[-1][1])]
+    clean = []
+    for p in pts:                                   # no repeated points (a zero-length edge breaks the revolve)
+        if not clean or abs(p[0] - clean[-1][0]) > 1e-6 or abs(p[1] - clean[-1][1]) > 1e-6:
+            clean.append(p)
+    if abs(clean[0][0] - clean[-1][0]) < 1e-6 and abs(clean[0][1] - clean[-1][1]) < 1e-6:
+        clean.pop()
+    return cq.Workplane("XZ").polyline(clean).close().revolve(360, (0, 0, 0), (0, 1, 0)).translate(at)
 
 
 def spline_lathe(profile, at=(0, 0, 0)):
     """Like lathe, but the outer profile is a smooth spline through [(r, z), ...] (vases, pots, lamp bases)."""
     z0, z1 = profile[0][1], profile[-1][1]
-    w = (cq.Workplane("XZ").moveTo(0, z0).lineTo(*profile[0]).spline([tuple(p) for p in profile[1:]], includeCurrent=True)
-         .lineTo(0, z1).close())
+    prof = [tuple(map(float, p)) for p in profile]
+    w = cq.Workplane("XZ").moveTo(0, z0)
+    if prof[0][0] > 1e-6:
+        w = w.lineTo(*prof[0])
+    w = w.spline(prof[1:], includeCurrent=True)
+    if prof[-1][0] > 1e-6:
+        w = w.lineTo(0, z1)
+    w = w.close()
     return w.revolve(360, (0, 0, 0), (0, 1, 0)).translate(at)
 
 

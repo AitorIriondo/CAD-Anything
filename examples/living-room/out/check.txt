@@ -1,0 +1,5 @@
+23 objects, 258 parts, 5848212 samples
+PENETRATIONS deeper than 8 mm: 0 pairs (deepest first)
+allowed contacts (meant to overlap): Planter shelf / String of pearls
+FLOATING (touch nothing, not on the floor): 0
+UNSUPPORTED (touch something, nothing under the lowest points within 15 mm): 0

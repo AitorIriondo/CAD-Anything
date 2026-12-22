@@ -180,8 +180,17 @@ EVID = {"measured": "M", "stated": "S", "estimated": "E", "typical": "T", "guess
 
 
 def draw(model, out, title=None, number=None, cfg=None, hidden=True):
-    """Draw a cadanything Model (or a subset of it) to `out` (.pdf, .png or .svg). Returns (bbox, parts, scale)."""
-    return cad_drawing(model, out, title, number, cfg or {}, hidden)
+    """Draw a cadanything Model (or one object of it) to `out` (.pdf, .png or .svg). Returns (bbox, parts, scale).
+    Library objects face -y; cfg["front"] = "-y" (default) turns them so their front is the FRONT VIEW (the drawing's
+    front view looks along -x); use "+x" for models built facing +x."""
+    cfg = dict(cfg or {})
+    if cfg.get("front", "-y") == "-y":
+        from .model import Model, Part
+        m2 = Model(model.name, sources=model.sources, scale=model.scale, object_evidence=dict(model.object_evidence))
+        for p in model.parts:
+            m2.parts.append(Part(p.label, p.shape.rotate((0, 0, 0), (0, 0, 1), 90), p.material, p.evidence))
+        model = m2
+    return cad_drawing(model, out, title, number, cfg, hidden)
 
 
 def cad_drawing(model, out, title=None, number=None, cfg=None, hidden=True):

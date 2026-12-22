@@ -80,6 +80,7 @@ class Model:
     sources: list = field(default_factory=list)       # [{"file": ..., "author": ..., "licence": ..., "url": ...}]
     scale: object = None                              # a knownsize.ScaleResult, when the scene was scaled
     notes: list = field(default_factory=list)
+    local: dict = field(default_factory=dict)         # object -> its parts in its own frame (for drawings)
 
     def add(self, label, shape, material, evidence=None):
         self.parts.append(Part(label, as_shape(shape), material, evidence))
@@ -89,6 +90,7 @@ class Model:
         """Add a builder's parts [(label, shape, material)] (object coordinates, mm) as object `prefix`, placed."""
         for lb, s, mat in parts:
             self.add(f"{prefix} | {lb}", place(s, x, y, z, yaw_deg), mat)
+        self.local.setdefault(prefix, []).extend((lb, as_shape(s), mat) for lb, s, mat in parts)
         if evidence:
             self.object_evidence[prefix] = evidence
         return self
@@ -112,6 +114,17 @@ class Model:
     def triples(self):
         """[(label, shape, material)], the format of the drawing and check tools."""
         return [(p.label, p.shape, p.material) for p in self.parts]
+
+    def object_model(self, obj):
+        """One object in its own frame (as its builder made it), for drawings; falls back to world placement."""
+        if obj not in self.local:
+            return self.subset(obj)
+        m = Model(obj, sources=self.sources, scale=self.scale)
+        for lb, s, mat in self.local[obj]:
+            m.parts.append(Part(f"{obj} | {lb}", s, mat))
+        if obj in self.object_evidence:
+            m.object_evidence[obj] = self.object_evidence[obj]
+        return m
 
     def subset(self, prefix):
         m = Model(f"{self.name}: {prefix}", sources=self.sources, scale=self.scale)

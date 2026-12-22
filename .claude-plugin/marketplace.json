@@ -1,0 +1,8 @@
+{
+  "name": "cad-anything",
+  "description": "Real CAD from photos, videos, drawings or text: measured, checked against ground truth, rendered and drawn.",
+  "owner": { "name": "Aitor Iriondo Pascual", "url": "https://github.com/AitorIriondo" },
+  "plugins": [
+    { "name": "cad-anything", "description": "Real CAD from photos, videos, drawings or text: measured, checked against ground truth, rendered and drawn.", "source": "./", "category": "design" }
+  ]
+}
