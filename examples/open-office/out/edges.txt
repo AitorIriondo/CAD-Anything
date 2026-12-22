@@ -1,0 +1,91 @@
+edge agreement at 1/4 size: median 12.0 px (full-resolution pixels), 41 % of model edge pixels within 8 px of a photo edge
+without the room shell and the ceiling: median 12.0 px, 42 % within 8 px
+per object (median px, share within 8 px, edge pixels):
+  Monitor 11                       25.0     12 %     327
+  Monitor 8                        25.0      0 %     287
+  Monitor 1                        25.0     38 %     479
+  Chair 10                         25.0     12 %      69
+  Plant 3                          24.0     31 %    4314
+  Pendant 3                        20.0      3 %    1149
+  Chair 2                          20.0     30 %    1796
+  Floor                            17.9     32 %   78060
+  Ceiling                          16.5     33 %   30165
+  Pendant 4                        16.0      6 %     671
+  Monitor 7                        16.0     37 %     498
+  Chair 1                          16.0     35 %    1494
+  Pendant 21                       16.0     32 %     338
+  Pendant 1                        16.0     45 %     957
+  Pod desk 1                       16.0     35 %    2929
+  Monitor 6                        16.0     39 %     186
+  Pendant 2                        16.0     29 %    1336
+  Column 5                         16.0     24 %     442
+  Pendant 16                       16.0     30 %     616
+  Monitor 5                        16.0     40 %     925
+  Chair 3                          14.4     35 %    2080
+  Chair 15                         12.6     39 %     145
+  Column 3                         12.6     40 %     923
+  Column 2                         12.0     36 %     526
+  Chair 12                         12.0     40 %     354
+  Duct 3                           12.0     44 %    4053
+  Monitor 9                        12.0     35 %     129
+  Chair 11                         12.0     44 %     447
+  Monitor 2                        12.0     42 %    1056
+  Column 1                         12.0     35 %    1025
+  Column 4                         11.3     45 %     415
+  Plant 5                          11.3     45 %    1066
+  Window 13                        11.3     47 %     681
+  Monitor 4                        10.1     48 %     296
+  Plant 2                           8.9     48 %   19950
+  Chair 4                           8.9     49 %    2275
+  Pod desk 3                        8.0     61 %     456
+  Column 10                         8.0     63 %     255
+  Plant 1                           8.0     55 %    3923
+  Column 8                          8.0     71 %     277
+  Chair 17                          8.0     67 %     180
+  Column 9                          8.0     60 %     260
+  Column 6                          8.0     55 %     420
+  Room                              8.0     50 %    6259
+  Window 8                          8.0     66 %    1055
+  Chair 9                           8.0     60 %     560
+  Monitor 16                        8.0     51 %     456
+  Pendant 15                        8.0     80 %     193
+  Monitor 3                         8.0     54 %    1046
+  Chair 13                          8.0     56 %     219
+  Chair 6                           8.0     59 %     626
+  Column 11                         8.0     54 %     316
+  Pendant 18                        8.0     65 %     366
+  Window 16                         8.0     54 %     226
+  Pendant 14                        8.0     52 %      50
+  Column 7                          8.0     65 %     423
+  Pendant 7                         8.0     57 %     258
+  Pendant 20                        8.0     57 %     218
+  Duct 2                            8.0     62 %    2039
+  Pendant 5                         8.0     61 %     716
+  Pendant 17                        8.0     51 %     411
+  Duct 1                            8.0     50 %    5591
+  Pod desk 2                        8.0     56 %    2513
+  Chair 14                          8.0     66 %     319
+  Chair 5                           5.7     70 %     461
+  Chair 7                           5.7     66 %     937
+  Window 11                         5.7     69 %     805
+  Window 4                          5.7     55 %     517
+  Window 9                          5.7     65 %    1135
+  Window 10                         4.0     77 %     703
+  Window 17                         4.0     87 %     125
+  Pendant 12                        4.0     97 %     269
+  Window 5                          4.0     66 %    1771
+  Plant 4                           4.0     81 %    3783
+  Window 15                         4.0     78 %     475
+  Pendant 9                         4.0     93 %     226
+  Window 14                         4.0     67 %     791
+  Window 6                          4.0     76 %    1733
+  Pendant 8                         4.0     93 %     214
+  Window 12                         4.0     71 %     825
+  Pendant 10                        4.0     90 %      63
+  Pendant 6                         4.0     93 %     259
+  Pendant 11                        4.0     91 %     223
+  Window 7                          4.0     83 %    1394
+  Chair 8                           4.0     71 %     284
+  Whiteboard                        4.0     79 %     742
+  Pendant 19                        4.0     79 %      57
+  Pendant 13                        0.0     96 %     382

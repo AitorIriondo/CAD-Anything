@@ -77,7 +77,7 @@ flowchart LR
 | [tiny-house](examples/tiny-house/) | an 8.6 s video | structure from motion (all 86 frames, 0.74 px), objects placed from SAM 3 outlines and their 3D points, scale from the counter, plates and glasses with the interior width (2413 mm) as a check; renders compared with three frames from their own cameras |
 | [parking-lot](examples/parking-lot/) | a text brief | every statement of a written brief as a parameter, marked stated, typical or guessed; stated sizes checked against the catalogue; a car modelled on the 2009 Citroën C4 five-door (published dimensions, no badges), trees and a site; a video of the car reversing into its bay along a drivable path |
 
-More examples (an open-plan office from a photo) are being added.
+| [open-office](examples/open-office/) | one photo | three vanishing points (the verticals were straightened in editing, so the principal point is fitted too), camera height from desk tops with hold-out desks and a monitor, chairs fitted to their SAM 3 outlines, parametric ring desks, task chairs, pendants, plants and 1,484 floor boards |
 
 ## How well it works
 

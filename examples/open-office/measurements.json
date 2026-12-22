@@ -1,0 +1,173 @@
+{
+ "photo": "open-office_photo-by-tiago-ib-machado_Unsplash-IyBA92qZ3_A.jpg",
+ "size": [
+  7008,
+  4672
+ ],
+ "vps": [
+  {
+   "vp": [
+    13516.385613941395,
+    2298.0032563935374
+   ],
+   "homog": [
+    -0.9858532125063539,
+    -0.16761092479700354,
+    -0.00014587527178708213
+   ],
+   "support_px": 197104.29854311253,
+   "segments": 916
+  },
+  {
+   "vp": [
+    7695.76222427939,
+    -307931.0212161006
+   ],
+   "homog": [
+    0.024984036890268475,
+    -0.9996878502105082,
+    6.492933685359e-06
+   ],
+   "support_px": 44535.38050738974,
+   "segments": 238
+  },
+  {
+   "vp": [
+    629.9494886018903,
+    2064.448828685841
+   ],
+   "homog": [
+    0.29185638029518673,
+    0.9564617058141058,
+    0.0009266024834560393
+   ],
+   "support_px": 38479.66056263924,
+   "segments": 183
+  },
+  {
+   "vp": [
+    13630.249079629977,
+    2652.4553561813696
+   ],
+   "homog": [
+    -0.981586640156102,
+    -0.19101740005097606,
+    -0.0001440306240071659
+   ],
+   "support_px": 31944.980333954256,
+   "segments": 204
+  },
+  {
+   "vp": [
+    13378.110355281042,
+    1992.8417820485377
+   ],
+   "homog": [
+    0.9890863181820496,
+    0.147337141687402,
+    0.00014786637154500754
+   ],
+   "support_px": 30143.71687659849,
+   "segments": 178
+  },
+  {
+   "vp": [
+    1086.6169582402606,
+    2097.636647605014
+   ],
+   "homog": [
+    -0.45996784663658413,
+    -0.8879351684216268,
+    -0.0008466053159735083
+   ],
+   "support_px": 14448.17974755478,
+   "segments": 72
+  }
+ ],
+ "camera": {
+  "pos": [
+   0,
+   0,
+   1402.0602115260992
+  ],
+  "R": [
+   [
+    0.8812517350877608,
+    -0.4722997698858563,
+    0.018119237582698337
+   ],
+   [
+    0.022696818818384885,
+    0.003995737048954517,
+    -0.9997344089811859
+   ],
+   [
+    0.4721019315998786,
+    0.8814289315941489,
+    0.014240952512409772
+   ]
+  ],
+  "f": 5363.809681230116,
+  "cx": 3504.0,
+  "cy": 2040.132215496466,
+  "heading": 28.17393615545969,
+  "pitch": 0.8159740573584765,
+  "roll": -1.0383179602369794,
+  "vertical_check_deg": 1.4700779911795965,
+  "height_rel_sigma": 0.02868517134812842
+ },
+ "scale_table": "## Scale from known sizes\n\nScale **1402 mm per model unit, \u00b1 2.9 %** (1 sigma), from 2 reference(s); spread of the references 0.18 x what their uncertainties predict.\n\n| reference | role | known (mm) | measured | its scale | \u00b1 | z |\n|---|---|---|---|---|---|---|\n| right ring desk, front leg (desk_height) | used | 740 | 0.5214 | 1419 | 4.1 % | +0.2 |\n| left ring desk, front legs (desk_height) | used | 740 | 0.5342 | 1385 | 4.1 % | -0.2 |\n| far desk left of the big column (desk_height) | holdout | 740 | 0.5111 | 1448 | 4.8 % | +0.6 |\n| desk behind the big column (desk_height) | holdout | 740 | 0.5336 | 1387 | 4.8 % | -0.2 |\n| monitor at the left desk (24 in class, chosen after a first look) (monitor_24_width) | holdout | 540 | 0.398 | 1357 | 4.3 % | -0.6 |\n\nHold-out checks (not used for the scale):\n\n- far desk left of the big column: predicted 717 mm, known 740 mm -> **passes**\n- desk behind the big column: predicted 748 mm, known 740 mm -> **passes**\n- monitor at the left desk (24 in class, chosen after a first look): predicted 558 mm, known 540 mm -> **passes**",
+ "marks": {
+  "desk_tops": [
+   [
+    5512,
+    3855,
+    2965,
+    "right ring desk, front leg"
+   ],
+   [
+    1150,
+    3860,
+    2905,
+    "left ring desk, front legs"
+   ]
+  ],
+  "desk_tops_far": [
+   [
+    2860,
+    2795,
+    2442,
+    "far desk left of the big column"
+   ],
+   [
+    3335,
+    2840,
+    2452,
+    "desk behind the big column"
+   ]
+  ],
+  "board_probe": [
+   [
+    3500,
+    4300
+   ],
+   [
+    5200,
+    4300
+   ],
+   [
+    1800,
+    4300
+   ]
+  ],
+  "monitors": [
+   [
+    1400,
+    2033,
+    1700,
+    2810,
+    "monitor at the left desk"
+   ]
+  ]
+ }
+}
