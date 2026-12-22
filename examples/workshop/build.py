@@ -20,8 +20,8 @@ sys.path.insert(0, str(HERE.parents[1] / "skills" / "cad-anything" / "scripts"))
 from cadanything import shapes as S                                         # noqa: E402
 from cadanything.camera import Camera                                       # noqa: E402
 from cadanything.frommask import (rasterise, colour_split, extrude_on_plane, lathe_standing, lathe_at_depth,  # noqa: E402
-                                  box_standing, plane_coords)
-from cadanything.materials import define                                    # noqa: E402
+                                  box_standing, plane_coords, rounded_extrusion, crop_of)
+from cadanything.materials import define, get as get_mat                    # noqa: E402
 from cadanything.model import Model, Evidence, place                        # noqa: E402
 
 MEAS = json.loads((HERE / "measurements.json").read_text(encoding="utf-8"))
@@ -45,7 +45,7 @@ BOARD_EXT = {}                   # board -> (x left, x right, z bottom, z top), 
 # outline-to-solid rules for things on the boards: thickness (mm), distance in front of the board (hook), colours
 FLAT = {"pliers": (14, 10, 2), "wrench": (6, 10, 1), "screwdriver": (26, 8, 2), "tool": (12, 10, 2), "clamp": (16, 12, 2),
         "c-clamp": (16, 12, 2), "chainring": (5, 30, 2), "cardboard box": (28, 6, 1), "box": (28, 6, 1),
-        "product package": (24, 6, 1), "sheet of paper": (0.4, 0.5, 1), "padlock": (20, 10, 1), "plastic crate": (95, 1, 1),
+        "product package": (24, 6, 1), "sheet of paper": (0.4, 0.5, 1), "padlock": (20, 10, 1), "plastic crate": (70, 1, 1),
         "spray can": (55, 8, 1), "tape roll": (48, 10, 1), "electronic device": (30, 6, 1), "metal rod": (12, 10, 1),
         "radio": (60, 6, 1), "fire extinguisher": (70, 8, 2), "cup": (60, 6, 1), "bottle": (60, 6, 1), "can": (55, 6, 1),
         "pipe": (30, 12, 1)}
@@ -82,48 +82,91 @@ def materials():
     define("sink_steel", "brushed", (120, 120, 122), rough=0.3)
 
 
-TEXTURE = HERE / "out" / "texture.jpg"          # the photo, de-lit on the pegboards and with print reduced to colour patches
+NEUTRAL = [(500, 60, 900, 250), (50, 1800, 250, 2100), (2050, 1850, 2250, 2000), (1000, 2400, 1200, 2500),
+           (4300, 2000, 4450, 2200)]       # concrete in four places and the bench's steel top: grey in reality
+PAL = None                                # cadanything.colour.Palette, made in make_palette()
+BOARD_CHROMA = None
 
 
-def make_texture():
-    """cadanything.phototex on the photo: light field from the pegboards (one plywood, between holes and things),
-    every object mask reduced to its colour patches (no readable labels or logos)."""
-    from cadanything.phototex import albedo_texture
-    src = HERE / "measurements.json"
-    if TEXTURE.exists() and TEXTURE.stat().st_mtime > src.stat().st_mtime:
-        return TEXTURE
+def make_palette():
+    """One colour per part: the bulbs' warm cast measured on the grey surfaces above and removed; how strongly each
+    place is lit measured on the pegboards (one plywood) and divided out (cadanything.phototex.light_field)."""
+    global PAL, BOARD_CHROMA
+    from cadanything.colour import Palette, to_linear
+    from cadanything.phototex import light_field
     raw = json.loads((HERE / "data" / "sam3_outlines.json").read_text())
     board = np.zeros((H, W), bool)
     for d in raw["pegboard"]:
         board |= rasterise(d["contours"], (H, W))
-    masks = [rasterise(o["contours"], (H, W)) for o in INST]
+    items = np.zeros((H, W), bool)
+    for o in INST:
+        items |= rasterise(o["contours"], (H, W))
     g = cv2.cvtColor(IMG, cv2.COLOR_RGB2GRAY)
     holes = cv2.dilate((g < 60).astype(np.uint8), np.ones((9, 9), np.uint8)) > 0
-    return albedo_texture(PHOTO, TEXTURE, board, np.any(masks, 0) | holes, objects=masks)
+    lin = to_linear(IMG)
+    field = light_field(lin, board, items | holes)
+    PAL = Palette(IMG, NEUTRAL, field)
+    free = board & ~items & ~holes
+    px = lin[free]
+    BOARD_CHROMA = (np.median(px / (px.sum(1, keepdims=True) + 1e-6), 0), float(np.median(px.sum(1))))
+    PAL.board_mask = free
+    return PAL
 
 
-def tool_material(label, rgb, k):
-    """A material per colour region: low saturation and bright = steel, dark = black plastic/rubber, else plastic.
-    For the Blender render the colour comes from the photo (kind "projected"); exports keep the sampled colour."""
-    if TEXTURE.exists():
-        r, g, b = [c / 255 for c in rgb]
-        mx, mn = max(r, g, b), min(r, g, b)
-        sat = 0 if mx == 0 else (mx - mn) / mx
-        metal = label in ("wrench", "chainring", "clamp", "c-clamp", "tool", "pliers", "screwdriver", "metal rod") and sat < 0.28 and mx > 0.35
-        return define(f"p_{label.replace(' ', '_')}_{rgb[0]}_{rgb[1]}_{rgb[2]}", "projected", rgb, image=str(TEXTURE.resolve()),
-                      camera=CAM.projection(), rough=0.35 if metal else 0.5, metallic=0.55 if metal else 0.0)
+def see_through(mask, field_k=0.55, chroma_tol=0.03, min_px=500):
+    """The mask with the places removed where the pegboard shows through (the spider of a chainring, the ring of a
+    wrench): pixels of the board's own colour, at least field_k as bright as the board is lit there."""
+    from cadanything.colour import to_linear
+    ys, xs = np.nonzero(mask)
+    y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
+    sub = to_linear(IMG[y0:y1, x0:x1])
+    s = sub.sum(2)
+    ch = sub / (s[..., None] + 1e-6)
+    lit = PAL.field[y0:y1, x0:x1] * BOARD_CHROMA[1]
+    like = (np.linalg.norm(ch - BOARD_CHROMA[0], axis=2) < chroma_tol) & (s > field_k * lit) & mask[y0:y1, x0:x1]
+    like = cv2.morphologyEx(like.astype(np.uint8), cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
+    n, lab, st, _ = cv2.connectedComponentsWithStats(like, 8)
+    out = mask.copy()
+    for k in range(1, n):
+        if st[k, 4] >= min_px:
+            comp = lab == k
+            sl = out[y0:y1, x0:x1]
+            sl[comp] = False
+    return out
+
+
+def add_turned(m, name, solid, info, mask, label):
+    """A turned thing in colour bands (cap, label, body), each band its own part and material."""
+    from cadanything.frommask import bands
+    import cadquery as cq
+    bb = (solid.val() if hasattr(solid, "val") else solid).BoundingBox()
+    shape = solid.val() if hasattr(solid, "val") else solid
+    bl = bands(PAL.of, mask, info)
+    for i, (z0, z1, rgb) in enumerate(bl):
+        cut = shape if len(bl) == 1 else shape.intersect(S.bx(bb.xmin - 5, bb.xmax + 5, bb.ymin - 5, bb.ymax + 5, z0, z1).val())
+        m.add(f"{name} | band {i}", cut, tool_material(label, rgb, i))
+
+
+def tool_material(label, rgb, k=0, kind=None):
+    """A physically based material per part, colour from the palette: grey and bright on a tool = steel; very dark =
+    black plastic or rubber; cards and boxes = matt card; the rest plastic."""
     r, g, b = [c / 255 for c in rgb]
     mx, mn = max(r, g, b), min(r, g, b)
     sat = 0 if mx == 0 else (mx - mn) / mx
     name = f"m_{label.replace(' ', '_')}_{rgb[0]}_{rgb[1]}_{rgb[2]}"
-    metalish = label in ("wrench", "chainring", "clamp", "c-clamp", "tool", "pliers", "screwdriver", "metal rod", "padlock", "spray can", "can")
-    if label == "sheet of paper":
+    metalish = label in ("wrench", "chainring", "clamp", "c-clamp", "tool", "pliers", "screwdriver", "metal rod", "padlock",
+                         "spray can", "can", "drawer handle")
+    if kind:
+        return define(name, kind, rgb, rough=0.45)
+    if label in ("sheet of paper",):
         return define(name, "paper", rgb, rough=0.9)
-    if metalish and sat < 0.28 and mx > 0.35:
-        return define(name, "metal", rgb, rough=0.3)
-    if mx < 0.16:
-        return define(name, "rubber", rgb, rough=0.6)
-    return define(name, "plastic", rgb, rough=0.4)
+    if label in ("cardboard box", "product package", "box"):
+        return define(name, "paper", rgb, rough=0.6)
+    if metalish and sat < 0.22 and mx > 0.30:
+        return define(name, "metal", rgb, rough=0.28)
+    if mx < 0.14:
+        return define(name, "rubber" if label in ("pliers", "screwdriver", "tool") else "plastic", rgb, rough=0.5)
+    return define(name, "plastic", rgb, rough=0.38)
 
 
 def room(m):
@@ -204,6 +247,16 @@ def flat_items(m):
             continue                                     # these stand on the shelf
         cand.append(o)
     cand.sort(key=lambda o: -(o["box"][2] - o["box"][0]) * (o["box"][3] - o["box"][1]))
+    # a picture printed on a card (SAM also finds the tool drawn on a blister card) is part of the card, not a thing
+    cards = [(o, rasterise(o["contours"], (H // 4, W // 4), 0.25)) for o in cand
+             if o["label"] in ("cardboard box", "product package", "box", "sheet of paper")]
+    keep = []
+    for o in cand:
+        mo = rasterise(o["contours"], (H // 4, W // 4), 0.25)
+        inside = any(c is not o and cm.sum() > mo.sum() and (cm & mo).sum() > 0.75 * mo.sum() for c, cm in cards)
+        if not inside:
+            keep.append(o)
+    cand = keep
     S4 = 4
     front = np.full((H // S4, W // S4), -1.0)            # front offset (mm from the board) already taken per pixel
     for o in INST:                                        # the wall pipe is fixed to the wall: things hang in front of it
@@ -229,7 +282,10 @@ def flat_items(m):
             taken = front[small].max()
             if taken >= off:
                 off = taken + 1.0
-        regions = colour_split(IMG, mask, k=k) if k > 1 else [(mask, tuple(int(x) for x in np.median(IMG[mask], 0)))]
+        full = mask
+        mask = see_through(mask) if lab in ("chainring", "wrench", "clamp", "c-clamp", "tool", "pliers") else mask
+        hole_mask = full & ~mask
+        regions = [(mm, PAL.of(mm)) for mm, _ in parts_of(mask, k)] if k > 1 else [(mask, PAL.of(mask))]
         origin = np.array([po[0], (WALL_Y if between else p["y"]), po[2]])
         made = False
         ys_, xs_ = np.nonzero(mask)
@@ -240,32 +296,68 @@ def flat_items(m):
                 _, info = lathe_at_depth(CAM, mask, origin[1] - off - 20)
                 r_ = info["r_max"]
                 solid, info = lathe_at_depth(CAM, mask, origin[1] - off - r_)
-                rgb = tuple(int(x) for x in np.median(IMG[mask], 0))
-                m.add(f"{lab.capitalize()} {o['id']} | body", solid, tool_material(lab, rgb, 0))
+                add_turned(m, f"{lab.capitalize()} {o['id']}", solid, info, mask, lab)
                 made, t = True, 2 * r_
             except Exception as e:                                    # noqa: BLE001
                 print("lathe failed", o["id"], lab, e)
         if not made:
             for ri, (mm, rgb) in enumerate(regions):
-                solid, area = extrude_on_plane(CAM, mm, origin, (0, -1, 0), pex, t, offset=off)
-                if solid is None:
-                    continue
-                if t >= 5:
-                    try:
-                        solid = solid.faces("<Y or >Y").edges().fillet(min(2.0, t / 4))
-                    except Exception:
-                        pass
-                m.add(f"{lab.capitalize()} {o['id']} | part {ri}", solid, tool_material(lab, rgb, ri))
-                made = True
-        if not made:
-            continue
+                mat = tool_material(lab, rgb, ri)
+                steel = get_mat(mat)["kind"] == "metal"
+                # a tool's steel head is thinner than its handles; both share one mid-plane
+                tr = t * (0.7 if steel and len(regions) > 1 else (1.15 if len(regions) > 1 else 1.0))
+                rr = 1.2 if lab in ("cardboard box", "product package", "box", "sheet of paper") else (0.25 * tr if steel else None)
+                crop, hcrop, x0, y0 = crop_of(mm, hole_mask)
+                JOBS.append(((CAM, crop, x0, y0, (H, W), hcrop if hcrop.any() else None, tuple(origin), (0, -1, 0), tuple(pex),
+                              tr, off + (t - tr) / 2, rr if tr > 1 else 0.0),
+                             (f"{lab.capitalize()} {o['id']} | part {ri}", mat, mm, origin, pex, tr, off + (t - tr) / 2)))
+            made = True
         if small.any():
             front[small] = np.maximum(front[small], off + t)
         PLACED[o["id"]] = (pn, off, t, between, small)
         m.evidence(f"{lab.capitalize()} {o['id']}", "measured", f"outline of the SAM 3 mask '{lab}' ({o['score']:.2f}) on the "
-                   f"{'wall' if between else 'board'} plane; {t} mm thick and {off:.0f} mm off the board typical", 5)
+                   f"{'wall' if between else 'board'} plane, rounded edges; {t} mm thick and {off:.0f} mm off the board typical", 5)
         n += 1
+    build_jobs(m)
     return n
+
+
+def parts_of(mask, k):
+    """Colour regions that are parts (a red handle, a steel head), not print: a second region must be a fifth of the
+    thing and come in at most three pieces; otherwise the thing is one part."""
+    regs = colour_split(IMG, mask, k=k)
+    if len(regs) < 2:
+        return regs
+    total = mask.sum()
+    keep = [regs[0]]
+    for mm, rgb in regs[1:]:
+        n, lab, st, _ = cv2.connectedComponentsWithStats(mm.astype(np.uint8), 8)
+        pieces = int((st[1:, 4] > 0.02 * total).sum())
+        if mm.sum() >= 0.2 * total and pieces <= 3:
+            keep.append((mm, rgb))
+        else:
+            keep[0] = (keep[0][0] | mm, keep[0][1])
+    return keep
+
+
+JOBS = []                        # (arguments of rounded_job, (label, material, mask, origin, x dir, thick, offset))
+
+
+def build_jobs(m):
+    """The rounded bodies, on all cores with a time limit each and a cache; a plain extrusion where one fails."""
+    from cadanything.parallel import pmap
+    from cadanything.frommask import rounded_job
+    res = pmap(rounded_job, [a for a, _ in JOBS], workers=12, timeout=45, cache_dir=HERE / ".cache")
+    flat = 0
+    for r, (a, (label, mat, mm, origin, pex, tr, off)) in zip(res, JOBS):
+        solid = r[0] if r else None
+        if solid is None:
+            solid, _ = extrude_on_plane(CAM, mm, origin, (0, -1, 0), pex, tr, offset=off)
+            flat += 1
+        if solid is not None:
+            m.add(label, solid, mat)
+    print(f"rounded bodies: {len(JOBS) - flat} of {len(JOBS)}; plain extrusions where rounding failed: {flat}")
+    JOBS.clear()
 
 
 def pegs(m):
@@ -365,7 +457,7 @@ def standing(m, prefix, z, pick, y_lo, y_hi):
     for o in cands:
         lab = o["label"]
         mask = rasterise(o["contours"], (H, W))
-        rgb = tuple(int(x) for x in np.median(IMG[mask], 0))
+        rgb = PAL.of(mask)
         try:
             if lab in ROUND:
                 s, info = lathe_standing(CAM, mask, z)
@@ -429,7 +521,10 @@ def standing(m, prefix, z, pick, y_lo, y_hi):
                       f"; moved {-shift:.0f} mm forward off the wall")
         placed.append((fp[0], fp[1], fp[2] + shift, fp[3] + shift))
         name = f"{prefix} {lab} {o['id']}"
-        m.add(f"{name} | body", s, tool_material(lab, rgb, 0))
+        if lab in ROUND and "rows_z" in info:
+            add_turned(m, name, s, info, mask, lab)
+        else:
+            m.add(f"{name} | body", s, tool_material(lab, rgb, 0))
         m.evidence(name, "measured", basis, 8)
         n += 1
     return n
@@ -493,7 +588,7 @@ def sink(m):
             mask = rasterise(o["contours"], (H, W))
             s, a = extrude_on_plane(CAM, mask, (0, yf, 0), (0, -1, 0), (1, 0, 0), 6, offset=0.5)
             if s is not None:
-                rgb = tuple(int(x) for x in np.median(IMG[mask], 0))
+                rgb = PAL.of(mask)
                 m.add("Towel | cloth", s, define("towel_red", "fabric", rgb, rough=0.95, scale_mm=3))
                 m.evidence("Towel", "measured", "outline on the plane of the sink front; 6 mm typical", 10)
 
@@ -536,7 +631,7 @@ def extinguisher_and_lights(m):
             whole = cv2.morphologyEx(red.astype(np.uint8), cv2.MORPH_OPEN, np.ones((15, 15), np.uint8)).astype(bool) if red.sum() > 0.4 * mask.sum() else mask
             _, info = lathe_at_depth(CAM, whole, PAN["left_bottom"]["y"] - 60)
             s, info = lathe_at_depth(CAM, whole, PAN["left_bottom"]["y"] - info["r_max"] - 12)
-            m.add("Fire extinguisher | body", s, tool_material("extinguisher", (168, 26, 22), 0))
+            add_turned(m, "Fire extinguisher", s, info, whole, "extinguisher")
             m.evidence("Fire extinguisher", "measured", f"turned from its mask, hung just in front of the left board "
                        f"(h {info['height']:.0f} mm, r {info['r_max']:.0f} mm)", 10)
             ax = info["axis"]
@@ -584,6 +679,56 @@ def shelf_and_right(m):
     return standing(m, "Shelf", zt, pick, yf, PAN["right_bottom"]["y"] - 2)
 
 
+SADDLE_PLAN = [(0.00, 30), (0.08, 38), (0.30, 44), (0.50, 62), (0.66, 105), (0.80, 138), (0.90, 145), (0.97, 128),
+               (1.00, 90)]          # width (mm) along the length, nose to tail: a typical road saddle plan
+
+
+def saddle_from_side(mask, y):
+    """A saddle seen from the side: its length axis and its thickness, station by station, come from the outline;
+    its width across (along the view) from a typical saddle plan. Ellipse-like sections are lofted from nose to tail,
+    with two rails under it. Returns [(label, shape, material)]."""
+    import cadquery as cq
+    ys, xs = np.nonzero(mask)
+    P = np.array([CAM.plane_point(u, v, (0, y, 0), (0, 1, 0)) for u, v in zip(xs[::25], ys[::25])])
+    xz = P[:, [0, 2]]
+    c = xz.mean(0)
+    _, _, vt = np.linalg.svd(xz - c, full_matrices=False)
+    ax, pe = vt[0], vt[1]
+    s_ = (xz - c) @ ax; p_ = (xz - c) @ pe
+    lo, hi = np.percentile(s_, [0.5, 99.5])
+    st = np.linspace(lo + 4, hi - 4, 17)
+    thick, mid = [], []
+    for s0 in st:
+        sel = np.abs(s_ - s0) < (hi - lo) / 40
+        a, b = np.percentile(p_[sel], [3, 97]) if sel.sum() > 5 else (-10, 10)
+        thick.append(max(12.0, b - a)); mid.append((a + b) / 2)
+    thick = np.array(thick)
+    # the nose is the thin end
+    if thick[:4].mean() > thick[-4:].mean():
+        st, thick, mid = st[::-1], thick[::-1], mid[::-1]
+    L = abs(st[-1] - st[0])
+    fr = np.abs(st - st[0]) / L
+    width = np.interp(fr, [f for f, _ in SADDLE_PLAN], [w for _, w in SADDLE_PLAN])
+    wires = []
+    dirv = np.array([ax[0], 0, ax[1]]) * np.sign(st[-1] - st[0])
+    pev = np.array([pe[0], 0, pe[1]])
+    for s0, h, mdl, w in zip(st, thick, mid, width):
+        ctr = np.array([c[0], y, c[1]]) + (s0 * np.array([ax[0], 0, ax[1]])) + mdl * pev
+        h_ = min(h, 70.0)
+        e = cq.Edge.makeEllipse(max(w, h_) / 2, min(w, h_) / 2, cq.Vector(*ctr), cq.Vector(*dirv),
+                                cq.Vector(0, 1, 0) if w >= h_ else cq.Vector(*pev))
+        wires.append(cq.Wire.assembleEdges([e]))
+    body = cq.Solid.makeLoft(wires, ruled=False)
+    leather = define("saddle_leather", "leather", PAL.of(mask), rough=0.42)
+    out = [("saddle", body, leather)]
+    # rails: under the middle third, on the side away from the dome (the thinner side of the outline)
+    a0 = np.array([c[0], y, c[1]]) + st[5] * np.array([ax[0], 0, ax[1]]) + (mid[5] - thick[5] / 2 - 6) * pev
+    a1 = np.array([c[0], y, c[1]]) + st[12] * np.array([ax[0], 0, ax[1]]) + (mid[12] - thick[12] / 2 - 6) * pev
+    for dy in (-22, 22):
+        out.append(("rail", S.tube([tuple(a0 + (0, dy, 0)), tuple(a1 + (0, dy, 0))], 3.5), "steel"))
+    return out
+
+
 def foreground_saddle(m):
     """The black saddle in the left foreground, on the arm of a repair stand. Its depth comes from a typical saddle
     length (270 mm, 250-290): it spans 900 px nose to tail, seen from the side."""
@@ -593,14 +738,8 @@ def foreground_saddle(m):
     mask = rasterise(seat["contours"], (H, W))
     ys, xs = np.nonzero(mask)
     y = CAM.pos[1] + CAM.f * 270.0 / (ys.max() - ys.min())
-    s, a = extrude_on_plane(CAM, mask, (0, y + 75, 0), (0, -1, 0), (1, 0, 0), 150)
-    if s is not None:
-        s = S.safe_fillet(s, "|Y", 0) if False else s
-        try:
-            s = s.edges().fillet(25)
-        except Exception:
-            pass
-        m.add("Repair stand | saddle", s, define("saddle_leather", "leather", (26, 26, 28), rough=0.45))
+    for lb, part, mat in saddle_from_side(mask, y):
+        m.add(f"Repair stand | {lb}", part, mat)
     am = rasterise(arm["contours"], (H, W))
     ys2, xs2 = np.nonzero(am)
     left = xs2 < xs2.min() + 30; right = xs2 > xs2.max() - 30
@@ -617,7 +756,7 @@ def foreground_saddle(m):
 
 def build():
     materials()
-    make_texture()
+    make_palette()
     m = Model("Workshop")
     room(m)
     pegboards(m)
@@ -662,7 +801,7 @@ def outputs(m, out):
     print("drawings:", len(DRAWINGS))
 
 
-if __name__ == "__main__":
+if __name__ == "__main__":                 # (the guard also keeps the process pool's workers from building)
     import time
     t = time.time()
     m = build()

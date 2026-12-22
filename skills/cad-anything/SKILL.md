@@ -112,30 +112,9 @@ Calibrate the light level on matt patches (`overlay.exposure_offset`, the median
 eye; use the Standard view transform for photo matching. Light from the real sources (shadows show where they are).
 Then list what still differs, fix one group of things per round, and say when a change made something worse.
 
-**Colour from the photo** for faces the camera saw head on: `phototex.albedo_texture` divides out the light
-(measured on a surface of one colour, a pegboard or a painted wall) and reduces every object's print to its colour
-patches, so no label or logo is readable; then `materials.define(name, "projected", rgb, image=..., camera=
-cam.projection())`. Faces the photo never saw (sides, backs) get the sampled `rgb`. Exports keep `rgb`.
-
-## 7. Deliver
-
-The STEP (`mesh.export(model, "x.step")`, named and coloured parts), a GLB, drawings of the main pieces
-(`drawing.draw(model.object_model(name), "x.pdf", cfg={...})`: A3, one scale, sections and details on request, an
-evidence column in the parts list), the evidence table, the check, the comparison and the overlay. In the summary:
-the main sizes with their errors, how the scale was set and checked, what is estimated or guessed, and what is
-still wrong. Never describe a guess as a measurement.
-
-## Other sources
-
-- **Video:** extract sharp frames (`imaging.frames`), solve each like a photo, or several together where they share
-  marks; walking footage gives depth that a single photo cannot.
-- **2D drawings and plans:** the scale comes from a dimension line or the scale bar; check it on a second dimension
-  and on typical sizes (does a door come out at about 2 m?).
-- **Text only:** sizes the text states are `stated`; the rest come from the known-size catalogue as `typical`; check
-  that the result is consistent (a seat below a table top, everything fits in the room, nothing intersects).
-
-## Respect
-
-Use sources the person may use, and credit the author (keep the author's name in the file name). Leave people out of
-models; replace readable screens, letters, number plates and logos with neutral stand-ins; do not copy a brand's
-logo or trade dress onto a model.
+**Colour: one clean material per part.** Do not paste photo pixels onto the model: the light is counted twice and
+print and logos come along. Use `colour.Palette(photo, neutral=[boxes on grey things], field=light field)`; then
+`pal.of(part_mask)` gives the part's albedo, and `pal.light_rgb()` gives the lamps' colour. Split a tool into parts
+(steel head, plastic handle) with `frommask.colour_split`, but keep a second region only if it is a fifth of the thing
+in at most three pieces: otherwise it is print. Turned things get colour bands (`frommask.bands`). Flat things get
+rounded edges (`frommask.rounded_extrusion`); build many with `parallel.pmap` (all cores, a time limit, a cache).

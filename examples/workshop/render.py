@@ -24,7 +24,7 @@ from cadanything.render_blender import render, Light                  # noqa: E4
 PHOTO = B.PHOTO
 OUT = HERE / "out"
 
-GAIN = 0.3922        # light level, calibrated with overlay.exposure_offset on matt patches (see calibrate())
+GAIN = 0.3692        # light level, calibrated with overlay.exposure_offset on matt patches (see calibrate())
 PATCHES = [(500, 60, 900, 250), (4250, 600, 4450, 1000), (1500, 2620, 1900, 2850), (450, 1700, 600, 1820),
            (1000, 2380, 1150, 2500)]       # concrete above the left board, right wall, drawer front, left board, bench top
 
@@ -34,13 +34,14 @@ def lights(m, gain=None):
     and out: an area light under each bulb facing down plus a weaker point light), the lamp under the receiver
     shining onto the bench, and a weak warm fill from the room behind the camera."""
     g = GAIN if gain is None else gain
+    warm = B.PAL.light_rgb() if B.PAL is not None else (255, 210, 160)     # the cast measured on the grey surfaces
     L = []
     for p in m.parts:
         if p.label.startswith("String lights | bulb"):
             bb = p.shape.BoundingBox()
             c = ((bb.xmin + bb.xmax) / 2, bb.ymin - 30, (bb.zmin + bb.zmax) / 2)
-            L.append(Light.point(c, 8, 30, rgb=(255, 210, 160)))
-            L.append(Light.area((c[0], c[1], bb.zmin - 5), 60, 22, target_mm=(c[0], c[1] - 300, c[2] - 1000), rgb=(255, 210, 160)))
+            L.append(Light.point(c, 8, 30, rgb=warm))
+            L.append(Light.area((c[0], c[1], bb.zmin - 5), 60, 22, target_mm=(c[0], c[1] - 300, c[2] - 1000), rgb=warm))
     rec = [p for p in m.parts if p.label == "Receiver | shelf"]
     if rec:
         bb = rec[0].shape.BoundingBox()

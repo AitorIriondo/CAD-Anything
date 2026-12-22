@@ -17,15 +17,18 @@ file name, so the credit stays with the picture.
 
 ## What came out
 
-- **156 objects, about 300 parts**, all CadQuery solids in millimetres:
+- **155 objects, 387 parts**, all CadQuery solids in millimetres:
   - two pegboards of two plywood panels each, with **1,829 holes** on the fitted grids, plus their battens;
-  - 100 things hung on the boards or the wall (pliers, wrenches, clamps, chainrings, blister cards, bins, a frame
-    tube), each one its own outline from the photo, extruded in front of the board on a peg;
-  - screwdrivers, cans and the fire extinguisher, turned from their outlines;
+  - 99 things hung on the boards or the wall (pliers, wrenches, clamps, chainrings, blister cards, bins, a frame
+    tube), each one its own outline from the photo, built as a body with rounded edges in front of the board on a
+    peg. Tools are split into their parts: a thinner steel head and thicker plastic handles;
+  - screwdrivers, cans and the fire extinguisher, turned from their outlines and split into colour bands (cap, label,
+    body);
   - the workbench with its drawers, open niche and legs;
   - 40 things standing on the bench (14), the sink (6), the corner shelf (7) and the table on the right (13);
-  - the TV, the receiver, the wall pipes, the string lights, the sink with its towel, and the saddle on its repair
-    stand in front.
+  - the TV, the receiver, the wall pipes, the string lights, and the sink with its towel;
+  - the saddle on its repair stand in front. It is lofted from its side profile in the photo, and its width from nose
+    to tail comes from a typical saddle plan. Rails are added underneath.
 - `out/workshop.step` (named, coloured parts) and `out/workshop.glb`. Run `build.py` to make them. At 69 MB they are
   not kept in the repository.
 - [Drawings](out/drawings/) of the workbench, the right pegboard (both panels and every hole), the corner shelf and the
@@ -84,13 +87,17 @@ file name, so the credit stays with the picture.
   - for the pegboards and everything on them, 80 % lie within 8 px.
 
   Per object in [`out/edges.txt`](out/edges.txt); [`out/overlay.jpg`](out/overlay.jpg) draws them over the photo.
-- **Colour.** The renders take their colour from the photo, projected onto the faces the camera saw (materials kind
-  `projected`, `cadanything.phototex`).
-  - **Light taken out:** the light of the bulbs is first divided out, using the pegboard (one plywood) as the light
-    meter.
-  - **Print removed:** every product's print is reduced to its main colour patches, so no label or logo can be read
-    in the model.
-  - **Sides and backs:** these were never seen, so they use the sampled colour.
+- **Colour.** Each part has one physically based material:
+  - **steel and plastic:** steel where a tool's part is grey and bright, plastic or rubber elsewhere;
+  - **matt card:** for cards and boxes.
+
+  Its colour is the median of the part's pixels, with highlights and shadows left out. Two things are taken out of
+  the photo first (`cadanything.colour`):
+  - **the warm cast of the bulbs,** measured on five grey surfaces (concrete and the bench's steel top). It came out
+    the same on all five: red ×1.4, blue ×0.6;
+  - **how strongly each place is lit,** measured on the pegboard (one plywood).
+
+  No photo pixels are pasted onto the model, so no label or logo can be read.
 - **Light.** The scene is lit by its own bulbs. The level was calibrated on five matt patches. The right wall stays
   about 2.5 stops too dark because its place is guessed.
 
@@ -98,7 +105,9 @@ file name, so the credit stays with the picture.
 
 - **Thicknesses are typical,** not measured: pliers 14 mm, cards 24 mm, and so on. Box depths on the tables are
   typical too.
-- **Tools are extruded outlines.** From the side they read as cut-outs, not as forged shapes.
+- **Tools are rounded outlines, not forged shapes.** From the side, a plier reads as a pill-shaped body, not as the
+  real tool.
+- **Printed products are plain colour fields.** A blister card is one colour.
 - **Guessed:** the right wall, the ceiling and the height of the cloth-covered table.
 - **The shelf's depth is uncertain by about 100 mm,** because it is seen almost edge on.
 - **Some outlines are wrong or merged.** One clamp sits on a blister card, and some cards are two products in one

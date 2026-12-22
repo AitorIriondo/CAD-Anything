@@ -52,6 +52,32 @@ class FromMaskTest(unittest.TestCase):
         self.assertAlmostEqual(bb.xmin, -100, delta=4); self.assertAlmostEqual(bb.zmax, 1400, delta=4)
 
 
+class RoundedAndColourTest(unittest.TestCase):
+    def test_rounded_card_keeps_its_outline(self):
+        from cadanything.frommask import rounded_extrusion
+        cam = Camera.look((0, 0, 1600), 5, -4, F, W, H)
+        card = S.bx(-100, 100, 2990, 3000, 1300, 1400)
+        s, area, rounded = rounded_extrusion(cam, mask_of(card, cam), (0, 3000, 0), (0, -1, 0), (1, 0, 0), 12)
+        self.assertTrue(rounded and s.isValid())
+        bb = s.BoundingBox()
+        self.assertAlmostEqual(bb.xmin, -100, delta=8); self.assertAlmostEqual(bb.xmax, 100, delta=8)   # within 4 px at 3 m
+        self.assertAlmostEqual(bb.ymax - bb.ymin, 12, delta=0.5)
+        flat, _, _ = rounded_extrusion(cam, mask_of(card, cam), (0, 3000, 0), (0, -1, 0), (1, 0, 0), 12, round_r=0.0)
+        self.assertLess(s.Volume(), 0.99 * flat.Volume())       # the edges are rounded off
+
+    def test_palette_removes_the_cast(self):
+        from cadanything.colour import Palette
+        img = np.zeros((100, 200, 3), np.uint8)
+        img[:, :100] = (200, 150, 110)                           # a grey wall under warm light
+        img[:, 100:] = (180, 60, 40)                             # a red thing under the same light
+        pal = Palette(img, neutral=[(0, 0, 100, 100)])
+        r, g, b = pal.light_rgb(); self.assertGreater(r, b)
+        wall = pal.of(np.pad(np.ones((100, 100), bool), ((0, 0), (0, 100))))
+        self.assertLess(max(wall) - min(wall), 3)                # grey again
+        red = pal.of(np.pad(np.ones((100, 100), bool), ((0, 0), (100, 0))))
+        self.assertGreater(red[0], 2 * red[1])
+
+
 class UnprintTest(unittest.TestCase):
     def test_letters_vanish(self):
         import cv2
