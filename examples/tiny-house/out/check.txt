@@ -1,0 +1,5 @@
+43 objects, 299 parts, 4700153 samples
+PENETRATIONS deeper than 8 mm: 0 pairs (deepest first)
+allowed contacts (meant to overlap): Kitchen end run / Sink; Picture 1 / Right wall; Picture 2 / Right wall
+FLOATING (touch nothing, not on the floor): 0
+UNSUPPORTED (touch something, nothing under the lowest points within 15 mm): 0

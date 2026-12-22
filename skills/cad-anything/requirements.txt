@@ -5,3 +5,5 @@ pillow>=10
 trimesh>=4
 matplotlib>=3.7
 opencv-python-headless>=4.8
+# optional: structure from motion for videos (examples/tiny-house)
+# pycolmap>=4.0

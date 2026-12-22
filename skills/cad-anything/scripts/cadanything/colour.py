@@ -8,7 +8,8 @@ the photo's print is pasted onto the model.
     light_rgb = pal.light_rgb()         # the colour of the light, for the renderer's lamps
 
 `neutral` boxes cover surfaces that are grey in reality (concrete, steel, a white wall): their average colour is the
-light's cast. `field` (cadanything.phototex.light_field) divides out how strongly each place is lit.
+light's cast. With `neutral_value` (their true brightness, sRGB 0-255, e.g. 232 for white china) the exposure is set
+too, so colours come out as reflectances, not as how bright the photo happened to be. `field` (cadanything.phototex.light_field) divides out how strongly each place is lit.
 """
 from __future__ import annotations
 
@@ -27,7 +28,7 @@ def to_srgb_u8(lin):
 
 
 class Palette:
-    def __init__(self, photo_rgb, neutral=(), field=None, exposure=1.0):
+    def __init__(self, photo_rgb, neutral=(), field=None, exposure=1.0, neutral_value=None):
         self.lin = to_linear(photo_rgb)
         self.field = field
         self.exposure = exposure
@@ -41,6 +42,10 @@ class Palette:
             cast = np.ones(3)
         self.cast = cast / cast.mean()            # the light's colour, relative (mean 1)
         self.gains = 1.0 / self.cast
+        if neutral and neutral_value is not None:  # the grey things have a known brightness (white china: about 232)
+            lv = np.mean([np.median(self.lin[y0:y1, x0:x1].reshape(-1, 3) * self.gains, 0).mean() for x0, y0, x1, y1 in neutral])
+            target = float(to_linear(np.array([neutral_value]))[0])
+            self.exposure = exposure * target / max(lv, 1e-6)
 
     def light_rgb(self):
         c = self.cast / self.cast.max()

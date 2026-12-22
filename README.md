@@ -74,8 +74,10 @@ flowchart LR
 | [living-room](examples/living-room/) | one photo | single-view metrology: horizon from floor boards, focal length from a circle and a square, scale from four typical sizes with two hold-out checks, traced plants, light calibrated on matt patches |
 | [workshop](examples/workshop/) | one photo | a pegboard as the ruler: 778 holes fit the camera to 1.7 px, A4 and a 50-tooth chainring give the 32 mm hole pitch, the TV comes out 50.1 in; 176 objects outlined by SAM 3 text prompts and turned into solids with rounded edges, parts and colour bands; one clean material per part, with the bulbs' colour cast measured and removed |
 
-More examples (an open-plan office, a tiny house from a video, a parking lot from a text description) are being
-added.
+| [tiny-house](examples/tiny-house/) | an 8.6 s video | structure from motion (all 86 frames, 0.74 px), objects placed from SAM 3 outlines and their 3D points, scale from the counter, plates and glasses with the interior width (2413 mm) as a check; renders compared with three frames from their own cameras |
+| [parking-lot](examples/parking-lot/) | a text brief | every statement of a written brief as a parameter, marked stated, typical or guessed; stated sizes checked against the catalogue; a car, trees and a site built from it |
+
+More examples (an open-plan office from a photo) are being added.
 
 ## How well it works
 

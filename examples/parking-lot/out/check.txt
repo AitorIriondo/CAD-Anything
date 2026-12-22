@@ -1,0 +1,5 @@
+17 objects, 111 parts, 11776233 samples
+PENETRATIONS deeper than 8 mm: 0 pairs (deepest first)
+allowed contacts (meant to overlap): Planter 1 / Tree 1; Planter 2 / Tree 2; Planter 3 / Tree 3
+FLOATING (touch nothing, not on the floor): 0
+UNSUPPORTED (touch something, nothing under the lowest points within 15 mm): 0

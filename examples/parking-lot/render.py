@@ -1,0 +1,58 @@
+"""Parking lot: renders of the model built from the brief.
+
+    python examples/parking-lot/render.py [--quick] [--samples 128]
+
+out/hero_overview.jpg   the whole lot from above the south-west corner
+out/hero_car.jpg        the car in bay 3, from the aisle, low
+out/hero_aisle.jpg      along the aisle from the west
+There is no photo to match, so there is no overlay or edge score here: the checks are the brief table (out/brief.md)
+and the consistency check (out/check.txt).
+"""
+import argparse
+import sys
+import time
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parents[1] / "skills" / "cad-anything" / "scripts"))
+sys.path.insert(0, str(HERE))
+import build as B                                                     # noqa: E402
+from cadanything.render_blender import render, Light                  # noqa: E402
+
+OUT = HERE / "out"
+SUN = (36, 215)                     # elevation, azimuth (deg): a mid-morning sun from the south-west (guessed)
+X_CAR = B.BAY_X[B.CAR_BAY - 1]
+VIEWS = {
+    "hero_overview": {"location_mm": (-7000, -17500, 10500), "target_mm": (8300, 0, 0), "lens": 32},
+    "hero_car": {"location_mm": (X_CAR + 3300, -2600, 620), "target_mm": (X_CAR - 120, 2050, 760), "lens": 42},
+    "hero_aisle": {"location_mm": (-5200, -3300, 1650), "target_mm": (9500, 1800, 700), "lens": 30},
+}
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--quick", action="store_true")
+    ap.add_argument("--samples", type=int, default=192)
+    ap.add_argument("--only", default=None)
+    a = ap.parse_args()
+    OUT.mkdir(exist_ok=True)
+    t = time.time()
+    m = B.build()
+    world = {"kind": "sky", "sun_elevation_deg": SUN[0], "sun_rotation_deg": SUN[1], "strength": 0.28}
+    lights = [Light.sun(SUN, 2.6, rgb=(255, 244, 228), angle_deg=3.0)]                     # a soft sun
+    floor = {"size_mm": 80000, "z_mm": -5, "centre_mm": (8000, 0), "material": "grass"}
+    size = (800, 550) if a.quick else (1600, 1100)
+    for name, cfg in VIEWS.items():
+        if a.only and a.only != name:
+            continue
+        r = render(m, OUT / f"{name}.png", camera=cfg, lights=lights, world=world, size=size, floor=floor,
+                   samples=24 if a.quick else a.samples, studio=False, view_transform="AgX", look="Medium High Contrast",
+                   exposure=-0.4)
+        if r:
+            from PIL import Image
+            Image.open(r).convert("RGB").save(OUT / f"{name}.jpg", quality=90)
+    print(f"done in {time.time() - t:.0f} s")
+
+
+if __name__ == "__main__":
+    main()
