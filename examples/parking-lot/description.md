@@ -25,9 +25,9 @@ verge.
 
 **S10.** Put a **pay machine** next to the lamp post, facing the aisle.
 
-**S11.** To show the client how it works, place one of our pool cars, a **compact five-door hatchback on 205/55 R16
-tyres**, in **bay 3**. It is **parked backwards**: the rear is toward the kerb and the rear wheels stand against the
-wheel stop.
+**S11.** To show the client how it works, place one of our pool cars, a **2009 Citroën C4 five-door hatchback** (first
+generation, after the 2008 facelift) on **205/55 R16 tyres**, in **bay 3**. It is **parked backwards**: the rear is toward
+the kerb and the rear wheels stand against the wheel stop. (Its sizes are the manufacturer's: the model looks them up.)
 
 **S12.** The surface is **asphalt** over the whole area of the bays and the aisle.
 
@@ -36,6 +36,7 @@ wheel stop.
 **S14.** The car park lies in front of the **north wall of the office building**, a rendered two-storey facade
 **4.0 m behind the kerb**, with a row of windows on each floor.
 
-*What the brief does not say, and the model has to fill in:* the car's length, width, height, wheelbase and track;
+*What the brief does not say, and the model has to fill in:* the car's overhangs (its other sizes come from the
+manufacturer's data for the named model);
 the size of the pay machine; the kind of tree; the lamp's arm and head; the depth of the asphalt and the kerb's
 foundation; the width of the verge; the height of the building and the size of its windows. The evidence table marks each of these as typical (from known sizes) or guessed.

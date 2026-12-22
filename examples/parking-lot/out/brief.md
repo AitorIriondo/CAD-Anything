@@ -20,14 +20,15 @@
 | planter_height | 600 | stated | S8: 0.60 m high |  |
 | lamp_height | 6000 | stated | S9: lamp post 6.0 m, east end of the row, on the verge |  |
 | pay_machine_height | 1650 | typical | pay_machine (1500-1800): pay-and-display machines, height |  |
-| tyre | 205/55 R16 | stated | S11: 205/55 R16 tyres |  |
+| tyre | 205/55 R16 | stated | S11: 205/55 R16 tyres (tyre catalogues; 205/50 R17 on some trims) |  |
 | car_bay | 3 | stated | S11: the car in bay 3, parked backwards against the wheel stop |  |
-| car_length | 4260 | typical | c_segment_length (4150-4400): five-door C-segment hatchbacks 2015-2025 |  |
-| car_width | 1800 | typical | c_segment_width (1750-1830): the same, without mirrors |  |
-| car_height | 1460 | typical | c_segment_height (1420-1520): the same |  |
-| car_wheelbase | 2650 | typical | car_wheelbase_compact (2500-2780): C-segment cars |  |
-| car_front_overhang | 880 | typical | c_segment_front_overhang (820-950): the same |  |
-| car_track | 1560 | typical | c_segment_track (1520-1600): the same |  |
+| car_length | 4275 | stated | S11, manufacturer data (CarExpert, Parkers, CarsGuide); CarsGuide lists 4260 for one variant | c_segment_length: typical 4260 (4150-4400), inside the range |
+| car_width | 1773 | stated | S11, manufacturer data (CarExpert, Parkers, CarsGuide), without mirrors | c_segment_width: typical 1800 (1750-1830), inside the range |
+| car_height | 1456 | stated | S11, manufacturer data (CarExpert, Parkers, CarsGuide) (1456-1471 by variant) | c_segment_height: typical 1460 (1420-1520), inside the range |
+| car_wheelbase | 2608 | stated | S11, manufacturer data (CarExpert, Parkers, CarsGuide): 2608 in every listing | car_wheelbase_compact: typical 2650 (2500-2780), inside the range |
+| car_track_front | 1500 | stated | S11, listings differ (1497-1505): 1500 used | c_segment_track: typical 1540 (1480-1600), inside the range |
+| car_track_rear | 1505 | stated | S11, listings differ (1501-1510): 1505 used | c_segment_track: typical 1540 (1480-1600), inside the range |
+| car_front_overhang | 917 | estimated | length - wheelbase = 1667 is known; its split (55 / 45, front / rear) is estimated |  |
 | hedge_height | 1000 | stated | S13: clipped hedge 1.0 m high |  |
 | hedge_depth | 800 | stated | S13: 0.8 m deep |  |
 | facade_from_kerb | 4000 | stated | S14: facade 4.0 m behind the kerb |  |
@@ -43,7 +44,7 @@
 
 - tyre 205/55 R16: outside diameter **631.9 mm** (rim 406.4 mm + 2 x 55 % of 205 mm)
 - the rear tyre meets the wheel stop 231 mm behind its axle, so the rear axle stands at y = 3819 mm
-- rear bumper to kerb: **451 mm** clear (rear overhang 730 mm)
-- front bumper 289 mm inside the bay's front line
-- door space beside the car: **300 mm** each side, inside the lines
+- rear bumper to kerb: **431 mm** clear (rear overhang 750 mm)
+- front bumper 294 mm inside the bay's front line
+- door space beside the car: **314 mm** each side, inside the lines
 - row length 16200 mm between the outer line centres

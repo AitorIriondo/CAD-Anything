@@ -100,26 +100,27 @@ def main(parts=None, info=None, meas=None):
     w2 = meas["width_without_mirrors"] / 2
     dim(to_paper(fv, (xf, w2, 0)), to_paper(fv, (xf, -w2, 0)), -14, f"{meas['width_without_mirrors']:.0f} width")
     tw = info["track"] / 2
-    dim(to_paper(fv, (xf, tw, 0)), to_paper(fv, (xf, -tw, 0)), -7, f"{info['track']:.0f} track")
+    tw = info.get("track_front", info["track"]) / 2
+    dim(to_paper(fv, (xf, tw, 0)), to_paper(fv, (xf, -tw, 0)), -7, f"{2 * tw:.0f} front track")
     rv = "REAR VIEW"
     wm = meas["width_with_mirrors"] / 2
     dim(to_paper(rv, (xr, wm, meas['height'])), to_paper(rv, (xr, -wm, meas['height'])), 8, f"{meas['width_with_mirrors']:.0f} over mirrors")
     notes = ["NOTES",
              "1. Scale 1:25 on A3, mm. Views are orthographic renders of the model's tessellation (outlines and shading),",
              "   sizes measured on the same tessellation.",
-             f"2. Brief S11: compact five-door hatchback on {info.get('tyre', '205/55 R16')} tyres. Class sizes typical: length",
+             f"2. Brief S11: a 2009 Citroën C4 five-door on {info.get('tyre', '205/55 R16')} tyres. Manufacturer data: length",
              f"   {info['length']:.0f}, width {info['width']:.0f}, height {info['height']:.0f}, wheelbase {info['wheelbase']:.0f}, "
-             f"track {info['track']:.0f}.",
+             f"tracks {info.get('track_front', 0):.0f} / {info.get('track_rear', 0):.0f}.",
              f"3. Measured on the model: length {meas['length']:.0f}, width {meas['width_without_mirrors']:.0f} "
              f"({meas['width_with_mirrors']:.0f} over mirrors),",
              f"   height {meas['height']:.0f}, body {meas['body_bottom']:.0f} above the ground.",
-             "4. Generic shape, not a copy of any make. Plates are blank."]
+             "4. Shape from sourced features of that car (see README); no badges, emblems or lettering; blank plates."]
     for i, s in enumerate(notes):
         ax.text(222, 112 - 5 * i, s, fontsize=6.8 if i else 9, weight="bold" if i == 0 else "normal")
     ax.add_patch(Rectangle((262, 14), 148, 40, fill=False, lw=1.0))
-    ax.text(265, 46, "Compact hatchback (generic): general arrangement", fontsize=9, weight="bold")
+    ax.text(265, 46, "Hatchback modelled on the 2009 C4 five-door", fontsize=9, weight="bold")
     ax.text(265, 38, "PL-002    scale 1:25    A3    mm", fontsize=8)
-    ax.text(265, 31, "CAD-Anything, from the brief's statement S11 and typical class sizes", fontsize=7)
+    ax.text(265, 31, "CAD-Anything, from the brief's statement S11 and manufacturer data", fontsize=7)
     out = HERE / "out" / "drawings"; out.mkdir(parents=True, exist_ok=True)
     for ext in ("pdf", "png"):
         fig.savefig(out / f"PL-002_car.{ext}", dpi=200)

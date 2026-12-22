@@ -5,6 +5,8 @@
 out/hero_overview.jpg   the whole lot from above the south-west corner
 out/hero_car.jpg        the car in bay 3, from the aisle, low
 out/hero_aisle.jpg      along the aisle from the west
+out/hero_side.jpg       the car's side, from the empty bays
+out/hero_rear.jpg       the car's rear three-quarter, from the verge
 There is no photo to match, so there is no overlay or edge score here: the checks are the brief table (out/brief.md)
 and the consistency check (out/check.txt).
 """
@@ -26,6 +28,8 @@ VIEWS = {
     "hero_overview": {"location_mm": (-7000, -17500, 10500), "target_mm": (8300, 0, 0), "lens": 32},
     "hero_car": {"location_mm": (X_CAR + 3300, -2600, 620), "target_mm": (X_CAR - 120, 2050, 760), "lens": 42},
     "hero_aisle": {"location_mm": (-5200, -3300, 1650), "target_mm": (9500, 1800, 700), "lens": 30},
+    "hero_side": {"location_mm": (X_CAR + 5600, 2430, 820), "target_mm": (X_CAR, 2430, 700), "lens": 38},
+    "hero_rear": {"location_mm": (X_CAR - 2700, 5600, 2250), "target_mm": (X_CAR + 100, 3300, 650), "lens": 26},
 }
 
 

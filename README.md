@@ -19,7 +19,7 @@ the photo's edges at 4500 × 8000. [How it was made](examples/living-room/).</su
 | **Ground truth checks** | known sizes kept out of the scaling must agree afterwards; the model's edges are scored against the photo's |
 | **The evidence** | every object marked measured, stated, estimated, typical or guessed, with an error in mm |
 | **Drawings** | A3 engineering drawings at one standard scale, with sections, details, parts list and evidence column |
-| **Renders** | Blender (Cycles) from the source's own camera, light calibrated on the photo, and from any new viewpoint |
+| **Renders** | Blender (Cycles) from the source's own camera, light calibrated on the photo, and from any new viewpoint; videos of moving parts and cameras (`render_animation`) |
 | **Consistency** | nothing floats, nothing cuts into anything (checked, not assumed) |
 
 ## Quick start
@@ -75,7 +75,7 @@ flowchart LR
 | [workshop](examples/workshop/) | one photo | a pegboard as the ruler: 778 holes fit the camera to 1.7 px, A4 and a 50-tooth chainring give the 32 mm hole pitch, the TV comes out 50.1 in; 176 objects outlined by SAM 3 text prompts and turned into solids with rounded edges, parts and colour bands; one clean material per part, with the bulbs' colour cast measured and removed |
 
 | [tiny-house](examples/tiny-house/) | an 8.6 s video | structure from motion (all 86 frames, 0.74 px), objects placed from SAM 3 outlines and their 3D points, scale from the counter, plates and glasses with the interior width (2413 mm) as a check; renders compared with three frames from their own cameras |
-| [parking-lot](examples/parking-lot/) | a text brief | every statement of a written brief as a parameter, marked stated, typical or guessed; stated sizes checked against the catalogue; a car, trees and a site built from it |
+| [parking-lot](examples/parking-lot/) | a text brief | every statement of a written brief as a parameter, marked stated, typical or guessed; stated sizes checked against the catalogue; a car modelled on the 2009 Citroën C4 five-door (published dimensions, no badges), trees and a site; a video of the car reversing into its bay along a drivable path |
 
 More examples (an open-plan office from a photo) are being added.
 

@@ -91,7 +91,7 @@ def _frame(V):
 
 def write_bundle(model, folder, camera=None, lights=None, world=None, size=(1600, 1200), samples=160, studio=None,
                  transparent=False, floor=None, view_transform="AgX", exposure=0.0, tol=0.3, ang=0.25, clay=False,
-                 look="Medium High Contrast", dof=None):
+                 look="Medium High Contrast", dof=None, tracks=None, camera_path=None, fps=24):
     folder = Path(folder); folder.mkdir(parents=True, exist_ok=True)
     arrays, parts = {}, []
     for i, p in enumerate(model.parts):
@@ -112,7 +112,22 @@ def write_bundle(model, folder, camera=None, lights=None, world=None, size=(1600
             u = (pc["cx"] + pc["f"] * Cc[:, 0] / z) / pc["w"]
             v = 1.0 - (pc["cy"] + pc["f"] * Cc[:, 1] / z) / pc["h"]
             arrays[f"uv{i}"] = np.stack([u, v], 1).astype(np.float32)
-        parts.append({"i": i, "label": p.label, "material": p.material, "matrix": M.tolist()})
+        entry = {"i": i, "label": p.label, "material": p.material, "matrix": M.tolist()}
+        if tracks:                                      # the longest track name the part's label starts with
+            keys = [k for k in tracks if p.label == k or p.label.startswith(k + " |") or p.label.startswith(k + " ") or p.label.startswith(k)]
+            if keys:
+                entry["track"] = max(keys, key=len)
+        parts.append(entry)
+    anim = None
+    if tracks or camera_path:
+        names = {}
+        for j, (k, mats) in enumerate((tracks or {}).items()):
+            T = np.array(mats, float).reshape(-1, 4, 4).copy()
+            T[:, :3, 3] /= 1000.0                     # mm -> m
+            arrays[f"trk{j}"] = T.astype(np.float64)
+            names[k] = f"trk{j}"
+        n = max([len(v) for v in (tracks or {}).values()] + [len(camera_path or [])])
+        anim = {"frames": int(n), "fps": int(fps), "tracks": names, "camera": camera_path}
     np.savez_compressed(folder / "parts.npz", **arrays)
     P = np.concatenate([arrays[k] for k in arrays if k.startswith("v")]) if arrays else np.zeros((1, 3))
     lo, hi = model.bbox()
@@ -128,7 +143,7 @@ def write_bundle(model, folder, camera=None, lights=None, world=None, size=(1600
             "lights": [l.__dict__ for l in (lights or [])], "world": world, "size": list(size), "samples": samples,
             "studio": (lights is None) if studio is None else studio, "transparent": transparent,
             "floor": floor, "bbox_mm": [list(lo), list(hi)], "view_transform": view_transform, "look": look,
-            "exposure": exposure, "clay": clay, "dof": dof}
+            "exposure": exposure, "clay": clay, "dof": dof, "animation": anim}
     (folder / "scene.json").write_text(json.dumps(spec, indent=1), encoding="utf-8")
     return folder
 
@@ -158,4 +173,47 @@ def render(model, out, camera="iso", lights=None, world=None, size=(1600, 1200),
         raise RuntimeError("Blender failed:\n" + "\n".join((r.stdout + r.stderr).splitlines()[-25:]))
     if not keep:
         shutil.rmtree(folder, ignore_errors=True)
+    return out
+
+
+def render_animation(model, out, tracks=None, camera_path=None, fps=24, lights=None, world=None, size=(1280, 720),
+                     samples=64, floor=None, view_transform="Standard", look=None, exposure=0.0, keep_frames=False,
+                     timeout=6 * 3600, crf=18, log=print):
+    """Render an animation to an MP4 in one Blender run.
+
+    tracks: {name: [4x4 matrix per frame]} - every part whose label starts with `name` moves by that matrix (mm,
+    world frame, applied on top of where the part was built); the longest matching name wins, so a wheel can have
+    its own track ("Car | wheel FL") while the body follows "Car".
+    camera_path: [{"location_mm", "target_mm", "lens"} per frame] (a fixed camera: the same dict every frame).
+    Frames are rendered to a folder next to `out` and joined with ffmpeg (imageio-ffmpeg) into H.264."""
+    exe = find_blender()
+    if not exe:
+        log("Blender not found: set BLENDER to its executable")
+        return None
+    out = Path(out).resolve(); out.parent.mkdir(parents=True, exist_ok=True)
+    folder = Path(tempfile.mkdtemp(prefix="cadany_anim_"))
+    frames_dir = out.with_suffix("")
+    frames_dir = frames_dir.parent / (frames_dir.name + "_frames")
+    frames_dir.mkdir(parents=True, exist_ok=True)
+    cam0 = (camera_path or [{}])[0]
+    write_bundle(model, folder, {"location_mm": cam0.get("location_mm"), "target_mm": cam0.get("target_mm"), "lens": cam0.get("lens", 35)},
+                 lights, world, size, samples, False, False, floor, view_transform, exposure, look=look,
+                 tracks=tracks, camera_path=camera_path, fps=fps)
+    cmd = [exe, "-b", "--factory-startup", "-noaudio", "-P", str(SCRIPT), "--", str(folder / "scene.json"), str(frames_dir / "f_")]
+    r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+    for l in [l for l in r.stdout.splitlines() if l.startswith("[cad-anything]")]:
+        log(l)
+    pngs = sorted(frames_dir.glob("f_*.png"))
+    if r.returncode != 0 or not pngs:
+        raise RuntimeError("Blender failed:\n" + "\n".join((r.stdout + r.stderr).splitlines()[-25:]))
+    import imageio_ffmpeg
+    ff = imageio_ffmpeg.get_ffmpeg_exe()
+    enc = subprocess.run([ff, "-y", "-framerate", str(fps), "-i", str(frames_dir / "f_%04d.png"), "-c:v", "libx264",
+                          "-pix_fmt", "yuv420p", "-crf", str(crf), "-movflags", "+faststart", str(out)], capture_output=True, text=True)
+    if enc.returncode != 0:
+        raise RuntimeError("ffmpeg failed: " + enc.stderr[-800:])
+    shutil.rmtree(folder, ignore_errors=True)
+    if not keep_frames:
+        shutil.rmtree(frames_dir, ignore_errors=True)
+    log(f"video {out} ({len(pngs)} frames at {fps} fps)")
     return out

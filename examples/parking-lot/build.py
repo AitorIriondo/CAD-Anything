@@ -39,7 +39,7 @@ EXTRA = {
     "c_segment_width": {"kind": "typical", "value": 1800, "lo": 1750, "hi": 1830, "source": "the same, without mirrors"},
     "c_segment_height": {"kind": "typical", "value": 1460, "lo": 1420, "hi": 1520, "source": "the same"},
     "c_segment_front_overhang": {"kind": "typical", "value": 880, "lo": 820, "hi": 950, "source": "the same"},
-    "c_segment_track": {"kind": "typical", "value": 1560, "lo": 1520, "hi": 1600, "source": "the same"},
+    "c_segment_track": {"kind": "typical", "value": 1540, "lo": 1480, "hi": 1600, "source": "the same"},
     "pay_machine": {"kind": "typical", "value": 1650, "lo": 1500, "hi": 1800, "source": "pay-and-display machines, height"},
     "thermoplastic_thickness": {"kind": "typical", "value": 3, "lo": 2, "hi": 4, "source": "thermoplastic road markings"},
 }
@@ -91,14 +91,20 @@ PLANTER_H = stated("planter_height", 600, "S8: 0.60 m high")
 LAMP_H = stated("lamp_height", 6000, "S9: lamp post 6.0 m, east end of the row, on the verge")
 PAY_H = typical("pay_machine_height", "pay_machine")
 TYRE = "205/55 R16"
-P["tyre"] = {"value": TYRE, "status": "stated", "basis": "S11: 205/55 R16 tyres", "error": 0}
+P["tyre"] = {"value": TYRE, "status": "stated", "basis": "S11: 205/55 R16 tyres (tyre catalogues; 205/50 R17 on some trims)", "error": 0}
 CAR_BAY = stated("car_bay", 3, "S11: the car in bay 3, parked backwards against the wheel stop")
-CAR_L = typical("car_length", "c_segment_length")
-CAR_W = typical("car_width", "c_segment_width")
-CAR_H = typical("car_height", "c_segment_height")
-CAR_WB = typical("car_wheelbase", "car_wheelbase_compact")
-CAR_FO = typical("car_front_overhang", "c_segment_front_overhang")
-CAR_TR = typical("car_track", "c_segment_track")
+# S11 names the car: a 2009 Citroën C4 five-door (first generation, 2008 facelift). Its sizes are manufacturer data
+# as listed by CarExpert, Parkers, CarsGuide and autoevolution (URLs in the README); checked against the C-segment ranges.
+MAKER = "manufacturer data (CarExpert, Parkers, CarsGuide)"
+CAR_L = stated("car_length", 4275, f"S11, {MAKER}; CarsGuide lists 4260 for one variant", "c_segment_length")
+CAR_W = stated("car_width", 1773, f"S11, {MAKER}, without mirrors", "c_segment_width")
+CAR_H = stated("car_height", 1456, f"S11, {MAKER} (1456-1471 by variant)", "c_segment_height")
+CAR_WB = stated("car_wheelbase", 2608, f"S11, {MAKER}: 2608 in every listing", "car_wheelbase_compact")
+CAR_TRF = stated("car_track_front", 1500, "S11, listings differ (1497-1505): 1500 used", "c_segment_track")
+CAR_TRR = stated("car_track_rear", 1505, "S11, listings differ (1501-1510): 1505 used", "c_segment_track")
+P["car_front_overhang"] = {"value": 917, "status": "estimated", "error": 40,
+                           "basis": "length - wheelbase = 1667 is known; its split (55 / 45, front / rear) is estimated"}
+CAR_FO = 917.0
 HEDGE_H = stated("hedge_height", 1000, "S13: clipped hedge 1.0 m high")
 HEDGE_D = stated("hedge_depth", 800, "S13: 0.8 m deep")
 FACADE_Y = stated("facade_from_kerb", 4000, "S14: facade 4.0 m behind the kerb")
@@ -140,7 +146,7 @@ def materials():
     define("pay_body", "plastic", (36, 74, 120), rough=0.35)
     define("pay_panel", "brushed", (180, 182, 186), rough=0.3)
     define("screen", "screen", (14, 16, 20), rough=0.1)
-    define("car_paint", "ceramic", (112, 10, 16), rough=0.28)          # solid paint under a clear coat
+    define("car_paint", "metal", (92, 12, 18), rough=0.24)              # metallic dark red (no clear-coat kind yet)
     define("glass_tint", "screen", (16, 20, 24), rough=0.03)              # dark tinted glass, glossy
     define("cabin_dark", "plastic", (16, 16, 18), rough=0.8)
     define("tyre_rubber", "rubber", (26, 26, 28), rough=0.8)
@@ -266,13 +272,15 @@ def car_parts():
     """The car's parts in its own frame, cached: the lofts and their cuts take minutes."""
     import hashlib
     import pickle
-    kw = dict(length=CAR_L, width=CAR_W, height=CAR_H, wheelbase=CAR_WB, front_overhang=CAR_FO, track=CAR_TR, tyre=TYRE)
-    src = (HERE / "car.py").read_bytes()
+    kw = dict(length=CAR_L, width=CAR_W, height=CAR_H, wheelbase=CAR_WB, front_overhang=CAR_FO, track_front=CAR_TRF,
+              track_rear=CAR_TRR, tyre=TYRE)
+    src = (HERE / "car.py").read_bytes() + (HERE / "c4.py").read_bytes()
     key = hashlib.sha1(repr(sorted(kw.items())).encode() + src).hexdigest()[:16]
     cache = HERE / ".cache" / f"car_{key}.pkl"
     if cache.exists():
         return pickle.loads(cache.read_bytes())
-    parts, info = CAR.hatchback(**kw)
+    import c4 as C4
+    parts, info = C4.c4_hatchback(**kw)
     parts = [(lb, s.val() if hasattr(s, "val") else s, mat) for lb, s, mat in parts]
     info["measured"] = CAR.measured(parts)
     cache.parent.mkdir(exist_ok=True)
@@ -295,8 +303,9 @@ def the_car(m):
     INFO.update({"tyre_d": info["tyre_d"], "rim_d": info["rim_d"], "axle_y": y_axle, "rear_clear_of_kerb": KERB_Y - rear_bumper,
                  "front_inside_bay": front_bumper, "door_gap_each_side": side_gap, "rear_overhang": info["rear_overhang"],
                  "stop_reach": reach, "measured": info["measured"]})
-    ev(m, "Car", "typical", f"S11: bay {CAR_BAY}, backwards, {TYRE} tyres (diameter {info['tyre_d']:.1f} mm computed); length, "
-       f"width, height, wheelbase, overhang and track typical of a C-segment hatchback; body shape generic", 60)
+    ev(m, "Car", "stated", f"S11: a 2009 Citroën C4 five-door, bay {CAR_BAY}, backwards; length, width, height, wheelbase and "
+       f"tracks: {MAKER}; {TYRE} tyres (diameter {info['tyre_d']:.1f} mm computed); overhang split estimated; body shape "
+       "built from sourced features (README), no badges", 40)
 
 
 INFO = {}

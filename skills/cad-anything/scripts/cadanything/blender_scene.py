@@ -489,14 +489,61 @@ def ground():
     ob.data.materials.append(make_material("ground", SPEC["materials"].get(f.get("material"), {"kind": "concrete", "rgb": (120, 120, 118)})))
 
 
+def animate(cam_ob):
+    """Keyframes from SPEC["animation"]: each tracked part at T(frame) @ its built matrix; the camera along its path."""
+    A = SPEC["animation"]
+    sc = bpy.context.scene
+    sc.frame_start, sc.frame_end = 1, A["frames"]
+    sc.render.fps = A["fps"]
+    tracks = {k: DATA[v] for k, v in A["tracks"].items()}
+    by_label = {ob.name: ob for ob in bpy.data.objects}
+    n = 0
+    for p in SPEC["parts"]:
+        k = p.get("track")
+        if not k:
+            continue
+        ob = by_label.get(p["label"][:60])
+        if ob is None:
+            continue
+        ob.rotation_mode = "QUATERNION"
+        M0 = Matrix(p["matrix"])
+        T = tracks[k]
+        for f in range(A["frames"]):
+            ob.matrix_world = Matrix(T[min(f, len(T) - 1)].tolist()) @ M0
+            ob.keyframe_insert("location", frame=f + 1)
+            ob.keyframe_insert("rotation_quaternion", frame=f + 1)
+        n += 1
+    if A.get("camera"):
+        cam_ob.rotation_mode = "QUATERNION"
+        for f, c in enumerate(A["camera"]):
+            cam_ob.location = Vector(np.array(c["location_mm"]) / 1000.0)
+            cam_ob.rotation_quaternion = (Vector(np.array(c["target_mm"]) / 1000.0) - cam_ob.location).to_track_quat("-Z", "Y")
+            cam_ob.data.lens = c.get("lens", cam_ob.data.lens)
+            cam_ob.keyframe_insert("location", frame=f + 1)
+            cam_ob.keyframe_insert("rotation_quaternion", frame=f + 1)
+            cam_ob.data.keyframe_insert("lens", frame=f + 1)
+    # every frame has its own key, so frames show exactly the given poses whatever the interpolation (Blender 4.4+
+    # keeps f-curves inside layered actions; nothing to change here)
+    log(f"animation: {A['frames']} frames at {A['fps']} fps, {n} moving parts")
+
+
 s = setup()
 build_parts(SPEC.get("clay"))
-camera(); lights(); world(); ground()
-log(f"scene built in {time.time() - T0:.1f} s; rendering {SPEC['size'][0]}x{SPEC['size'][1]}, {SPEC['samples']} samples")
-s.render.filepath = OUT
-s.render.image_settings.file_format = "PNG"
-bpy.ops.render.render(write_still=True)
-log(f"rendered {OUT} in {time.time() - T0:.1f} s")
+cam_ob = camera(); lights(); world(); ground()
+if SPEC.get("animation"):
+    animate(cam_ob)
+    log(f"scene built in {time.time() - T0:.1f} s; rendering {SPEC['animation']['frames']} frames of "
+        f"{SPEC['size'][0]}x{SPEC['size'][1]}, {SPEC['samples']} samples")
+    s.render.filepath = OUT
+    s.render.image_settings.file_format = "PNG"
+    bpy.ops.render.render(animation=True)
+    log(f"rendered the animation in {time.time() - T0:.1f} s")
+else:
+    log(f"scene built in {time.time() - T0:.1f} s; rendering {SPEC['size'][0]}x{SPEC['size'][1]}, {SPEC['samples']} samples")
+    s.render.filepath = OUT
+    s.render.image_settings.file_format = "PNG"
+    bpy.ops.render.render(write_still=True)
+    log(f"rendered {OUT} in {time.time() - T0:.1f} s")
 if BLEND:
     bpy.ops.wm.save_as_mainfile(filepath=BLEND, compress=True)
     log("saved", BLEND)
