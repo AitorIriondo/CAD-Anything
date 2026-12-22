@@ -95,13 +95,28 @@ def write_bundle(model, folder, camera=None, lights=None, world=None, size=(1600
     folder = Path(folder); folder.mkdir(parents=True, exist_ok=True)
     arrays, parts = {}, []
     for i, p in enumerate(model.parts):
-        V, F = triangles(p.shape, tol, ang)
+        try:                                            # large curved parts (a car body) get a finer mesh
+            bb_ = p.shape.BoundingBox()
+            big = math.sqrt(bb_.xlen ** 2 + bb_.ylen ** 2 + bb_.zlen ** 2) > 1500
+        except Exception:
+            big = False
+        t_, a_ = (min(tol, 0.08), min(ang, 0.1)) if big else (tol, ang)
+        V, F = triangles(p.shape, t_, a_)
         if not len(F):
             continue
         c = V.mean(0)
         R = _frame(V)
         L = (V - c) @ R                            # local coordinates (mm)
         arrays[f"v{i}"] = (L / 1000.0).astype(np.float32)
+        try:                                            # the true surface normals, for smooth shading of curved faces
+            from .mesh import vertex_normals
+            if not big:
+                raise ValueError("small part: averaged normals are fine")
+            Nn = vertex_normals(p.shape, t_, a_)
+            if len(Nn) == len(V):
+                arrays[f"n{i}"] = (Nn @ R).astype(np.float32)
+        except Exception:
+            pass
         arrays[f"f{i}"] = F.astype(np.int32)
         M = np.eye(4); M[:3, :3] = R; M[:3, 3] = c / 1000.0
         mat = get(p.material)
@@ -150,8 +165,8 @@ def write_bundle(model, folder, camera=None, lights=None, world=None, size=(1600
 
 def render(model, out, camera="iso", lights=None, world=None, size=(1600, 1200), samples=160, studio=None,
            transparent=False, floor=None, view_transform="AgX", exposure=0.0, keep=None, blend=None, timeout=3600,
-           clay=False, look="Medium High Contrast", dof=None, log=print):
-    """Render the model to `out` (PNG). camera: "iso", {"az", "el", "lens", "target_mm"} or a Camera (photo view;
+           clay=False, look="Medium High Contrast", dof=None, log=print, tol=0.3, ang=0.25):
+    """Render the model to `out` (PNG). tol/ang: tessellation (mm, rad); lower them for large smooth surfaces. camera: "iso", {"az", "el", "lens", "target_mm"} or a Camera (photo view;
     the image size is the camera's). Returns the output path, or None when Blender is not installed (the caller
     can fall back to render_fast)."""
     exe = find_blender()
@@ -160,7 +175,7 @@ def render(model, out, camera="iso", lights=None, world=None, size=(1600, 1200),
         return None
     folder = Path(keep) if keep else Path(tempfile.mkdtemp(prefix="cadany_blend_"))
     write_bundle(model, folder, camera, lights, world, size, samples, studio, transparent, floor, view_transform,
-                 exposure, clay=clay, look=look, dof=dof)
+                 exposure, tol=tol, ang=ang, clay=clay, look=look, dof=dof)
     out = Path(out).resolve(); out.parent.mkdir(parents=True, exist_ok=True)
     cmd = [exe, "-b", "--factory-startup", "-noaudio", "-P", str(SCRIPT), "--", str(folder / "scene.json"), str(out)]
     if blend:

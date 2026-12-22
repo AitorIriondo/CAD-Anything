@@ -1,5 +1,4 @@
-66 objects, 814 parts, 7230357 samples
+67 objects, 831 parts, 7843026 samples
 PENETRATIONS deeper than 8 mm: 0 pairs (deepest first)
-allowed contacts (meant to overlap): Plant 3 / Pod desk 3
 FLOATING (touch nothing, not on the floor): 0
 UNSUPPORTED (touch something, nothing under the lowest points within 15 mm): 0

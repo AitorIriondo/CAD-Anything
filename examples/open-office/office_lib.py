@@ -23,13 +23,13 @@ def _rrect_wire_pts(w, h, r, n=6):
 
 
 def office_chair(seat_h=470, seat_w=500, seat_d=480, back_w=480, back_h=560, base_r=330, frame="chair_white",
-                 mesh="chair_mesh", cushion="chair_cushion", caster="caster_grey", tilt_deg=10):
+                 mesh="chair_mesh", cushion="chair_cushion", caster="caster_grey", tilt_deg=10, base_rot=0.0, back_gap=70):
     """A task chair: five-star base on casters, gas lift, cushioned seat, mesh back in a white frame, two armrests.
     Front toward -y."""
     out = []
     hub_z = 95
     for k in range(5):
-        a = math.radians(90 + 72 * k)
+        a = math.radians(90 + base_rot + 72 * k)
         end = (base_r * math.cos(a), base_r * math.sin(a))
         leg = cq.Workplane("XY").polyline([(0, -26), (base_r - 10, -16), (base_r - 10, 16), (0, 26)]).close().extrude(34) \
             .translate((0, 0, hub_z - 30)).rotate((0, 0, 0), (0, 0, 1), math.degrees(a))
@@ -41,7 +41,7 @@ def office_chair(seat_h=470, seat_w=500, seat_d=480, back_w=480, back_h=560, bas
     out.append(("seat shell", S.rounded_box(seat_w - 20, seat_d - 20, 40, r_v=60, at=(0, 0, seat_h - 100)), frame))
     out.append(("seat cushion", S.cushion(seat_w, seat_d, 65, r=70, puff=0.10, at=(0, 0, seat_h - 62)), cushion))
     # back: a white frame (rounded rectangle tube) with a mesh panel, tilted back about the seat's rear edge
-    zb = seat_h + 70
+    zb = seat_h + back_gap
     pts = _rrect_wire_pts(back_w, back_h, 90)
     ring = cq.Workplane("XZ").polyline(pts).close().offset2D(12).extrude(-22).cut(
         cq.Workplane("XZ").polyline(pts).close().offset2D(-4).extrude(-40).translate((0, -8, 0)))
@@ -87,7 +87,7 @@ def ring_desk(r_out, r_in, a0_deg=0.0, a1_deg=360.0, top_z=740, t=25, legs=(), c
         out.append(("leg", place(post, x, y, 0, math.degrees(a) + 90), leg_mat))
         foot = S.bx(-25, 25, -260, 260, 0, 35)
         out.append(("leg foot", place(foot, x, y, 0, math.degrees(a)), leg_mat))
-        out.append(("leg rail", place(S.bx(-20, 20, -300, 300, top_z - t - 60, top_z - t), x, y, 0, math.degrees(a)), leg_mat))
+
     return out
 
 
@@ -206,7 +206,7 @@ def monstera_leaf(L, W=None, slits=6, holes=True, thick=2.0, seed=0):
     return blade.val()
 
 
-def monstera(height, spread, pot_top, n=11, seed=0, leaf="leaf", stem="stem"):
+def monstera(height, spread, pot_top, n=11, seed=0, leaf="leaf", stem="stem", split=True):
     """A Monstera in a planter: leaves on long stalks from the soil at pot_top, rising to `height` (floor to the top
     leaf) and spreading over `spread` (mm, across)."""
     rng = np.random.default_rng(seed)
@@ -234,9 +234,9 @@ def monstera(height, spread, pot_top, n=11, seed=0, leaf="leaf", stem="stem"):
         twist = rng.normal(0, 0.3)
         normal = normal * math.cos(twist) + side * math.sin(twist)
         blade = None
-        for kw in ({}, {"holes": False}, {"holes": False, "slits": 0}):
+        for kw in (({}, {"holes": False}, {"holes": False, "slits": 0}) if split else ({"holes": False, "slits": 0},)):
             try:
-                b = monstera_leaf(L, seed=seed * 100 + i, **kw)
+                b = monstera_leaf(L, W=(None if split else 0.38 * L), seed=seed * 100 + i, **kw)
                 if b.isValid() and b.Volume() > 10:
                     blade = b; break
             except Exception:

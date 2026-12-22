@@ -93,3 +93,29 @@ class UnprintTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class DrawingLayoutTest(unittest.TestCase):
+    def test_dimensions_never_overlap(self):
+        import itertools
+        import matplotlib
+        matplotlib.use("Agg")
+        from cadanything.gadrawing import DrawingSet, Layout
+        shape = S.bx(0, 4000, -900, 900, 0, 1400).union(S.bx(800, 3000, -700, 700, 1400, 1800)).val()
+        ds = DrawingSet("Test block", "T-1", scale=25)
+        sh = ds.sheet("GA")
+        side = sh.view("SIDE", shape, "left_side", at=(40, 180))
+        front = sh.view("FRONT", shape, "front", at=(270, 180))
+        side.ground(0)
+        for a, b, lab in (((0, 0, 0), (800, 0, 0), "{v:.0f}"), ((800, 0, 0), (3000, 0, 0), "{v:.0f}"),
+                          ((3000, 0, 0), (4000, 0, 0), "{v:.0f}"), ((0, 0, 0), (4000, 0, 0), "LENGTH {v:.0f}")):
+            side.dim(a, b, "below", lab)
+        side.dim((4000, 0, 0), (4000, 0, 1800), "left", "H {v:.0f}")
+        front.dim((0, -900, 0), (0, 900, 0), "below", "W {v:.0f}")
+        front.dim((0, -700, 1800), (0, 700, 1800), "above", "ROOF {v:.0f}")
+        ann = side.own[1:] + front.own[1:]            # the annotations (not the view boxes, not the ground)
+        ann = [r for r in ann if r[3] - r[1] < 30 or r[2] - r[0] < 30]
+        for a, b in itertools.combinations(ann, 2):
+            self.assertFalse(Layout._hit(a, b, -0.05), f"{a} overlaps {b}")
+        import matplotlib.pyplot as plt
+        plt.close("all")

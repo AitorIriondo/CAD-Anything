@@ -1,0 +1,402 @@
+[
+ {
+  "id": "Chair 1",
+  "box": [
+   5842,
+   2723,
+   6827,
+   4034
+  ],
+  "score": 0.938,
+  "casters": 3,
+  "base": [
+   4098,
+   2773
+  ],
+  "how": "five-star base fitted to 3 casters (rms 17 px); turn from the backrest's top edge (615 mm wide); seat turned so its backrest top meets the outline's top (8 px); moved 30 mm out so the backrest clears the desk top; scaled 0.974 (within the backrest tops' spread)",
+  "place": [
+   4088,
+   2774
+  ],
+  "turn": 136.0,
+  "iou_before": 0.311,
+  "iou_after": 0.302,
+  "caster_rms_px": 17.4,
+  "back_top_px": 8.2
+ },
+ {
+  "id": "Chair 2",
+  "box": [
+   2,
+   2626,
+   857,
+   4124
+  ],
+  "score": 0.938,
+  "casters": 3,
+  "base": [
+   -170,
+   4567
+  ],
+  "how": "five-star base fitted to 3 casters (rms 13 px); turn from the backrest's top edge (352 mm wide); seat turned so its backrest top meets the outline's top (18 px)",
+  "place": [
+   -155,
+   4582
+  ],
+  "turn": -158.0,
+  "iou_before": 0.257,
+  "iou_after": 0.31,
+  "caster_rms_px": 12.6,
+  "back_top_px": 18.0
+ },
+ {
+  "id": "Chair 3",
+  "box": [
+   1567,
+   2557,
+   2391,
+   3757
+  ],
+  "score": 0.938,
+  "casters": 4,
+  "base": [
+   1046,
+   4850
+  ],
+  "how": "five-star base fitted to 4 casters (rms 45 px); turn from the backrest's top edge (419 mm wide); seat turned so its backrest top meets the outline's top (8 px)",
+  "place": [
+   1046,
+   4870
+  ],
+  "turn": -151.0,
+  "iou_before": 0.33,
+  "iou_after": 0.36,
+  "caster_rms_px": 44.7,
+  "back_top_px": 8.1
+ },
+ {
+  "id": "Chair 4",
+  "box": [
+   4205,
+   2570,
+   5061,
+   3880
+  ],
+  "score": 0.938,
+  "casters": 4,
+  "base": [
+   3061,
+   3576
+  ],
+  "how": "five-star base fitted to 4 casters (rms 26 px); turn from the backrest's top edge (456 mm wide); seat turned so its backrest top meets the outline's top (41 px)",
+  "place": [
+   3061,
+   3591
+  ],
+  "turn": 113.0,
+  "iou_before": 0.281,
+  "iou_after": 0.327,
+  "caster_rms_px": 26.0,
+  "back_top_px": 41.4
+ },
+ {
+  "id": "Chair 5",
+  "box": [
+   3435,
+   2352,
+   3783,
+   2886
+  ],
+  "score": 0.906,
+  "casters": 3,
+  "base": [
+   4988,
+   8926
+  ],
+  "how": "five-star base fitted to 3 casters (rms 16 px); turn from the backrest's top edge (446 mm wide); seat turned so its backrest top meets the outline's top (5 px); moved 80 mm out so the backrest clears the desk top; scaled 0.974 (within the backrest tops' spread)",
+  "place": [
+   4970,
+   8833
+  ],
+  "turn": 163.0,
+  "iou_before": 0.352,
+  "iou_after": 0.331,
+  "caster_rms_px": 16.0,
+  "back_top_px": 4.8
+ },
+ {
+  "id": "Chair 6",
+  "box": [
+   2267,
+   2433,
+   2787,
+   3325
+  ],
+  "score": 0.902,
+  "casters": 3,
+  "base": [
+   2005,
+   6271
+  ],
+  "how": "five-star base fitted to 3 casters (rms 13 px); seat turned so its backrest top meets the outline's top (4 px)",
+  "place": [
+   2005,
+   6271
+  ],
+  "turn": -63.0,
+  "iou_before": 0.368,
+  "iou_after": 0.376,
+  "caster_rms_px": 12.5,
+  "back_top_px": 4.4
+ },
+ {
+  "id": "Chair 7",
+  "box": [
+   3683,
+   2490,
+   4267,
+   3440
+  ],
+  "score": 0.902,
+  "casters": 3,
+  "base": [
+   3365,
+   5087
+  ],
+  "how": "five-star base fitted to 3 casters (rms 12 px); turn from the backrest's top edge (393 mm wide); seat turned so its backrest top meets the outline's top (5 px)",
+  "place": [
+   3335,
+   5117
+  ],
+  "turn": 91.0,
+  "iou_before": 0.414,
+  "iou_after": 0.404,
+  "caster_rms_px": 11.9,
+  "back_top_px": 5.2
+ },
+ {
+  "id": "Chair 8",
+  "box": [
+   2916,
+   2329,
+   3041,
+   2865
+  ],
+  "score": 0.824,
+  "casters": 0,
+  "base": [
+   3682,
+   8191
+  ],
+  "how": "no caster seen: lowest point; place from the backrest top; turn from the backrest's top edge (271 mm wide); place from the outline's top as the backrest top (it fits the outline better); moved 40 mm out so the backrest clears the desk top; scaled 0.974 (within the backrest tops' spread)",
+  "place": [
+   3861,
+   8862
+  ],
+  "turn": 31.7,
+  "iou_before": 0.194,
+  "iou_after": 0.333,
+  "caster_rms_px": null,
+  "back_top_px": null
+ },
+ {
+  "id": "Chair 9",
+  "box": [
+   4106,
+   2333,
+   4250,
+   2586
+  ],
+  "score": 0.738,
+  "casters": 0,
+  "base": [
+   9701,
+   13836
+  ],
+  "how": "no caster seen: lowest point",
+  "place": [
+   9701,
+   13924
+  ],
+  "turn": 150.8,
+  "iou_before": 0.313,
+  "iou_after": 0.332,
+  "caster_rms_px": null,
+  "back_top_px": null
+ },
+ {
+  "id": "Chair 10",
+  "box": [
+   4538,
+   2405,
+   4609,
+   2578
+  ],
+  "score": 0.715,
+  "casters": 0,
+  "base": [
+   11294,
+   13737
+  ],
+  "how": "no caster seen: lowest point",
+  "place": [
+   11294,
+   13657
+  ],
+  "turn": 146.8,
+  "iou_before": 0.287,
+  "iou_after": 0.322,
+  "caster_rms_px": null,
+  "back_top_px": null
+ },
+ {
+  "id": "Chair 11",
+  "box": [
+   2155,
+   2390,
+   2409,
+   2581
+  ],
+  "score": 0.699,
+  "casters": 0,
+  "base": [
+   2015,
+   7405
+  ],
+  "how": "no caster seen: lowest point; place from the backrest top; turn from the backrest's top edge (275 mm wide); moved 270 mm out so the backrest clears the desk top; scaled 0.974 (within the backrest tops' spread)",
+  "place": [
+   2086,
+   7596
+  ],
+  "turn": 170.6,
+  "iou_before": 0.079,
+  "iou_after": 0.1,
+  "caster_rms_px": null,
+  "back_top_px": null
+ },
+ {
+  "id": "Chair 12",
+  "box": [
+   6608,
+   2515,
+   6980,
+   3375
+  ],
+  "score": 0.688,
+  "casters": 1,
+  "base": [
+   5757,
+   3256
+  ],
+  "how": "from 1 caster; place from the backrest top; turn from the backrest's top edge (363 mm wide); moved 150 mm out so the backrest clears the desk top",
+  "place": [
+   5855,
+   3154
+  ],
+  "turn": -64.3,
+  "iou_before": 0.15,
+  "iou_after": 0.133,
+  "caster_rms_px": null,
+  "back_top_px": null
+ },
+ {
+  "id": "Chair 13",
+  "box": [
+   2685,
+   2248,
+   2828,
+   2684
+  ],
+  "score": 0.676,
+  "casters": 0,
+  "base": [
+   5008,
+   13094
+  ],
+  "how": "no caster seen: lowest point; place from the backrest top; turn from the backrest's top edge (411 mm wide); place from the outline's top as the backrest top (it fits the outline better)",
+  "place": [
+   5698,
+   14711
+  ],
+  "turn": 106.0,
+  "iou_before": 0.213,
+  "iou_after": 0.35,
+  "caster_rms_px": null,
+  "back_top_px": null
+ },
+ {
+  "id": "Chair 14",
+  "box": [
+   1080,
+   2667,
+   1565,
+   3076
+  ],
+  "score": 0.645,
+  "casters": 3,
+  "base": [
+   850,
+   8254
+  ],
+  "how": "five-star base fitted to 3 casters (rms 21 px); seat turned so its backrest top meets the outline's top (153 px)",
+  "place": [
+   850,
+   8254
+  ],
+  "turn": -20.0,
+  "iou_before": 0.368,
+  "iou_after": 0.368,
+  "caster_rms_px": 20.5,
+  "back_top_px": 152.5
+ },
+ {
+  "id": "Chair 15",
+  "box": [
+   3811,
+   2282,
+   3858,
+   2363
+  ],
+  "score": 0.602,
+  "casters": 0,
+  "base": [
+   16421,
+   26744
+  ],
+  "how": "no caster seen: lowest point; scaled 0.974 (within the backrest tops' spread)",
+  "place": [
+   16421,
+   26744
+  ],
+  "turn": 148.8,
+  "iou_before": 0.323,
+  "iou_after": 0.341,
+  "caster_rms_px": null,
+  "back_top_px": null
+ },
+ {
+  "id": "Chair 16",
+  "box": [
+   5565,
+   2746,
+   5774,
+   3196
+  ],
+  "score": 0.523,
+  "casters": 1,
+  "base": [
+   5938,
+   4959
+  ],
+  "how": "from 1 caster",
+  "place": [
+   6018,
+   4959
+  ],
+  "turn": -58.7,
+  "iou_before": 0.164,
+  "iou_after": 0.212,
+  "caster_rms_px": null,
+  "back_top_px": null
+ }
+]

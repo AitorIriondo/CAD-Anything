@@ -108,7 +108,7 @@ def thin(values, scale, min_gap):
     return keep
 
 
-def running_dim(S, horizontal, origin, coords, values, line_pos, ext_from, gap=1.0):
+def running_dim(S, horizontal, origin, coords, values, line_pos, ext_from, gap=1.0, skip_last_label=True):
     """ISO 129 running dimension: origin circle at the datum, one dimension line, an arrowhead at each feature,
     the value written along the extension line beside its arrowhead."""
     if len(coords) < 2:
@@ -117,19 +117,21 @@ def running_dim(S, horizontal, origin, coords, values, line_pos, ext_from, gap=1
     if horizontal:
         S.line([(origin, line_pos), (coords[-1], line_pos)], 0.18)
         S.circle((origin, line_pos), 0.9, 0.18)
-        for c, v in zip(coords, values):
+        for k, (c, v) in enumerate(zip(coords, values)):
             S.line([(c, ext_from - gap * s), (c, line_pos - 1.5 * s)], 0.18)
             if abs(c - origin) > 0.5:
                 S.arrow((c, line_pos), (1 if c > origin else -1, 0))
-                S.text(c - 0.5, line_pos - 1.2 * s, f"{v:g}", rot=90, ha="center", va="top" if s > 0 else "bottom")
+                if not (skip_last_label and k == len(coords) - 1):   # the overall size is the bold dimension (ISO 129: no double dimensions)
+                    S.text(c - 0.5, line_pos - 1.2 * s, f"{v:g}", rot=90, ha="center", va="top" if s > 0 else "bottom")
     else:
         S.line([(line_pos, origin), (line_pos, coords[-1])], 0.18)
         S.circle((line_pos, origin), 0.9, 0.18)
-        for c, v in zip(coords, values):
+        for k, (c, v) in enumerate(zip(coords, values)):
             S.line([(ext_from - gap * s, c), (line_pos - 1.5 * s, c)], 0.18)
             if abs(c - origin) > 0.5:
                 S.arrow((line_pos, c), (0, 1 if c > origin else -1))
-                S.text(line_pos - 1.2 * s, c - 0.5, f"{v:g}", ha="right" if s > 0 else "left", va="center")
+                if not (skip_last_label and k == len(coords) - 1):
+                    S.text(line_pos - 1.2 * s, c - 0.5, f"{v:g}", ha="right" if s > 0 else "left", va="center")
 
 
 def linear_dim(S, horizontal, a, b, line_pos, ext_from, text, gap=1.0, wide=False):
@@ -262,7 +264,7 @@ def cad_drawing(model, out, title=None, number=None, cfg=None, hidden=True):
         us, ws = [], []
         for lb, b, key in part_boxes:
             u0, u1, w0, w1 = box2d(b, n); us += [u0, u1]; ws += [w0, w1]
-        u_keep = thin(us, ratio, 3.2); w_keep = thin(ws, ratio, 3.2)
+        u_keep = thin(us, ratio, 4.6); w_keep = thin(ws, ratio, 4.6)          # labels 2.5 mm high need more than 4 mm
         x0, y0 = P(n, ext[n][0], ext[n][2]); x1, y1 = P(n, ext[n][1], ext[n][3])
         running_dim(S, True, x0, [P(n, u, 0)[0] for u in u_keep], [round(u - u_keep[0], 1) for u in u_keep], y0 - 7, y0)
         running_dim(S, False, y0, [P(n, 0, w)[1] for w in w_keep], [round(w - w_keep[0], 1) for w in w_keep], x0 - 7, x0)
@@ -307,12 +309,22 @@ def cad_drawing(model, out, title=None, number=None, cfg=None, hidden=True):
             if dia in done:
                 continue
             done.add(dia)
-            tip = (px + rp * 0.7071, py + rp * 0.7071); rise = 5.0
-            while any(abs(tip[0] + rise - a_) < 17 and abs(tip[1] + rise - b_) < 3.6 for a_, b_ in called):
-                rise += 1.0                                     # keep the callout texts apart
-            knee = (tip[0] + rise, tip[1] + rise); called.append(knee)
-            S.line([tip, knee, (knee[0] + 9, knee[1])], 0.18); S.arrow(tip, (-1, -1), 2.0, 0.8)
-            S.text(knee[0] + 0.5, knee[1] + 0.6, (f"{count[dia]}x " if count[dia] > 1 else "") + f"Ø{dia:g}", ha="left", va="bottom")
+            # the callout text goes OUTSIDE the view, in a column right of it, on the first free row (ISO 129: no
+            # annotation over the drawing's lines or over another annotation)
+            label_ = (f"{count[dia]}x " if count[dia] > 1 else "") + f"Ø{dia:g}"
+            vx0, vy0 = P(n, ext[n][0], ext[n][2]); vx1, vy1 = P(n, ext[n][1], ext[n][3])
+            col_x = vx1 + 6.0
+            tip = (px + rp * 0.7071, py + rp * 0.7071)
+            ty = min(max(tip[1] + 4.0, vy0 + 2), vy1 + 8)
+            wlab = 0.62 * TXT * len(label_) + 1.0
+            for _ in range(40):
+                box_ = (col_x, ty, col_x + wlab, ty + 3.2)
+                if all(box_[2] <= a_[0] or a_[2] <= box_[0] or box_[3] <= a_[1] or a_[3] <= box_[1] for a_ in called):
+                    break
+                ty += 3.6
+            called.append(box_)
+            S.line([tip, (col_x - 1.0, ty + 1.2), (col_x + wlab, ty + 1.2)], 0.18, color="#222"); S.arrow(tip, (tip[0] - col_x, tip[1] - ty - 1.2), 2.0, 0.8)
+            S.text(col_x, ty + 1.6, label_, ha="left", va="bottom")
 
     # ---------------- sections: cut, hatch the cut faces, label, mark the cutting plane on the front view
     free_x = org["top"][0] + W["top"] / ratio + margin

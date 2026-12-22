@@ -41,6 +41,64 @@ def triangles(shape, tol=0.4, ang=0.3):
     return out
 
 
+def vertex_normals(shape, tol=0.4, ang=0.3):
+    """Unit normals of the true surface at every vertex of triangles(shape, tol, ang), in the same order: a renderer
+    that shades with them shows smooth, true reflections on large curved faces even with a coarse mesh."""
+    key = ("n", round(tol, 4), round(ang, 4))
+    cache = getattr(shape, "_cad_any_tris", None)
+    if cache and key in cache:
+        return cache[key]
+    from OCP.BRep import BRep_Tool
+    from OCP.BRepAdaptor import BRepAdaptor_Surface
+    from OCP.BRepLProp import BRepLProp_SLProps
+    from OCP.TopLoc import TopLoc_Location
+    from OCP.TopAbs import TopAbs_REVERSED
+    triangles(shape, tol, ang)                     # makes the triangulation
+    N = []
+    for face in shape.Faces():
+        try:
+            verts, tris = face.tessellate(tol, ang)
+        except Exception:
+            continue
+        loc = TopLoc_Location()
+        tri = BRep_Tool.Triangulation_s(face.wrapped, loc)
+        n_here = len(verts)
+        ok = tri is not None and tri.HasUVNodes() and tri.NbNodes() == n_here
+        if ok:
+            surf = BRepAdaptor_Surface(face.wrapped)
+            props = BRepLProp_SLProps(surf, 1, 1e-6)
+            flip = face.wrapped.Orientation() == TopAbs_REVERSED
+            for k in range(1, n_here + 1):
+                uv = tri.UVNode(k)
+                props.SetParameters(uv.X(), uv.Y())
+                if props.IsNormalDefined():
+                    d = props.Normal()
+                    v = np.array([d.X(), d.Y(), d.Z()])
+                    N.append(-v if flip else v)
+                else:
+                    N.append(np.array([np.nan, np.nan, np.nan]))
+        else:
+            N += [np.array([np.nan, np.nan, np.nan])] * n_here
+    N = np.array(N, float).reshape(-1, 3)
+    if len(N):                                      # where the surface gave none: the area-weighted triangle normals
+        V, F = triangles(shape, tol, ang)
+        bad = ~np.isfinite(N).all(1)
+        if bad.any():
+            fn = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]])
+            acc = np.zeros_like(V)
+            for j in range(3):
+                np.add.at(acc, F[:, j], fn)
+            N[bad] = acc[bad]
+        N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-12
+    try:
+        if cache is None:
+            shape._cad_any_tris = cache = {}
+        cache[key] = N
+    except AttributeError:
+        pass
+    return N
+
+
 def model_triangles(model, tol=0.4, ang=0.3):
     """[(label, material, (n, 3, 3) triangles in mm)] for every part."""
     out = []

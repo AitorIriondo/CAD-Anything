@@ -356,6 +356,11 @@ def build_parts(clay=False):
         me.polygons.add(len(F)); me.polygons.foreach_set("loop_start", np.arange(0, F.size, 3))
         me.polygons.foreach_set("use_smooth", np.ones(len(F), bool))
         me.update(calc_edges=True); me.validate(clean_customdata=False)
+        if f"n{p['i']}" in DATA.files:                 # shade with the CAD surface's own normals
+            try:
+                me.normals_split_custom_set_from_vertices([tuple(n) for n in DATA[f"n{p['i']}"].astype(float)])
+            except Exception as e:
+                log("custom normals not set:", e)
         if f"uv{p['i']}" in DATA.files:
             UV = DATA[f"uv{p['i']}"]
             vi = np.zeros(len(me.loops), np.int32); me.loops.foreach_get("vertex_index", vi)

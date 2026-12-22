@@ -100,7 +100,8 @@ def materials():
     define("led_soft", "emit", (255, 250, 242), strength=12.0)
     define("cable_black", "rubber", (20, 20, 20), rough=0.6)
     define("duct_alu", "brushed", (196, 198, 202), rough=0.32)
-    define("window_frame", "metal", (32, 34, 38), rough=0.5)
+    define("window_frame", "metal", (58, 70, 68), rough=0.5)              # the steel frames' grey green
+    define("reveal_stone", "plaster", col((1720, 1700, 1780, 1950)), rough=0.85)    # the stone reveals beside the windows
     define("window_glass", "emit", (212, 228, 246), strength=3.5)       # the bright overcast sky in the openings
     define("wb_frame", "brushed", (170, 172, 176), rough=0.35)
     define("wb_white", "plastic", (240, 242, 244), rough=0.2)
@@ -227,7 +228,11 @@ def windows(m, yw):
     wall.shape = cut
     for i, (x, w, z1, how) in enumerate(sorted(xs)):
         z0 = 900.0
-        m.extend(f"Window {i + 1}", O.window(w, z1 - z0, bars_v=1, bars_h=4), x=x, y=yw - 1, z=z0)
+        rv = [("reveal", S.bx(-w / 2 - 2, w / 2 + 2, 0, 250, -2, 2), "reveal_stone"),
+              ("reveal", S.bx(-w / 2 - 2, w / 2 + 2, 0, 250, z1 - z0 - 2, z1 - z0 + 2), "reveal_stone"),
+              ("reveal", S.bx(-w / 2 - 2, -w / 2 + 2, 0, 250, 0, z1 - z0), "reveal_stone"),
+              ("reveal", S.bx(w / 2 - 2, w / 2 + 2, 0, 250, 0, z1 - z0), "reveal_stone")]
+        m.extend(f"Window {i + 1}", O.window(w, z1 - z0, bars_v=1, bars_h=4) + rv, x=x, y=yw - 1, z=z0)
         m.evidence(f"Window {i + 1}", "estimated" if how == "measured" else "guessed",
                    "width and head from its outline on the back wall; sill typical 900 mm" if how == "measured" else
                    f"repeats the seen windows ({w_med:.0f} mm wide, every {step:.0f} mm) where the wall continues", 300)
@@ -236,11 +241,12 @@ def windows(m, yw):
 # ---------------------------------------------------------------------------------------------- furniture
 PODS = []             # (cx, cy, r_out, r_in)
 LOOSE = []            # monitors on desks that are not seen: (x, y)
+MON_XY = []           # monitors placed: (x, y)
 IOU = {}              # object -> (overlap with its outline at the first guess, after fitting)
 
 
 def pods(m):
-    """Round pod desks: the front edge of each desk top, back-projected onto the plane of the top (740 mm, the desk
+    """Round pod desks: the front edge of each desk top (its 25 mm edge band's lower edge, at 715 mm; the desk
     height that set the scale), is fitted with a circle; the inner edge is a typical 750 mm desk depth inside."""
     from scipy.optimize import least_squares
     tops = [d for d in RAW["table top"] if d["score"] >= 0.8]
@@ -260,7 +266,7 @@ def pods(m):
         for u in np.arange(xs.min() + 5, xs.max() - 5, 8):
             col = ys[xs == u]
             if len(col) > 3:
-                P.append(CAM.ground_point(u, col.max(), DESK_Z))
+                P.append(CAM.ground_point(u, col.max(), DESK_Z - 25))   # the outline's lower edge is the bottom of the 25 mm edge band
         P = np.array(P)
         s = least_squares(lambda p: np.hypot(P[:, 0] - p[0], P[:, 1] - p[1]) - p[2], np.r_[P.mean(0) + [0, 1500], 1500],
                           loss="soft_l1", f_scale=30)
@@ -286,45 +292,243 @@ def nearest_pod(x, y):
     return min(PODS, key=lambda p: abs(math.hypot(x - p[0], y - p[1]) - p[2]))
 
 
-def chairs(m):
-    """Every chair: the lowest caster in the outline stands on the floor; the base centre is one base radius behind
-    it along the line of sight; the chair faces the nearest pod's centre (the people sit at the outside of the ring)."""
-    n = 0
-    fw = view_dir()
-    placed = []
-    for d in dedupe(dets("office chair", 0.5), 0.45):
-        mk = mask_of(d)
-        ys, xs = np.nonzero(mk)
-        vb = ys.max()
-        ub = float(np.median(xs[ys > vb - 6]))
-        if vb > H - 30:
+CHAIR_ROWS = []        # the per-chair table for the README
+
+
+def _union(keys, min_score=0.4, scale=1.0):
+    u = np.zeros((H, W), bool)
+    for k in keys:
+        for d in RAW.get(k, []):
+            if d["score"] >= min_score:
+                u |= mask_of(d)
+    return u
+
+
+def _casters(mk):
+    """Floor points of the casters: the lowest blobs of the outline's bottom band, each its lowest pixel."""
+    ys, xs = np.nonzero(mk)
+    v0, v1 = ys.min(), ys.max()
+    band = mk.copy(); band[: int(v1 - 0.14 * (v1 - v0))] = False
+    band = cv2.dilate(band.astype(np.uint8), np.ones((7, 7), np.uint8))
+    n, lab, st, _ = cv2.connectedComponentsWithStats(band, 8)
+    pts = []
+    for i in range(1, n):
+        x0, y0, w, h, a = st[i]
+        if a < 30 or w > 0.4 * (xs.max() - xs.min() + 1):
             continue
+        yy, xx = np.nonzero((lab == i) & mk)
+        if len(yy):
+            j = np.argmax(yy)
+            pts.append((float(xx[j]), float(yy[j])))
+    return pts
+
+
+def _base_centre(pts, fw, R=320.0):
+    """Centre of the five-star base from the floor points of its visible casters (a circle of the caster radius)."""
+    from scipy.optimize import least_squares
+    P = np.array([CAM.ground_point(u, v, 0.0) for u, v in pts])
+    if len(P) >= 3:
+        # two circles fit an arc of casters; the camera sees the front of the base, so the centre lies behind them
+        sols = [least_squares(lambda c: np.hypot(*(P - c).T) - R, P.mean(0) + s * fw[:2] * R).x for s in (1, -1)]
+        c = max(sols, key=lambda c: (c - P.mean(0)) @ fw[:2])
+        if (c - P.mean(0)) @ fw[:2] < 0:
+            c = P.mean(0) + fw[:2] * 0.6 * R
+        return c, "fitted to %d casters" % len(P)
+    if len(P) == 2:
+        mid = P.mean(0); d = np.linalg.norm(P[1] - P[0])
+        nrm = np.array([-(P[1] - P[0])[1], (P[1] - P[0])[0]]) / max(d, 1e-6)
+        if nrm @ fw[:2] < 0:
+            nrm = -nrm
+        return mid + nrm * math.sqrt(max(R * R - (d / 2) ** 2, 0)), "from 2 casters"
+    return P[0] + fw[:2] * R, "from 1 caster"
+
+
+def _fit_star(pts, c0, R=320.0):
+    """The five-star base that puts its five caster contacts (radius R) nearest to the casters seen: centre (x, y) and
+    the star's absolute turn, by least squares from many turns. Returns (centre, turn deg, rms px)."""
+    from scipy.optimize import least_squares
+    U = np.array(pts, float)
+
+    def res(q):
+        ang = np.radians(q[2] + 72 * np.arange(5))
+        C = CAM.project(np.c_[q[0] + R * np.cos(ang), q[1] + R * np.sin(ang), np.zeros(5)])
+        dd = np.linalg.norm(U[:, None, :] - C[None, :, :], axis=2)
+        return dd.min(1)
+    best = None
+    for a0 in range(0, 72, 6):
+        s = least_squares(res, [c0[0], c0[1], a0], x_scale=[100, 100, 10])
+        if best is None or s.cost < best.cost:
+            best = s
+    return best.x[:2], float(best.x[2]), float(np.sqrt(np.mean(best.fun ** 2)))
+
+
+def as_shape_(s):
+    from cadanything.model import as_shape
+    return as_shape(s)
+
+
+def chairs(m):
+    """Every chair: its base centre from the casters it shows (each caster's floor point, a circle of the caster
+    radius through them); its turn tried from eight starts; then place and turn refined by projecting the chair model
+    with the solved camera and maximising its overlap with the SAM 3 outline. Pixels where an outlined desk, monitor,
+    plant, column or another chair stands in front are not counted against the model (a chair partly hidden is fitted
+    on its visible part). The backrest is kept clear of the desk tops."""
+    from fitpose import fit, iou_at, _tris
+    fw = view_dir()
+    fw3 = np.array([fw[0], fw[1], 0.0])
+    # what can stand in front of a chair: every outlined thing whose own lowest row is lower in the picture (nearer on
+    # the floor) than the chair's lowest row
+    occl = []
+    for k in ("computer monitor", "table top", "desk", "wooden column", "potted plant", "plant", "person", "table leg",
+              "office chair", "planter", "plant pot"):
+        for d in RAW.get(k, []):
+            if d["score"] >= 0.4:
+                occl.append((d["box"][3], d))
+    cands = dedupe(dets("office chair", 0.4), 0.45)
+    chair_masks = [mask_of(d) for d in cands]
+    parts = O.office_chair(back_h=490, back_w=520, seat_d=450, tilt_deg=6, back_gap=30)
+    VF = _tris(parts)
+    n = 0
+    placed = []
+    for d, mk in zip(cands, chair_masks):
+        ys, xs = np.nonzero(mk)
+        if ys.max() > H - 30 and ys.min() > H * 0.55:
+            continue
+        pts = _casters(mk)
         try:
-            x, y = CAM.ground_point(ub, vb, 0.0)
+            if pts:
+                c, how = _base_centre(pts, fw)
+            else:
+                ub = float(np.median(xs[ys > ys.max() - 6]))
+                c = np.array(CAM.ground_point(ub, ys.max(), 0.0)) + fw[:2] * 320; how = "no caster seen: lowest point"
         except ValueError:
             continue
-        x, y = x + 300 * fw[0], y + 300 * fw[1]
-        if any(math.hypot(x - a, y - b) < 550 for a, b in placed):
+        star_turn, star_rms, top_err = None, None, None
+        if len(pts) >= 3:                                   # the five-star base fitted to the casters it shows
+            c2, star_turn, rms = _fit_star(pts, c)
+            if rms < 45 and math.hypot(*(c2 - c)) < 700:
+                c = c2; star_rms = rms; how = f"five-star base fitted to {len(pts)} casters (rms {rms:.0f} px)"
+            else:
+                star_turn = None
+        x, y = float(c[0]), float(c[1])
+        if any(math.hypot(x - a, y - b) < 450 for a, b in placed):
             continue
+        ign = np.zeros((H, W), bool)
+        for vb_, d_ in occl:
+            if vb_ > ys.max() + 15 and d_ is not d:
+                ign |= mask_of(d_)
         p = nearest_pod(x, y)
-        if p and math.hypot(x - p[0], y - p[1]) < p[2] + 900:
-            yaw = math.degrees(math.atan2(p[1] - y, p[0] - x)) + 90       # front (local -y) toward the pod centre
+        # turn from the backrest: its top edge (the outline's top band, ends back-projected onto the 990 mm plane of the
+        # backrest tops) is the backrest's width axis; the chair faces its desk (the photo shows the chairs' backs)
+        band = ys < ys.min() + max(6, 0.05 * (ys.max() - ys.min()))
+        bx, by = xs[band], ys[band]
+        A = CAM.ground_point(float(bx.min()), float(by[bx == bx.min()].mean()), 990.0)
+        Bp = CAM.ground_point(float(bx.max()), float(by[bx == bx.max()].mean()), 990.0)
+        back_w = math.hypot(Bp[0] - A[0], Bp[1] - A[1])
+        psi = math.degrees(math.atan2(Bp[1] - A[1], Bp[0] - A[0]))
+        front = np.array([math.sin(math.radians(psi)), -math.cos(math.radians(psi))])
+        want = (np.array([p[0] - x, p[1] - y]) if p and math.hypot(x - p[0], y - p[1]) < p[2] + 1200 else fw[:2])
+        if front @ want < 0:
+            psi += 180
+        if 250 < back_w < 700:
+            yaw0 = psi
+            if len(pts) < 3:                                    # place from the backrest's top centre instead
+                mid = (np.array(A) + np.array(Bp)) / 2
+                a_ = math.radians(psi)
+                x, y = mid[0] + 300 * math.sin(a_), mid[1] - 300 * math.cos(a_)
+                how += "; place from the backrest top"
+            how += f"; turn from the backrest's top edge ({back_w:.0f} mm wide)"
         else:
-            yaw = math.degrees(math.atan2(fw[1], fw[0])) + 90
-        parts = O.office_chair(back_h=460, back_w=470)
-        x, y, yaw, iou, iou0 = fit(parts, mk, CAM, x, y, yaw)            # place and turn fitted to the outline
-        if p:
-            r = math.hypot(x - p[0], y - p[1])
-            if r < p[2] + 120:                                         # the seat may tuck under the top, not more
-                k = (p[2] + 120) / r
-                x, y = p[0] + (x - p[0]) * k, p[1] + (y - p[1]) * k
+            yaw0 = (math.degrees(math.atan2(want[1], want[0])) + 90)
+
+        iou0 = iou_at(VF, mk, CAM, x, y, yaw0, ignore=ign)
+        # refinement: small moves only, the measured place and turn are the start
+        want_yaw = math.degrees(math.atan2(want[1], want[0])) + 90
+        if star_turn is not None:
+            # the base is fixed by its casters; the seat's turn is scanned over the half circle facing the desk
+            # (front and back of a chair cannot be told from its outline alone)
+            # the backrest's top centre sits 300 mm behind the base centre at 1000 mm: the turn that puts it on the top of
+            # the outline (two solutions, front and back; the chair faces its desk)
+            topband = ys < ys.min() + max(6, 0.03 * (ys.max() - ys.min()))
+            ut, vt = float(np.median(xs[topband])), float(ys.min())
+            errs = []
+            for a_ in np.arange(0, 360, 1.0):
+                ar = math.radians(a_)
+                w3 = np.array([x - 305 * math.sin(ar), y + 305 * math.cos(ar), 988.0])
+                uv = CAM.project(w3)
+                fr = np.array([math.sin(ar), -math.cos(ar)])
+                errs.append((abs(uv[0] - ut) + 0.5 * abs(uv[1] - vt) + (0 if fr @ want >= 0 else 1e5), a_))
+            yaw0 = min(errs)[1]; top_err = min(errs)[0]
+            how += f"; seat turned so its backrest top meets the outline's top ({min(errs)[0]:.0f} px)"
+            x1, y1, yaw1, iou1, _ = fit(parts, mk, CAM, x, y, yaw0, k=1 / 5, ignore=ign, V_F=VF, yaw_range=(yaw0 - 6, yaw0 + 6),
+                                        xy_box=(x - 30, x + 30, y - 30, y + 30), steps=((15, 2), (5, 1)))
+        else:
+            # no base fit: the outline's bottom may be a desk edge in front, not the floor. Candidate places: the lowest
+            # point on the floor, the outline's top as the backrest top (988 mm), the backrest-edge place; each refined,
+            # and the one whose whole projected chair overlaps the outline best is kept
+            cands_xy = [(x, y, "as above")]
+            try:
+                topb = ys < ys.min() + max(4, 0.03 * (ys.max() - ys.min()))
+                Tq = CAM.ground_point(float(np.median(xs[topb])), float(ys.min()), 988.0)
+                ar = math.radians(yaw0)
+                cands_xy.append((Tq[0] + 305 * math.sin(ar), Tq[1] - 305 * math.cos(ar), "the outline's top as the backrest top"))
+            except ValueError:
+                pass
+            best = None
+            for cx_, cy_, why in cands_xy:
+                r_ = fit(parts, mk, CAM, cx_, cy_, yaw0, k=1 / 5, ignore=ign, V_F=VF, yaw_range=(yaw0 - 25, yaw0 + 25),
+                         xy_box=(cx_ - 300, cx_ + 300, cy_ - 300, cy_ + 300), steps=((80, 8), (25, 3), (8, 1)))
+                if best is None or r_[3] > best[0][3]:
+                    best = (r_, why)
+            (x1, y1, yaw1, iou1, _), why = best
+            if why != "as above":
+                how += f"; place from {why} (it fits the outline better)"
+        # keep the backrest clear of a desk top: its plan corners outside the ring
+        for p in PODS:                                        # every pod, not only the nearest
+            a = math.radians(yaw1)
+            # the backrest's footprint at desk-top height (715-740 mm): local y 265-292 with the 6 deg tilt
+            corners = [(sx * 274, sy) for sx in (-1, -0.5, 0, 0.5, 1) for sy in (262, 300)]
+            moved = 0.0
+            for _ in range(60):
+                wc = [(x1 + cx * math.cos(a) - cy * math.sin(a), y1 + cx * math.sin(a) + cy * math.cos(a)) for cx, cy in corners]
+                if not any(p[3] - 10 < math.hypot(px - p[0], py - p[1]) < p[2] + 6 for px, py in wc):
+                    break
+                r0 = math.hypot(x1 - p[0], y1 - p[1])
+                x1, y1 = p[0] + (x1 - p[0]) * (r0 + 10) / r0, p[1] + (y1 - p[1]) * (r0 + 10) / r0
+                moved += 10
+            if moved:
+                how += f"; moved {moved:.0f} mm out so the backrest clears the desk top"
+        if star_turn is not None:                            # the base keeps the turn its casters show
+            parts_i = O.office_chair(back_h=490, back_w=520, seat_d=450, tilt_deg=6, back_gap=30, base_rot=star_turn - yaw1 - 90)
+            VF_i = _tris(parts_i)
+        else:
+            parts_i, VF_i = parts, VF
+        if any(math.hypot(x1 - a_, y1 - b_) < 620 for a_, b_ in placed):
+            continue                                       # the same chair seen twice, or two outlines of one chair
+        # size within the measured spread of the backrest tops (991 +/- 26 mm): the scale that fits the outline best
+        best_s, best_iou = 1.0, iou_at(VF_i, mk, CAM, x1, y1, yaw1, ignore=ign)
+        for s_ in (0.974, 1.026):
+            sc_ = iou_at((VF_i[0] * s_, VF_i[1]), mk, CAM, x1, y1, yaw1, ignore=ign)
+            if sc_ > best_iou + 0.005:
+                best_s, best_iou = s_, sc_
+        if best_s != 1.0:
+            import cadquery as cq
+            parts_i = [(lb, cq.Workplane().add(as_shape_(s__).scale(best_s)), mt) for lb, s__, mt in parts_i]
+            VF_i = (VF_i[0] * best_s, VF_i[1])
+            how += f"; scaled {best_s:.3f} (within the backrest tops' spread)"
+        iou2 = iou_at(VF_i, mk, CAM, x1, y1, yaw1, ignore=ign)
         n += 1
         name = f"Chair {n}"
-        IOU[name] = (iou0, iou)
-        m.extend(name, parts, x=x, y=y, yaw_deg=yaw)
-        placed.append((x, y))
-        m.evidence(name, "measured", f"place and turn fitted to its SAM 3 outline (overlap {100 * iou:.0f} %, from "
-                   f"{100 * iou0:.0f} % at the first guess); backrest top 990 mm (the mean of ten fully seen chairs, all one model)", 120)
+        placed.append((x1, y1))
+        CHAIR_ROWS.append({"id": name, "box": [int(v) for v in d["box"]], "score": d["score"], "casters": len(pts),
+                           "base": (round(x), round(y)), "how": how, "place": (round(x1), round(y1)),
+                           "turn": round(((yaw1 + 180) % 360) - 180, 1), "iou_before": round(float(iou0), 3),
+                           "iou_after": round(float(iou2), 3), "caster_rms_px": None if star_rms is None else round(star_rms, 1),
+                           "back_top_px": None if top_err is None else round(top_err, 1)})
+        IOU[name] = (iou0, iou2)
+        m.extend(name, parts_i, x=x1, y=y1, yaw_deg=yaw1)
+        m.evidence(name, "measured", f"base centre {how}; place and turn fitted to its SAM 3 outline (overlap "
+                   f"{100 * iou0:.0f} % -> {100 * iou2:.0f} %, the visible part); backrest top 990 mm (ten chairs, one model)", 80)
     return n
 
 
@@ -351,13 +555,17 @@ def monitors(m):
             fw = view_dir()
             a = math.atan2(-fw[1], -fw[0])                              # screen toward the camera
             LOOSE.append((x, y))
+        if any(math.hypot(x - a_, y - b_) < 560 for a_, b_ in MON_XY):
+            continue                                                   # two outlines of one monitor, or no room for it
+        MON_XY.append((x, y))
         depth = (np.array([x, y, DESK_Z]) - CAM.pos) @ CAM.R[2]
         w = (u_r - u_l) * depth / CAM.f
         hgt = (vb - vt) * depth / CAM.f
         w = float(np.clip(w, 480, 640)); hgt = float(np.clip(hgt, 280, 380))
         yaw = math.degrees(a) - 90 + 180                               # screen (-y) outward, toward the chairs
         n += 1
-        m.extend(f"Monitor {n}", O.monitor(w, hgt), x=x, y=y, z=DESK_Z, yaw_deg=yaw)
+        m.extend(f"Monitor {n}", O.monitor(w, hgt) + [("webcam", S.bx(-50, 50, -10, 22, 105 + hgt, 105 + hgt + 30), "black_plastic")],
+                 x=x, y=y, z=DESK_Z, yaw_deg=yaw)
         m.evidence(f"Monitor {n}", "measured", f"place from the panel's lower edge; {w:.0f} x {hgt:.0f} mm from its outline", 80)
     # desks implied by monitors standing where no desk top was outlined: one straight desk under each group
     groups = []
@@ -390,7 +598,7 @@ def monitors(m):
                    for q in m.parts if q.label.startswith("Chair") and q.label.endswith("| hub")):
                 continue
             cname = f"Chair {name.split()[1]}{chr(97 + j)}"
-            m.extend(cname, O.office_chair(back_h=460, back_w=470), x=cx_, y=cy_, yaw_deg=math.degrees(math.atan2(fw[1], fw[0])) + 90)
+            m.extend(cname, O.office_chair(back_h=490, back_w=520, seat_d=450, tilt_deg=6, back_gap=30), x=cx_, y=cy_, yaw_deg=math.degrees(math.atan2(fw[1], fw[0])) + 90)
             m.evidence(cname, "guessed", "implied by the monitor in front of it (its own outline was not found)", 400)
     return n
 
@@ -460,7 +668,8 @@ PLANTS = [  # foliage outline (box), the pot's outline when it is seen, species
     ((-4, 1336, 1362, 3405), (656, 3003, 915, 3421), "palm"),
     ((3308, 2002, 3597, 2749), (3347, 2551, 3473, 2764), "palm"),
     ((6547, 1978, 7002, 2537), None, "palm"),
-    ((4455, 1926, 4807, 2162), None, "monstera"),
+    ((4455, 1926, 4807, 2162), None, "strelitzia"),
+    ((1100, 1880, 1650, 2200), None, "monstera"),
 ]
 
 
@@ -511,8 +720,12 @@ def plants(m, yw):
         height = float(max(top, pot_h + 300))
         n += 1
         name = f"Plant {n}"
-        body = O.monstera(height, spread, pot_h, n=20, seed=n) if kind == "monstera" else \
-            O.palm(height, spread, pot_h, n=13, seed=n)
+        if kind == "monstera":
+            body = O.monstera(height, spread, pot_h, n=20, seed=n)
+        elif kind == "strelitzia":
+            body = O.monstera(height, spread, pot_h, n=12, seed=n, split=False)
+        else:
+            body = O.palm(height, spread, pot_h, n=13, seed=n)
         m.extend(name, pot + body, x=x, y=y)
         m.evidence(name, "estimated" if pbox is None else "measured",
                    "; ".join(how) + f"; a {kind} {height:.0f} mm tall and {spread:.0f} mm across, from its outline at the pot's depth "
@@ -533,6 +746,85 @@ def whiteboard(m, yw):
         return
 
 
+EXTRAS_MARKS = {
+    "exit_sign": (4153, 1389, 4243, 1474),                       # the green running-man sign (box of its outline)
+    "red_riser": [(130, 1310), (130, 2000)],                     # the red sprinkler riser at the left edge (top, bottom)
+    # white sprinkler pipes under the joists (two points on each, read on the ruler crops)
+    "sprinkler_runs": [[(2400, 280), (3070, 385)], [(3300, 60), (4500, 330)], [(4750, 300), (5620, 560)]],
+    # wire cable trays below the ducts
+    "cable_trays": [[(4800, 1300), (7000, 1110)], [(2150, 1110), (2400, 1135)]],
+    "whiteboard_right": (6406, 2051, 6837, 2231),
+}
+
+
+def extras(m, yw):
+    """Services and small things the photo shows (EXTRAS_MARKS): the exit sign, the red sprinkler riser, the white
+    sprinkler pipes with heads, the wire cable trays, the second whiteboard, hangers of the ducts."""
+    fw = view_dir()
+    # exit sign: a typical 300 x 150 mm escape sign; its width in the photo gives its depth
+    u0, v0, u1, v1 = EXTRAS_MARKS["exit_sign"]
+    dep = CAM.f * 300 / (u1 - u0)
+    P = CAM.pos + CAM.ray((u0 + u1) / 2, (v0 + v1) / 2) * dep / (CAM.ray((u0 + u1) / 2, (v0 + v1) / 2) @ CAM.R[2])
+    yaw = math.degrees(math.atan2(fw[1], fw[0])) + 90
+    sign = [("panel", S.bx(-150, 150, -20, 20, -75, 75), define("exit_green", "plastic", (0, 150, 110), rough=0.4)),
+            ("pictogram", S.bx(-110, 110, -21, -20, -45, 45), define("exit_white", "emit", (245, 255, 250), strength=2.0))]
+    for sx in (-100, 100):
+        sign.append(("rod", S.cyl(4, BEAM_Z - P[2] - 75, at=(sx, 0, 75)), "steel"))
+    m.extend("Exit sign", sign, x=P[0], y=P[1], z=P[2], yaw_deg=yaw)
+    m.evidence("Exit sign", "typical", f"its outline at the depth where a typical 300 mm escape sign fits ({dep:.0f} mm); "
+               "the pictogram is a plain light panel (no text)", 800)
+    # red riser: on the left wall, from the floor to the beams
+    (ut, vt), (ub, vb) = EXTRAS_MARKS["red_riser"]
+    x0 = FLOOR_X[0] + 60
+    a = CAM.plane_point(ut, vt, (x0, 0, 0), (1, 0, 0)); b = CAM.plane_point(ub, vb, (x0, 0, 0), (1, 0, 0))
+    yr = (a[1] + b[1]) / 2
+    m.add("Sprinkler riser | pipe", S.cyl(40, BEAM_Z, at=(x0, yr, 0)), define("riser_red", "plastic", (190, 30, 28), rough=0.35))
+    m.evidence("Sprinkler riser", "guessed", "seen at the photo's left edge; stood on the (guessed) left wall", 1500)
+    # sprinkler pipes: under the joists, along x
+    z = BEAM_Z + 300
+    for i, run in enumerate(EXTRAS_MARKS["sprinkler_runs"]):
+        A = CAM.ground_point(*run[0], z); Bq = CAM.ground_point(*run[1], z)
+        yy = (A[1] + Bq[1]) / 2
+        xa, xb = FLOOR_X[0], ROOM_X1 - 500
+        name = f"Sprinkler pipe {i + 1}"
+        m.add(f"{name} | pipe", S.tube([(xa, yy, z), (xb, yy, z)], 25), define("sprinkler_white", "plastic", (232, 232, 230), rough=0.4))
+        for x in np.arange(xa + 1500, xb, 3000):
+            m.add(f"{name} | head", S.cyl(30, 40, at=(x, yy, z - 65)), "steel")
+            m.add(f"{name} | drop", S.cyl(8, 40, at=(x, yy, z - 25)), "sprinkler_white")
+        for x in np.arange(xa + 800, xb, 2400):
+            m.add(f"{name} | hanger", S.bx(x - 3, x + 3, yy - 3, yy + 3, z + 25, BEAM_Z + 330), "steel")
+        m.evidence(name, "measured", "its line read on the photo, at a guessed height under the joists (3.9 + 0.3 m); "
+                   "heads every 3 m typical", 300)
+    # cable trays: wire mesh trays 300 wide along x, 3.3 m high (guessed)
+    z = 3300.0
+    for i, run in enumerate(EXTRAS_MARKS["cable_trays"]):
+        A = CAM.ground_point(*run[0], z); Bq = CAM.ground_point(*run[1], z)
+        yy = (A[1] + Bq[1]) / 2
+        xa, xb = min(A[0], Bq[0]) - 2000, max(A[0], Bq[0]) + 2000
+        name = f"Cable tray {i + 1}"
+        tray = S.bx(xa, xb, yy - 150, yy + 150, z, z + 4)
+        for sy in (-150, 146):
+            tray = tray.union(S.bx(xa, xb, yy + sy, yy + sy + 4, z, z + 60))
+        m.add(f"{name} | tray", tray, "steel")
+        for x in np.arange(xa + 300, xb, 1500):
+            m.add(f"{name} | hanger", S.bx(x - 4, x + 4, yy - 4, yy + 4, z + 4, BEAM_Z), "steel")
+        m.evidence(name, "estimated", "its line read on the photo at a guessed height of 3.3 m; 300 x 60 mm wire tray typical", 400)
+    # the second whiteboard
+    u0, v0, u1, v1 = EXTRAS_MARKS["whiteboard_right"]
+    z0 = 850.0
+    x, y = CAM.ground_point((u0 + u1) / 2, v1, z0)
+    dep = (np.array([x, y, z0]) - CAM.pos) @ CAM.R[2]
+    w = (u1 - u0) * dep / CAM.f; h = (v1 - v0) * dep / CAM.f
+    m.extend("Whiteboard 2", O.mobile_whiteboard(w, h, z0), x=x, y=min(y, yw - 400))
+    m.evidence("Whiteboard 2", "estimated", f"its outline with the board's bottom at a typical 850 mm: {w:.0f} x {h:.0f} mm", 400)
+    # duct hangers: straps every 1.5 m from each duct to the joists
+    for p in [q for q in m.parts if q.label.endswith("| duct")]:
+        bb = p.shape.BoundingBox()
+        n_ = p.object
+        for x in np.arange(bb.xmin + 500, bb.xmax - 200, 1500):
+            m.add(f"{n_} | hanger", S.bx(x - 15, x + 15, bb.center.y - 2, bb.center.y + 2, bb.zmax, BEAM_Z + 330), "steel")
+
+
 def build():
     materials()
     m = Model("Open office")
@@ -543,10 +835,34 @@ def build():
     print("pods", len(PODS), [tuple(round(v) for v in p) for p in PODS])
     print("chairs", chairs(m), "monitors", monitors(m), "lights", lights(m, yw), "ducts", ducts(m, yw), "plants", plants(m, yw))
     whiteboard(m, yw)
+    extras(m, yw)
     return m
 
 
 DRAWINGS = {"Pod desk 1": ("OO-001", None), "Chair 1": ("OO-002", None), "Monitor 1": ("OO-003", None)}
+
+
+GROUPS = {"Chair": [("base", ("base leg", "hub", "caster")), ("gas lift", ("gas lift",)), ("seat", ("seat shell", "seat cushion")),
+                    ("backrest", ("back frame", "back mesh", "back support")), ("armrest", ("arm post", "arm pad"))],
+          "Monitor": [("panel", ("panel", "screen", "back housing", "webcam")), ("stand", ("neck", "foot"))],
+          "Pod desk": [("top", ("top",)), ("legs with feet", ("leg", "leg foot"))]}
+
+
+def drawing_model(dm, obj):
+    """The object with its parts gathered into a few assemblies (base, seat, backrest...), so that the drawing's
+    running dimensions and balloons stay few and apart."""
+    import cadquery as cq
+    from cadanything.model import Model, Part
+    key = next((k for k in GROUPS if obj.startswith(k)), None)
+    if key is None:
+        return dm
+    out_m = Model(dm.name, sources=dm.sources, scale=dm.scale)
+    for gname, labels in GROUPS[key]:
+        ps = [p for p in dm.parts if p.label.split(" | ")[-1] in labels]
+        if ps:
+            out_m.parts.append(Part(f"{obj} | {gname}", cq.Compound.makeCompound([p.shape for p in ps]), ps[0].material))
+    out_m.object_evidence = dm.object_evidence
+    return out_m
 
 
 def outputs(m, out):
@@ -555,18 +871,21 @@ def outputs(m, out):
     from cadanything.drawing import draw
     out.mkdir(exist_ok=True)
     (out / "evidence.md").write_text(m.evidence_markdown(), encoding="utf-8")
+    (out / "chairs.json").write_text(json.dumps(CHAIR_ROWS, indent=1), encoding="utf-8")
     allow = [(f"Plant {i}", f"Pod desk {j}") for i in range(1, 10) for j in range(1, 6)]    # leaves resting on a desk top
     # the room shell, the floor boards and the ceiling are laid edge to edge by construction: left out of the sampling (it would take
     # tens of millions of samples); things stand on the floor plane z = 0
-    rep = check(m, skip=r"^(Pendant|Duct|Ceiling|Window|Floor|Room)", wall_mounted=r"^(Column)", allow=allow)
+    rep = check(m, skip=r"^(Pendant|Duct|Ceiling|Window|Floor|Room|Exit sign|Sprinkler pipe|Cable tray)",
+                wall_mounted=r"^(Column|Sprinkler riser)", allow=allow)   # the hung services hang from the ceiling, left out
     (out / "check.txt").write_text(rep["text"] + "\n", encoding="utf-8")
     print(rep["text"][:3000])
     export(m, out / "open-office.glb"); export(m, out / "open-office.step")
     d = out / "drawings"; d.mkdir(exist_ok=True)
     for obj, (num, cfg) in DRAWINGS.items():
         if obj in m.local:
+            dm = drawing_model(m.object_model(obj), obj)
             for ext in ("pdf", "png"):
-                draw(m.object_model(obj), d / f"{num}_{obj.lower().replace(' ', '-')}.{ext}", title=obj, number=num, cfg=cfg)
+                draw(dm, d / f"{num}_{obj.lower().replace(' ', '-')}.{ext}", title=obj, number=num, cfg=cfg)
 
 
 if __name__ == "__main__":
