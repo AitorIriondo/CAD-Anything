@@ -6,10 +6,12 @@
 
 --reference builds (or reads) each case's reference solution into a temporary folder and grades it: it proves the
 checks themselves are right and that the package can solve the task. Exit code 1 when a graded case fails; skipped
-cases (an optional dependency missing) do not fail.
+cases (an optional dependency missing) do not fail. The temporary folders are removed afterwards unless --keep
+is given.
 """
 import argparse
 import importlib.util
+import shutil
 import sys
 import tempfile
 from pathlib import Path
@@ -32,6 +34,7 @@ def main():
     ap.add_argument("--case", action="append", choices=CASES)
     ap.add_argument("--out", help="the folder a run wrote its outputs to (with one --case)")
     ap.add_argument("--reference", action="store_true", help="grade the reference solutions")
+    ap.add_argument("--keep", action="store_true", help="keep the temporary folders of the reference solutions")
     a = ap.parse_args()
     cases = a.case or CASES
     if a.out and len(cases) != 1:
@@ -47,6 +50,11 @@ def main():
             out = Path(a.out or Path("eval_out") / case)
         v = chk.grade(out)
         print(v.report(), flush=True)
+        if a.reference:
+            if a.keep:
+                print(f"  kept {out}")
+            else:
+                shutil.rmtree(out, ignore_errors=True)
         failed += (not v.passed and v.skipped is None)
     sys.exit(1 if failed else 0)
 

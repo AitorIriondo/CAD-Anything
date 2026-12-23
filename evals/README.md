@@ -11,9 +11,11 @@ the SfM solution's own statistics. No grader judges a picture or a text.
 | `drawing-bracket` | drawing | `drawing-bracket/drawing.png` (synthetic, made by `make_drawing.py`) | `bracket.step` is one solid; 120 × 80 × 10, 4 × Ø9 holes at 100 × 60, Ø30 bore, 4 × R8 corners, pattern centred, each within 0.5 mm (outer sizes on the mesh, radii and hole axes from the B-rep) |
 | `video-tiny-house` | video | `examples/tiny-house/source/*.mp4` | `sfm.npz`: ≥ 90 % of the 86 frames solved, ≥ 3000 points, mean reprojection error ≤ 1.5 px, no jump in the camera path (largest step ≤ 6 × median). **Skipped** when pycolmap is not installed |
 
-The drawing case uses a synthetic drawing because `examples/from-drawing` (the side-bearing drawing from Wikimedia
-Commons) had no build script when this suite was written. Once it has one with its stated dimensions, it can become a
-second drawing case with the same kind of `check.py`.
+The drawing case uses a synthetic drawing made by `make_drawing.py`. Every size on it is known exactly, so the check
+can grade a run to 0.5 mm. `examples/from-drawing` (the 1919 side-bearing drawing from Wikimedia Commons) now has a
+build script and 33 tabled dimensions, and it could become a second drawing case with the same kind of `check.py`. It
+is not one yet, since a grade on the scan needs a reading tolerance for each of those dimensions, and that work is
+not part of this suite.
 
 ## Two ways to run
 
@@ -26,15 +28,22 @@ python evals/run_checks.py --case drawing-bracket --out eval_out/drawing-bracket
 ```
 
 Each case folder holds `check.py` (the grade) and `reference.py` (a solution with the package, which proves the
-checks are right and the task can be done). Exit code 1 when a graded case fails; a skip does not fail. Expected,
-measured on 2026-12-23 (Windows laptop, Python 3.12, pycolmap 4.2.1):
+checks are right and the task can be done). Exit code 1 when a graded case fails; a skip does not fail. The
+temporary folders of the reference solutions are removed afterwards, unless `--keep` is given. Expected, measured on
+2026-12-23 (Windows laptop, Python 3.12, pycolmap 4.2.1):
 
-| case | result | time |
-|---|---|---|
-| photo-living-room | PASS (1403 mm, 2 hold-outs pass, 0 / 0) | 1 min 44 s (rebuilds the living room) |
-| text-workbench | PASS | 2 s |
-| drawing-bracket | PASS | 2 s |
-| video-tiny-house | PASS (86 / 86 frames, 6985 points, 0.74 px, largest step 4.1 × median); SKIP without pycolmap | 2 min 18 s |
+| case | result |
+|---|---|
+| photo-living-room | PASS (1403 mm, 2 hold-outs pass, 0 / 0); it rebuilds the living room |
+| text-workbench | PASS |
+| drawing-bracket | PASS |
+| video-tiny-house | PASS (86 / 86 frames, 6228 points, 0.75 px, largest step 4.0 × median); SKIP without pycolmap |
+
+All four took 4 min 24 s, of which the structure from motion of the video case took 178 s. COLMAP is not
+deterministic, so the number of points changes from run to run. Three eval runs on 2026-12-23 gave 6985, 6265 and
+6228 points. The photo case checks the living room's STEP with the skip pattern of the example before 2026-12-23,
+`^(Room|Floor|Kitchen)`, which also leaves out the floor lamp. The example now checks the floor lamp and finds its
+base 13 mm deep in a plant pot, so the eval keeps the old pattern until that overlap is resolved.
 
 Wrong outputs fail: a top 1.5 mm too high, a shelf 10 mm too high, a workbench tagged `typical`, Ø9.8 holes and a
 61 mm pitch were each caught. CI (`.github/workflows/test.yml`, job `package`) runs `--reference` on every push; the
