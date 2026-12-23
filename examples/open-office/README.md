@@ -201,8 +201,8 @@ the elements that can be told apart in it.
   under each). The light level was calibrated on five matt patches, and on the final render they agree within 1.2
   stops (two white walls -0.64 and +0.78, the floor +0.90, a desk top -1.17 and the big column -0.05).
 - The edge distances of the chairs are given in the last column of the chair table, from
-  [`out/edges.txt`](out/edges.txt). The median is 5.7 px for chairs 5, 6, 7 and 13, 7 to 9 px for chairs 8, 9, 11, 12
-  and 14, and 11 to 12 px for chairs 1 to 4, 15 and 17. Chair 10 has 25 px or more, since it is a far chair with few
+  [`out/edges.txt`](out/edges.txt). The median is 5.7 px for chairs 5, 6, 7 and 13, 6.8 px for chair 11, 8.0 to 8.9 px for
+  chairs 8, 9, 12 and 14, and 11 to 12 px for chairs 1 to 4, 15 and 17. Chair 10 has 25 px or more, since it is a far chair with few
   edge pixels and 25 px is the cap of the score, while chair 16 is too small to be scored.
 - The consistency check ([`out/check.txt`](out/check.txt)) found no penetrations, nothing floating and nothing
   unsupported. The room shell, the floor boards and the ceiling (laid edge to edge by construction) are left out of

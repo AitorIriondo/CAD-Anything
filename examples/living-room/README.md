@@ -76,7 +76,7 @@ All marks are listed in [`measure.py`](measure.py) together with what each one i
 - The edges of the model, drawn from the solved camera ([`out/overlay.jpg`](out/overlay.jpg)), lie a median of 4 px
   from edges in the photo (full resolution, 4500 × 8000), and 63 % of them lie within 8 px. The values per object are
   in [`out/edges.txt`](out/edges.txt). The weakest fits are the floor lamp (20 px, since its base is hidden and its
-  depth is assumed), the armchair (16 px, as a soft barrel shape built from channels) and the table lamp (12 px).
+  depth is assumed), the armchair (16.5 px, as a soft barrel shape built from channels) and the table lamp (12 px).
 - The light level was calibrated so that seven matt patches (wall, floor, pouf, side table, vase) match the photo in
   linear light, and they agree within ±0.4 stops. The colors were sampled from matt patches of the photo.
 - The weave of the rug is still a procedural pattern of the right size instead of the real one, and the gold leaf of

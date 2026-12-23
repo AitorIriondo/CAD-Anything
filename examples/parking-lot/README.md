@@ -213,7 +213,7 @@ measured car, and each of them is rebuilt only when its source files or its size
 
 ## Video
 
-[`out/parking.mp4`](out/parking.mp4) (19 s, 1280 × 720, 24 fps) was rendered from the CAD model by
+[`out/parking.mp4`](out/parking.mp4) (19.3 s, 1280 × 720, 24 fps) was rendered from the CAD model by
 [`animate.py`](animate.py) through `cadanything.render_blender.render_animation`, and it shows the manoeuvre of
 statement S11 in the following three steps:
 1. The car drives along the aisle past bay 3 and stops.
