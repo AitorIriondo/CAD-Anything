@@ -1,4 +1,4 @@
-# Parking lot, from a text description
+# Parking lot from a text description
 
 ![The lot from above the south-west corner](out/hero_overview.jpg)
 
@@ -7,29 +7,31 @@
 | ![](out/hero_car.jpg) | ![](out/hero_side.jpg) |
 | ![](out/hero_rear.jpg) | ![](out/hero_aisle.jpg) |
 
-*Rendered in Blender (Cycles, 192 samples, 1600 × 1100) under a soft sun and a sky. There is no photo and no drawing:
-the only source is the brief in [`description.md`](description.md) and the published data of the car it names.*
+*The views were rendered in Blender (Cycles, 192 samples, 1600 × 1100) under a soft sun and a sky. No photo or
+drawing was used, since the only sources are the brief in [`description.md`](description.md) and the published data
+of the car that the brief names.*
 
-## The source
+## Source
 
-A facility manager's brief of fourteen numbered statements (S1 to S14). It gives the following:
-- the bays: six of them, 2.50 × 5.00 m, the first one accessible with a 1.20 m hatched zone;
-- the 6.00 m aisle and the 100 mm lines;
-- a 150 × 150 mm kerb, and wheel stops 1.80 m long set 0.80 m from it;
-- three planters 1.20 m square and 0.60 m high;
-- a 6.0 m lamp post and a pay machine;
-- a hedge 1.0 m high and 0.8 m deep;
-- the building's facade, 4.0 m behind the kerb;
-- the pool car, **a 2009 Citroën C4 five-door** (first generation, 2008 facelift) on 205/55 R16 tyres, parked
-  backwards in bay 3.
+The source is the brief of a facility manager with fourteen numbered statements (S1 to S14), and it gives the
+following sizes and objects:
+- Six bays of 2.50 × 5.00 m are given, and the first one is an accessible bay with a hatched zone of 1.20 m.
+- The aisle is 6.00 m wide, and the lines are 100 mm wide.
+- A kerb of 150 × 150 mm is given, and wheel stops of 1.80 m are set 0.80 m from it.
+- Three planters are 1.20 m square and 0.60 m high.
+- A lamp post of 6.0 m and a pay machine are included.
+- A hedge is 1.0 m high and 0.8 m deep.
+- The facade of the building stands 4.0 m behind the kerb.
+- The pool car is **a 2009 Citroën C4 five-door** (first generation, 2008 facelift) on 205/55 R16 tyres, and it is
+  parked backwards in bay 3.
 
-It says nothing about the trees, the verge, the footway, the building's height or its windows.
+The brief gives no sizes for the trees, the verge, the footway, the height of the building or its windows.
 
-## The car: a compact hatchback modelled on the 2009 Citroën C4 five-door
+## Car modelled on the 2009 Citroën C4 five-door
 
-The car carries no badges or logos: no emblem and no lettering, and the number plates are blank.
+The car carries no badges, emblems, logos or lettering, and the number plates are left blank.
 
-### Sizes: stated by the manufacturer's data
+### Sizes from the data of the manufacturer
 
 | size | used (mm) | source |
 |---|---|---|
@@ -43,7 +45,8 @@ The car carries no badges or logos: no emblem and no lettering, and the number p
 
 ### References used for the shape
 
-The pictures were looked at and traced on this machine only; they are not copied into the repository or published.
+The pictures were only looked at and traced locally, and they were neither copied into the repository nor
+published.
 
 | reference | what it gave |
 |---|---|
@@ -56,60 +59,74 @@ The pictures were looked at and traced on this machine only; they are not copied
 
 ### Design lines ([`c4lines.py`](c4lines.py))
 
-All lines are numeric curves in mm in the car's frame, each with its source: the side silhouette (roof, windscreen,
-bonnet, nose, tail, sill), the window line and the top of the side glass with the quarter light post, the B pillar and
-the C post, the shoulder crease, the plan outline, the front and rear elevations (the tumblehome), the arch circles
-(opening and flare), the door, bumper, bonnet and tailgate shut lines, the headlamp and tail lamp outlines in two views,
-and the phase 2 front (grille band, intake, fog pods, blades, plates). The blueprint's side view is scaled to the
-wheelbase (2608 mm = 437 px, 5.97 mm a pixel) with the overhangs stretched to 950 and 717; its plan and front views
-are 2 % wide against the published width and are scaled to 1773. The check sheet
-`work/c4ref/lines_check.jpg` (kept out of the repository with the pictures) draws every line on the blueprint views,
-the IPS car's sections beside them and the photos below; `work/c4ref/model_check.jpg` adds the built car.
+All lines are numeric curves in mm in the frame of the car, and each line is stored with its source. The lines of
+the side view are the silhouette (roof, windscreen, bonnet, nose, tail, sill), the window line and the top of the
+side glass with the quarter light post, the B pillar and the C post, and the shoulder crease. In addition, the lines
+include the plan outline, the front and rear elevations (the tumblehome) and the arch circles (opening and flare).
+The other lines are the door, bumper, bonnet and tailgate shut lines, the headlamp and tail lamp outlines in two views, and the phase 2 front
+(grille band, intake, fog pods, blades, plates).
 
-### How it is built ([`c4solid.py`](c4solid.py)): closed solids only
+The side view of the blueprint was scaled to the wheelbase (2608 mm = 437 px, 5.97 mm a pixel), and the overhangs
+were stretched to 950 and 717 mm. The plan and front views of the blueprint are 2 % too wide against the published
+width, and they were scaled to 1773 mm. The check sheet `work/c4ref/lines_check.jpg` (kept out of the repository
+together with the pictures) draws every line on the views of the blueprint, with the sections of the IPS car beside
+them and the photos below, and `work/c4ref/model_check.jpg` adds the built car.
 
-1. **Sections.** At each station the section is the union of the lower body (plan half width, sill and top from the
-   silhouette, the widest point on the shoulder crease, a slight lean above it, a rounded top at the belt) and the
-   glasshouse (its base on the window line, the side glass leaning in as the front elevation shows, a crisp roof edge;
-   at the windscreen and the rear glass the same shape gets lower and rounder). It is sampled at 96 angles and fitted
-   by one periodic cubic B-spline with 64 poles and the same knots in every section.
-2. **One loft** (`BRepOffsetAPI_ThruSections`, smooth and solid) through 73 sections from the tail to the nose: the
-   outer skin, one B-spline face of 67 × 78 poles and two caps a few millimetres across at the very ends (under the
-   number plates). The same sections drawn 1, 2.5, 3, 8, 12 and 22 mm inside (or outside) give the other skins. A first
-   version interpolated every section with its own knots: the loft then had 7149 poles round, and the booleans grew
-   to 30 GB; with shared knots a boolean takes about a second and the whole body under 2 GB.
-3. **Cut with flat-sided tools.** The shell (outer skin minus the 12 mm inner skin) is cut by prisms of the outlines
-   in c4lines.py, two views intersected for the lamps, one pocket at a time, each checked (valid, and the volume must
-   drop). Every panel is the shell inside its tool shrunk by 2 mm, the body shell is what is left outside the tools grown
-   by 2 mm: each shut line is a 4 mm gap with the dark inside behind it. Panels: bonnet, front bumper, two front wings,
-   four doors (with their window frames), tailgate, rear bumper; roof, pillars, sills and rear quarters stay one body
-   shell, as on the car.
-4. **Glass** is the 3 to 8 mm layer of the skin inside each opening (5 mm thick, 3 mm under the frame): windscreen,
-   front quarter lights, door glasses, rear quarter glasses, rear window. An A pillar is kept between windscreen and
-   side glass by taking the side outlines grown by 35 mm off the windscreen's tool. **Lamps**: the headlamp is a clear
-   lens (3 to 8 mm) over a light reflector (8 to 12 mm), the tail lamp a red block, both in pockets of the panels.
-   **Black inlays** (B pillar, posts) go 8 mm deep, so the door frames behind them stay whole. The grille band, the
-   fog pods, the blades and the cowl are dark inlays 3 mm under the paint. The lower intake (an inverted trapezoid) is
-   an opening 8 mm deep with four black slats across it. The two chrome bars of the grille follow the V of the bonnet's
-   leading edge out to the headlamps and stand 2 mm above the band. The fog lamps are clear lenses in the pods, and the
-   tail lamps wrap from the side onto the back.
-5. **Parts on the paint** are a simple solid minus the outer skin, so they sit on it: number plates, door handles,
-   mirror arms (the housings are ellipsoids clear of the body), the exhaust pipe; the arch lips (2.5 mm proud) and the
-   rubbing strips (6 mm) are rings between an outer skin and the paint. The wheel arches are cut through the shell
-   and closed by liners (a 6 mm drum and a wall); a headliner lines the roof inside.
-6. **The interior** ([`c4_interior.py`](c4_interior.py)) is kept inside the inner skin: a part with a point outside it
-   is trimmed to it (the upper dashboard and the floor carpet were trimmed to it, the front door cards to the window line).
+### Body built from closed solids ([`c4solid.py`](c4solid.py))
 
-No badges, no emblem and no lettering; the plates are blank. The two bars of the grille follow the V of the phase 2
-grille (its chevron design), as the brief asks for the chevron grille, without the emblem itself.
+1. At each station, the section is made as the union of the lower body and the glasshouse. The lower body is given by
+   the half width of the plan, the sill and the top from the silhouette, the widest point on the shoulder crease, a
+   slight lean above it and a rounded top at the belt. The glasshouse has its base on the window line, with the side
+   glass leaning in as the front elevation shows and a crisp roof edge, and at the windscreen and the rear glass the
+   same shape becomes lower and rounder. Each section is sampled at 96 angles and fitted by one periodic cubic
+   B-spline with 64 poles and the same knots in every section.
+2. One loft (`BRepOffsetAPI_ThruSections`, smooth and solid) is made through 73 sections from the tail to the nose.
+   It gives the outer skin, which consists of one B-spline face of 67 × 78 poles and two caps a few millimetres across
+   at the very ends (under the number plates). The same sections drawn 1, 2.5, 3, 8, 12 and 22 mm inside (or outside)
+   give the other skins. A first version interpolated every section with its own knots, and the loft then had 7149
+   poles round and the booleans grew to 30 GB. With shared knots, a boolean takes about a second and the whole body
+   takes under 2 GB.
+3. The shell (the outer skin minus the 12 mm inner skin) is cut with flat-sided tools, i.e. prisms of the outlines in
+   c4lines.py, and two views are intersected for the lamps. One pocket is cut at a time, and each cut is checked,
+   since the result must be valid and the volume must drop. Every panel is the shell inside its tool shrunk by 2 mm,
+   and the body shell is what is left outside the tools grown by 2 mm. Hence, each shut line is a 4 mm gap with the
+   dark inside behind it. The panels are the bonnet, the front bumper, two front wings, four doors (with their window
+   frames), the tailgate and the rear bumper, while the roof, pillars, sills and rear quarters stay one body shell,
+   as on the car.
+4. The glass is the 3 to 8 mm layer of the skin inside each opening (5 mm thick, 3 mm under the frame), and it is
+   used for the windscreen, the front quarter lights, the door glasses, the rear quarter glasses and the rear window.
+   An A pillar is kept between the windscreen and the side glass by taking the side outlines grown by 35 mm off the
+   tool of the windscreen. The headlamp is a clear lens (3 to 8 mm) over a light reflector (8 to 12 mm), and the tail
+   lamp is a red block, both in pockets of the panels. The black inlays (B pillar, posts) go 8 mm deep, so that the
+   door frames behind them stay whole. The grille band, the fog pods, the blades and the cowl are dark inlays 3 mm
+   under the paint. The lower intake (an inverted trapezoid) is an opening 8 mm deep with four black slats across it.
+   The two chrome bars of the grille follow the V of the leading edge of the bonnet out to the headlamps, and they
+   stand 2 mm above the band. The fog lamps are clear lenses in the pods, and the tail lamps wrap from the side onto
+   the back.
+5. The parts on the paint are made as a simple solid minus the outer skin, so that they sit on it, e.g. the number
+   plates, the door handles, the mirror arms (the housings are ellipsoids clear of the body) and the exhaust pipe.
+   The arch lips (2.5 mm proud) and the rubbing strips (6 mm) are rings between an outer skin and the paint. The
+   wheel arches are cut through the shell and closed by liners (a 6 mm drum and a wall), and a headliner lines the
+   roof inside.
+6. The interior ([`c4_interior.py`](c4_interior.py)) is kept inside the inner skin, and a part with a point outside
+   it is trimmed to it. The upper dashboard and the floor carpet were trimmed in this way, and the front door cards
+   were trimmed to the window line.
 
-**Paint:** satin mid-grey, rgb (95, 97, 101), roughness 0.4, a dielectric with no clear coat. A door seen square in
-`hero_side` renders at about (97, 108, 116); seen at a grazing angle in the sun (`hero_rear34`) it reflects the sky and
-renders at about 200. **Glass:** a light grey-green tint (140, 155, 160), so the cabin shows through.
+The two bars of the grille follow the V of the phase 2 grille (its chevron design), and the emblem itself is left
+out.
 
-**Checks** ([`c4check.py`](c4check.py), [`out/c4check.txt`](out/c4check.txt)): 218 parts, every one valid (BRepCheck) with a positive volume: 218 closed solids, 0 free shells or faces. The body alone (body, glass, lamp, trim, underbody) is 76 parts. Building it takes about 6 minutes and under 2 GB.
+The paint is a satin mid-grey, rgb (95, 97, 101), with a roughness of 0.4, and it is a dielectric with no clear coat.
+A door seen square in `hero_side` is rendered at about (97, 108, 116), and seen at a grazing angle in the sun
+(`hero_rear34`) it reflects the sky and is rendered at about 200. The glass has a light grey-green tint (140, 155, 160),
+so that the cabin shows through.
 
-Deviation of the built car from the design lines, measured on its surface (points every 6 mm), in mm:
+The checks of [`c4check.py`](c4check.py) are written to [`out/c4check.txt`](out/c4check.txt), and they show that all
+218 parts are valid (BRepCheck) with a positive volume, i.e. 218 closed solids and 0 free shells or faces. The body
+alone (body, glass, lamp, trim, underbody) consists of 76 parts, and building it takes about 6 minutes and under
+2 GB.
+
+The deviation of the built car from the design lines was measured on its surface (points every 6 mm), and the
+results in mm are presented in the following table.
 
 | line | mean | 95 % of points within | largest (where) |
 |---|---|---|---|
@@ -123,11 +140,12 @@ Deviation of the built car from the design lines, measured on its surface (point
 | window line (lower edge of the side glass) | 0.1 | 0.7 | -1.0 |
 | top of the side glass | 1.1 | 2.9 | +3.6 |
 
-Lamps, by their extent in the side view (model / line): headlamp x 2937 to 3454 / 2937 to 3461, z 675 to 850 /
-653 to 850; tail lamp x -614 to -119 / -614 to -119, z 824 to 1275 / 815 to 1298; it wraps from the side onto the back, to the
-tailgate's edge.
+The extent of the headlamp in the side view (model / line) is x 2937 to 3454 / 2937 to 3461 and z 675 to 850 / 653
+to 850. For the tail lamp, the extent is x -614 to -119 / -614 to -119 and z 824 to 1275 / 815 to 1298, and the tail
+lamp wraps from the side onto the back, up to the edge of the tailgate.
 
-**Measured on the model's mesh** (`build.car_parts()` returns them in `info["measured"]`):
+The sizes in the following table were measured on the mesh of the model, and `build.car_parts()` returns them in
+`info["measured"]`.
 
 | size | data | model |
 |---|---|---|
@@ -137,68 +155,72 @@ tailgate's edge.
 | wheelbase / tracks / tyre | 2608 / 1500 / 1505 / 205/55 R16 | exact by construction |
 | front / rear overhang | 950 / 717 | 951 / 719 to the plates |
 
-## What came out
+## Results
 
-- **17 objects, 279 parts**, all CadQuery solids in millimetres:
-  - **the site:** asphalt, lines and hatching as 3 mm raised solids, chamfered kerbs, the verge and the footway, six
-    wheel stops;
-  - **planting:** planters with soil and a coping; trees with branches and about 320 leaf clusters each; a clipped
-    hedge;
-  - **street furniture:** a lamp post and the pay machine;
-  - **the building:** a two-storey facade with framed windows;
-  - **the car**, as above.
-- **[`out/brief.md`](out/brief.md): what the brief fixed and what it left open.** It holds 37 parameters: 26 stated
-  (with their statement number or published source), 4 typical and 7 guessed. Each stated size is checked
-  against the known-size catalogue, and all of them, the car's included, fall inside the typical ranges.
-- [`out/evidence.md`](out/evidence.md), per object: 11 stated, 1 typical, 5 guessed.
-- [`out/check.txt`](out/check.txt): 0 penetrations, 0 floating, 0 unsupported.
-- Drawings:
-  - [PL-001](out/drawings/PL-001_layout.pdf): the layout at 1:100.
-  - [PL-002](out/drawings/PL-002_car.pdf): the car at 1:25, sizes measured on its mesh.
-- `out/parking-lot.step` and `.glb`. Run `build.py` to make them; they are not kept in the repository.
+- The model consists of **17 objects and 279 parts**, which are all CadQuery solids in millimetres, and it contains
+  the following groups:
+  - The site consists of the asphalt, the lines and the hatching as 3 mm raised solids, the chamfered kerbs, the
+    verge, the footway and six wheel stops.
+  - The planting consists of planters with soil and a coping, trees with branches and about 320 leaf clusters each,
+    and a clipped hedge.
+  - The street furniture consists of a lamp post and the pay machine.
+  - The building is a two-storey facade with framed windows.
+  - The car is the one described above.
+- **[`out/brief.md`](out/brief.md)** lists what the brief fixed and what it left open in 37 parameters, of which 26
+  are stated (with their statement number or published source), 4 are typical and 7 are guessed. The stated sizes
+  that the catalogue of known sizes holds are checked against it, and all of them, including those of the car, fall
+  inside the typical ranges.
+- [`out/evidence.md`](out/evidence.md) marks each object, and 11 objects are stated, 1 is typical and 5 are guessed.
+- [`out/check.txt`](out/check.txt) reports 0 penetrations, 0 floating objects and 0 unsupported objects.
+- Two drawings are made, i.e. [PL-001](out/drawings/PL-001_layout.pdf) with the layout at 1:100 and
+  [PL-002](out/drawings/PL-002_car.pdf) with the car at 1:25 and the sizes measured on its mesh.
+- The files `out/parking-lot.step` and `.glb` are made by running `build.py`, and they are not kept in the
+  repository.
 
-## Consequences the brief did not spell out, computed
+## Consequences that the brief does not state
 
-- **Tyres:** 205/55 R16 → outside diameter **631.9 mm**.
-- **Where the car stands:** backwards against the 100 mm wheel stop, the rear tyre touches the stop's top edge 231 mm
-  behind its axle. The rear axle therefore stands 3819 mm from the bays' front line.
-- **Rear clearance:** the rear bumper (717 mm overhang) stays **464 mm** clear of the kerb.
-- **Front:** the front bumper is 261 mm inside the bay's front line.
-- **Door space:** **314 mm** each side between the C4 and the lines ((2500 - 100 - 1773) / 2). That is tight for
-  opening doors in 2.50 m bays.
+- The tyres of 205/55 R16 give an outside diameter of **631.9 mm**.
+- The car stands backwards against the 100 mm wheel stop, and the rear tyre touches the top edge of the stop 231 mm
+  behind its axle. Hence, the rear axle stands 3819 mm from the front line of the bays.
+- The rear bumper (717 mm overhang) stays **464 mm** clear of the kerb.
+- The front bumper is 261 mm inside the front line of the bay.
+- The space for the doors is **314 mm** on each side between the C4 and the lines ((2500 - 100 - 1773) / 2).
 
-## What is not right yet
+## Limits
 
-- **The car:**
-  - The blueprint is of the 2004 car: the phase 2 front (bumper, intake, grille bars, fog pods) is placed from photos
-    in proportion to the headlamps and the width, not traced from a drawing.
-  - The body's front and rear elevations are 12 to 17 mm off on average (30 mm at worst, at the shoulder): one
-    section shape cannot give both the shoulder crease and the wing tops of the blueprint exactly.
-  - The tail lamp's upper strip stops about 20 mm under the reference.
-  - The wheel design, the mirrors' shape, the handles and the interior are typical, not measured on this car.
-- **Leaves and grass:** the leaves are stylised facets; the grass is a flat colour.
-- **Paint:** there is no metallic flake or clear-coat paint kind, so the grey is a plain satin dielectric.
-- **Guessed:** the verge, the footway, the asphalt depth, the hatching pitch, the trees, the lamp's arm and head, the
-  machine's footprint, and the building's height and windows.
+- The car has the following four limits:
+  - The blueprint shows the 2004 car, so the phase 2 front (bumper, intake, grille bars, fog pods) was placed from
+    photos in proportion to the headlamps and the width, instead of being traced from a drawing.
+  - The front and rear elevations of the body are 12 to 17 mm off on average (30 mm at worst, at the shoulder),
+    since one section shape cannot give both the shoulder crease and the wing tops of the blueprint exactly.
+  - The upper strip of the tail lamp ends about 20 mm under the reference.
+  - The wheel design, the shape of the mirrors, the handles and the interior are typical, and they were not measured
+    on this car.
+- The leaves are stylized facets, and the grass has a flat color.
+- No metallic flake or clear-coat kind of paint is available, so the grey is a plain satin dielectric.
+- The verge, the footway, the depth of the asphalt, the pitch of the hatching, the trees, the arm and head of the
+  lamp, the footprint of the machine, and the height and windows of the building are guessed.
 
-## Run it
+## Running the example
 
 ```
 python examples/parking-lot/build.py       # brief -> brief.md, evidence, check, STEP, GLB, PL-001, PL-002
 python examples/parking-lot/render.py      # five views (Blender)
 ```
 
-The car's body, wheels and interior are cached separately in `.cache/`, and so is the assembled and measured car;
-each is rebuilt only when its source files or its sizes change.
+The body, the wheels and the interior of the car are cached separately in `.cache/`, together with the assembled and
+measured car, and each of them is rebuilt only when its source files or its sizes change.
 
 ## Video
 
-[`out/parking.mp4`](out/parking.mp4) (19 s, 1280 × 720, 24 fps) shows the manoeuvre of statement S11, rendered from the CAD
-model by [`animate.py`](animate.py) through `cadanything.render_blender.render_animation`.
+[`out/parking.mp4`](out/parking.mp4) (19 s, 1280 × 720, 24 fps) was rendered from the CAD model by
+[`animate.py`](animate.py) through `cadanything.render_blender.render_animation`, and it shows the manoeuvre of
+statement S11 in the following three steps:
 1. The car drives along the aisle past bay 3 and stops.
-2. It steers and reverses on an arc of 4800 mm radius (rear axle), so its rear swings into the bay.
-3. It straightens the wheels and reverses 2500 mm until the rear tyres meet the wheel stop, the pose of `build.py`.
+2. It steers and reverses on an arc of 4800 mm radius (rear axle), so that its rear moves into the bay.
+3. It straightens the wheels and reverses 2500 mm until the rear tyres meet the wheel stop in the pose of `build.py`.
 
-The path comes from a bicycle model with the stated 2608 mm wheelbase, so it is one a car can drive
+The path was obtained from a bicycle model with the stated wheelbase of 2608 mm, so it is a path that a car can drive
 ([`out/parking_path.png`](out/parking_path.png)). The wheels roll by the distance travelled (tyre diameter 631.9 mm),
-and the front wheels steer with Ackermann geometry. The arc radius and the speeds are guessed (a calm manoeuvre).
+and the front wheels steer with Ackermann geometry. The radius of the arc and the speeds are guessed, in order to give
+a calm manoeuvre.
