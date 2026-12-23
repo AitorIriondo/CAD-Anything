@@ -15,7 +15,8 @@ dependencies = ["cadquery>=2.4", "numpy>=1.24", "scipy>=1.10", "pillow>=10", "tr
 [project.optional-dependencies]
 render = ["imageio-ffmpeg>=0.4"]
 video = ["pycolmap>=4.0", "imageio-ffmpeg>=0.4"]
-all = ["pycolmap>=4.0", "imageio-ffmpeg>=0.4"]
+pdf = ["pypdfium2>=4"]
+all = ["pycolmap>=4.0", "imageio-ffmpeg>=0.4", "pypdfium2>=4"]
 
 [project.scripts]
 cadanything-doctor = "cadanything.doctor:main"

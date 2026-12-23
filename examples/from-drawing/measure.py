@@ -101,11 +101,11 @@ RIB_ARC = [(514, 1285), (545, 1268), (584, 1250), (640, 1235), (700, 1222), (773
 
 
 def render_plate():
-    import pymupdf
+    import pypdfium2 as pdfium          # Apache-2.0 / BSD-3, so the example needs no AGPL library
     PLATE.parent.mkdir(exist_ok=True)
-    pix = pymupdf.open(SOURCE)[PAGE].get_pixmap(dpi=DPI)
-    pix.save(PLATE)
-    return pix.width, pix.height
+    im = pdfium.PdfDocument(str(SOURCE))[PAGE].render(scale=DPI / 72).to_pil().convert("RGB")
+    im.save(PLATE)
+    return im.width, im.height
 
 
 def gray():

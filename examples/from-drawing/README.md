@@ -145,7 +145,7 @@ rolls.
 - A drawing-overlay module. It would project hidden-line outlines onto a scan by one datum per view and score them
   per feature (`mapping()` and `overlay()` in `verify.py`).
 - Measurement without a mesh: `ray_hits()` (exact line and face crossings) and an exact bounding box (`build.py`).
-- `pymupdf` as a dependency, for sources that come as PDF.
+- `pypdfium2` (Apache-2.0 / BSD-3) as a dependency, for sources that come as PDF.
 
 ## Run it
 
@@ -156,4 +156,4 @@ python examples/from-drawing/verify.py    # overlay.jpg, deviation.md, the redra
 python examples/from-drawing/render.py    # Blender stills: render.png, render_back.png
 ```
 
-`measure.py` needs `pymupdf` to read the PDF (`pip install pymupdf`).
+`measure.py` needs `pypdfium2` to read the PDF (`pip install pypdfium2`).

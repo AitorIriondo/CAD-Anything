@@ -77,10 +77,8 @@ def video_frame(index: int, path=TINY_VIDEO) -> Image.Image:
 
 
 def pdf_page(path, page=0, dpi=200) -> Image.Image:
-    import pymupdf as fitz
-    doc = fitz.open(str(path))
-    pix = doc[page].get_pixmap(dpi=dpi)
-    return Image.frombytes("RGB", (pix.width, pix.height), pix.samples)
+    import pypdfium2 as pdfium
+    return pdfium.PdfDocument(str(path))[page].render(scale=dpi / 72).to_pil().convert("RGB")
 
 
 def cover(im: Image.Image, w: int, h: int, cx=0.5, cy=0.5, zoom=1.0) -> Image.Image:
