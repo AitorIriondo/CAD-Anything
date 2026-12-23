@@ -1,0 +1,17 @@
+.venv/
+work/
+__pycache__/
+*.pyc
+*.blend1
+.DS_Store
+examples/*/out/*.step
+examples/*/out/*.glb
+examples/*/out/*.png
+examples/*/out/calib.*
+examples/*/out/texture.*
+examples/*/.cache/
+!examples/*/out/drawings/*.png
+build/
+*.egg-info/
+examples/tiny-house/data/sfm_new.npz
+examples/*/out/*_quick.mp4

@@ -1,0 +1,8 @@
+24 objects, 266 parts, 5880903 samples
+skipped (not checked): Room, Floor, Kitchen cabinets
+exempted from the support test (wall_mounted): Mirror, Planter shelf, Shelf banana plant, String of pearls
+PENETRATIONS deeper than 8 mm: 1 pairs (deepest first)
+     13 mm  Dieffenbachia  <->  Floor lamp   at [1471, 7637, 26] mm   [Dieffenbachia | pot / Floor lamp | base]
+allowed contacts (meant to overlap): Planter shelf / String of pearls
+FLOATING (touch nothing, not on the floor): 0
+UNSUPPORTED (touch something, nothing under the lowest points within 15 mm): 0

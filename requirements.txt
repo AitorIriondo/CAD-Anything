@@ -1,0 +1,14 @@
+cadquery>=2.4
+numpy>=1.24
+scipy>=1.10
+pillow>=10
+trimesh>=4
+matplotlib>=3.7
+opencv-python-headless>=4.8
+# optional, for videos (render_animation, frames): pip install "cad-anything[render]"
+# imageio-ffmpeg>=0.4
+# optional, structure from motion for video sources (examples/tiny-house): pip install "cad-anything[video]"
+# pycolmap>=4.0
+# optional, PDF sources (examples/from-drawing): pip install "cad-anything[pdf]"
+# pypdfium2>=4
+# optional: Blender 4.2+ for photo-real renders (an application, not a pip package); check with: python -m cadanything.doctor

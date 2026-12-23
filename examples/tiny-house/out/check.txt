@@ -1,0 +1,7 @@
+43 objects, 299 parts, 4700153 samples
+skipped (not checked): Floor
+exempted from the support test (wall_mounted): Shelf wall, End window, Gable window, Ceiling, Sink, Faucet, Coffee machine, Side window, Towel, Shelf 1, Shelf plant 1, Shelf vase 1, Shelf 2, Shelf plant 2, Shelf vase 2, Shelf 3, Shelf plant 3, Shelf vase 3, Light switch, Picture 1, Picture 2, Pendant
+PENETRATIONS deeper than 8 mm: 0 pairs (deepest first)
+allowed contacts (meant to overlap): Kitchen end run / Sink; Picture 1 / Right wall; Picture 2 / Right wall
+FLOATING (touch nothing, not on the floor): 0
+UNSUPPORTED (touch something, nothing under the lowest points within 15 mm): 0

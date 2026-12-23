@@ -1,0 +1,6 @@
+68 objects, 852 parts, 8106223 samples
+skipped (not checked): Floor, Room, Ceiling, Window 1, Window 2, Window 3, Window 4, Window 5, Window 6, Window 7, Window 8, Window 9, Window 10, Window 11, Window 12, Window 13, Window 14, Window 15, Window 16, Window 17, Pendant 1, Pendant 2, Pendant 3, Pendant 4, Pendant 5, Pendant 6, Pendant 7, Pendant 8, Pendant 9, Pendant 10, Pendant 11, Pendant 12, Pendant 13, Pendant 14, Pendant 15, Pendant 16, Pendant 17, Pendant 18, Pendant 19, Pendant 20, Pendant 21, Duct 1, Duct 2, Duct 3, Exit sign, Sprinkler pipe 1, Sprinkler pipe 2, Sprinkler pipe 3, Cable tray 1, Cable tray 2
+exempted from the support test (wall_mounted): Column 1, Column 2, Column 3, Column 4, Column 5, Column 6, Column 7, Column 8, Column 9, Column 10, Column 11, Sprinkler riser
+PENETRATIONS deeper than 8 mm: 0 pairs (deepest first)
+FLOATING (touch nothing, not on the floor): 0
+UNSUPPORTED (touch something, nothing under the lowest points within 15 mm): 0
