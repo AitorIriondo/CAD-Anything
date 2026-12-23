@@ -1,0 +1,37 @@
+name: Bug report
+description: Something fails, crashes or gives a wrong result.
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you ran, what you expected and what you got. Paste the error and the traceback.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How to reproduce
+      description: The smallest commands or script that show it. Name the example or source if one is involved.
+    validations:
+      required: true
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Output of `cadanything-doctor --quick`
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: CAD-Anything version or commit
+      placeholder: "0.1.0 or a commit hash"
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy
+      options:
+        - label: Attached files contain no private photos, people or secrets.
+          required: true

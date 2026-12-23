@@ -1,0 +1,28 @@
+name: Accuracy report
+description: A model differs from its source or from the real object by more than its stated uncertainty.
+labels: ["accuracy"]
+body:
+  - type: input
+    id: example
+    attributes:
+      label: Example or run
+      placeholder: "examples/open-office, chair 10"
+    validations:
+      required: true
+  - type: textarea
+    id: measured
+    attributes:
+      label: What differs, and by how much
+      description: The size or position in the model, the true value and where the true value comes from (a datasheet, a measurement, the drawing).
+    validations:
+      required: true
+  - type: textarea
+    id: stated
+    attributes:
+      label: What the example states
+      description: The evidence status (measured, stated, estimated, typical, guessed) and the uncertainty given in its README or evidence file, if any.
+  - type: textarea
+    id: pictures
+    attributes:
+      label: Pictures
+      description: An overlay or a crop that shows the difference (no people, no private photos).

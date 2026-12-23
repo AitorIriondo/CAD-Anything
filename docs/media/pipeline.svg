@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" width="1200" height="400" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <title>How CAD-Anything works: four kinds of source are measured, scaled from known sizes with hold-out checks, built as parametric CadQuery solids, checked against the source, and delivered as STEP, drawings, renders and video.</title>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#8a8f98"/>
+    </marker>
+    <style>
+      .box { fill: #f6f7f9; stroke: #d9dce2; stroke-width: 1.5; }
+      .key { fill: #fff4f1; stroke: #e0806e; stroke-width: 1.5; }
+      .h { font-size: 17px; font-weight: 600; fill: #1b1d22; }
+      .t { font-size: 14px; fill: #5c616b; }
+      .s { font-size: 13px; fill: #8a8f98; letter-spacing: 1.5px; }
+      .l { stroke: #8a8f98; stroke-width: 1.6; fill: none; }
+    </style>
+  </defs>
+  <rect width="1200" height="400" rx="18" fill="#ffffff"/>
+
+  <text class="s" x="40" y="42">SOURCE</text>
+  <text class="s" x="290" y="42">MEASURE</text>
+  <text class="s" x="555" y="42">BUILD</text>
+  <text class="s" x="800" y="42">CHECK</text>
+  <text class="s" x="1030" y="42">DELIVER</text>
+
+  <!-- sources -->
+  <rect class="box" x="30" y="62" width="200" height="64" rx="10"/>
+  <text class="h" x="46" y="90">One photo</text><text class="t" x="46" y="112">vanishing points, horizon</text>
+  <rect class="box" x="30" y="138" width="200" height="64" rx="10"/>
+  <text class="h" x="46" y="166">Video or photos</text><text class="t" x="46" y="188">structure from motion</text>
+  <rect class="box" x="30" y="214" width="200" height="64" rx="10"/>
+  <text class="h" x="46" y="242">A 2D drawing</text><text class="t" x="46" y="264">views, written dimensions</text>
+  <rect class="box" x="30" y="290" width="200" height="64" rx="10"/>
+  <text class="h" x="46" y="318">A text brief</text><text class="t" x="46" y="340">statements as parameters</text>
+
+  <!-- measure -->
+  <rect class="box" x="280" y="62" width="222" height="140" rx="10"/>
+  <text class="h" x="296" y="92">Camera and outlines</text>
+  <text class="t" x="296" y="116">solved camera, lens, pose</text>
+  <text class="t" x="296" y="138">SAM 3 masks from words</text>
+  <text class="t" x="296" y="160">3D points per object</text>
+  <text class="t" x="296" y="182">lines and arcs of a scan</text>
+  <rect class="key" x="280" y="214" width="222" height="140" rx="10"/>
+  <text class="h" x="296" y="244">Scale from known sizes</text>
+  <text class="t" x="296" y="268">desks, plates, doors, tyres</text>
+  <text class="t" x="296" y="290">combined, with an error</text>
+  <text class="t" x="296" y="312">outliers flagged</text>
+  <text class="t" x="296" y="334">some held back as checks</text>
+
+  <!-- build -->
+  <rect class="box" x="545" y="62" width="210" height="292" rx="10"/>
+  <text class="h" x="561" y="92">Parametric CAD</text>
+  <text class="t" x="561" y="116">CadQuery / OpenCascade</text>
+  <text class="t" x="561" y="138">solids in millimetres</text>
+  <text class="t" x="561" y="172">library: furniture, interior,</text>
+  <text class="t" x="561" y="194">office pieces, plants</text>
+  <text class="t" x="561" y="228">every object marked</text>
+  <text class="t" x="561" y="250">measured · stated · estimated</text>
+  <text class="t" x="561" y="272">typical · guessed</text>
+  <text class="t" x="561" y="306">built in parallel, cached</text>
+
+  <!-- check -->
+  <rect class="key" x="790" y="62" width="200" height="292" rx="10"/>
+  <text class="h" x="806" y="92">Against the source</text>
+  <text class="t" x="806" y="116">hold-out sizes must agree</text>
+  <text class="t" x="806" y="138">model edges vs photo edges</text>
+  <text class="t" x="806" y="160">outlines vs drawn lines</text>
+  <text class="t" x="806" y="182">sizes on the mesh vs brief</text>
+  <text class="h" x="806" y="228">Against itself</text>
+  <text class="t" x="806" y="252">nothing cuts into anything</text>
+  <text class="t" x="806" y="274">nothing floats</text>
+  <text class="t" x="806" y="296">everything is supported</text>
+
+  <!-- deliver -->
+  <rect class="box" x="1020" y="62" width="150" height="64" rx="10"/>
+  <text class="h" x="1036" y="90">STEP, GLB</text><text class="t" x="1036" y="112">named parts</text>
+  <rect class="box" x="1020" y="138" width="150" height="64" rx="10"/>
+  <text class="h" x="1036" y="166">A3 drawings</text><text class="t" x="1036" y="188">ISO rules</text>
+  <rect class="box" x="1020" y="214" width="150" height="64" rx="10"/>
+  <text class="h" x="1036" y="242">Renders</text><text class="t" x="1036" y="264">Blender, any view</text>
+  <rect class="box" x="1020" y="290" width="150" height="64" rx="10"/>
+  <text class="h" x="1036" y="318">Video</text><text class="t" x="1036" y="340">moving parts</text>
+
+  <!-- arrows -->
+  <path class="l" d="M230,94 H255 V132 H278" marker-end="url(#a)"/>
+  <path class="l" d="M230,170 H255 V132" />
+  <path class="l" d="M230,246 H255 V284 H278" marker-end="url(#a)"/>
+  <path class="l" d="M230,322 H255 V284" />
+  <path class="l" d="M391,202 V212" marker-end="url(#a)"/>
+  <path class="l" d="M502,208 H543" marker-end="url(#a)"/>
+  <path class="l" d="M755,208 H788" marker-end="url(#a)"/>
+  <path class="l" d="M990,208 H1004 V94 H1018" marker-end="url(#a)"/>
+  <path class="l" d="M1004,170 H1018" marker-end="url(#a)"/>
+  <path class="l" d="M1004,246 H1018" marker-end="url(#a)"/>
+  <path class="l" d="M1004,208 V322 H1018" marker-end="url(#a)"/>
+  <path class="l" d="M890,354 V380 H650 V356" stroke-dasharray="5 4" marker-end="url(#a)"/>
+  <text class="t" x="672" y="376">rebuild until the checks pass</text>
+</svg>

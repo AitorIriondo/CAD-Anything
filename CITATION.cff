@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use CAD-Anything, please cite it as below."
+title: "CAD-Anything"
+abstract: >-
+  An agent skill and Python package that build CAD solids and engineering drawings from photos, videos,
+  2D drawings and text descriptions, scaled and checked against objects of known size.
+type: software
+authors:
+  - given-names: "Aitor"
+    family-names: "Iriondo Pascual"
+version: 0.1.0
+date-released: "2026-12-23"
+license: MIT
+repository-code: "https://github.com/AitorIriondo/CAD-Anything"
+url: "https://github.com/AitorIriondo/CAD-Anything"
+keywords:
+  - CAD
+  - CadQuery
+  - STEP
+  - photogrammetry
+  - structure from motion
+  - engineering drawings
+  - agent skills

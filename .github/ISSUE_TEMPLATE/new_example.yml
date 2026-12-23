@@ -1,0 +1,46 @@
+name: New example or source type
+description: Propose a new example (a photo, video, drawing or brief) or a new kind of source.
+labels: ["example"]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Source type
+      options:
+        - One photo
+        - Several photos or a video
+        - A 2D drawing
+        - A text description
+        - Another kind of source
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: The source and its licence
+      description: A link to the source, its author and its licence (it must allow publishing with credit).
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: What it would show
+      description: What this example adds that the existing ones do not (a method, a kind of object, a harder case).
+    validations:
+      required: true
+  - type: textarea
+    id: ground-truth
+    attributes:
+      label: Known sizes and checks
+      description: Objects of known size in the source, and what could be held back to check the scale.
+  - type: checkboxes
+    id: rules
+    attributes:
+      label: Rules
+      options:
+        - label: The source shows no recognisable people, or they will be left out of the model.
+          required: true
+        - label: No brand logos, badges or lettering will be modelled.
+          required: true
+        - label: The source is not a private or partner photo.
+          required: true

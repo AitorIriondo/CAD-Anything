@@ -1,56 +1,145 @@
 # CAD-Anything
 
-**Give your coding agent a photo, a video, a drawing or a description. It measures what it can and scales the rest
-from objects of known size. It checks itself against the sizes it held back, and it builds real CAD: solids you can
-edit, STEP files, dimensioned drawings and renders, with every size traced to its evidence.**
+**Hand your coding agent a photo, a video, a 1919 drawing or a few sentences. You get back real, editable CAD,
+measured from the source, scaled by things of known size, and checked against what it held back.**
 
-## From a photo: an open office
+![Four sources and the CAD model each became: an office photo, a tiny-house video, a 1919 shop drawing and a written brief](docs/media/hero.jpg)
+<!-- CAR: when the new car is ready, rebuild the banner with its render in the fourth column:
+     python tools/readme/hero.py --car examples/parking-lot/out/<new car or lot render>.png -->
 
-![A photo of an open office and the CAD model rendered from the camera solved from that photo](examples/open-office/out/compare.jpg)
+<p align="center">
+  <a href="#four-sources-one-model">Examples</a> ·
+  <a href="#checked-not-guessed">How it checks itself</a> ·
+  <a href="#real-cad-real-drawings">CAD and drawings</a> ·
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#limits">Limits</a>
+</p>
 
-<sub>Left: the photo (tiago-ib-machado, Unsplash). Right: the CAD model of 117 objects and 3,098 solids, rendered
-from the camera solved from that photo. [How it was made](examples/open-office/).</sub>
+Every model on this page was built by an agent with one `SKILL.md` and one Python package on CadQuery and
+OpenCascade. In the first two columns above, the bottom half is not the photo with a texture on it: it is a scene
+of parametric solids in millimetres, rendered in Blender from the camera that was solved from the source.
 
-## From a video: a tiny house
+## Four sources, one model
 
-![Three frames of a video and the CAD model rendered from the cameras solved for those frames](examples/tiny-house/out/compare.jpg)
+### One photo → an open office of 118 objects
 
-<sub>Left: three frames of an 8.6 s video (Sururi Ballıdağ, Pexels). Right: the CAD model of 44 objects, rendered
-from the camera solved for each of those frames. [How it was made](examples/tiny-house/).</sub>
+![A seam sweeps across the office photo and the CAD model rendered from the camera solved from it](docs/media/wipe_office.gif)
 
-## From a text description: a parking lot
+No tape measure and no markers. The camera comes from three vanishing points (f = 5364 px, and a principal
+point moved to row 2040 because the photo had been straightened). The scale comes from two desk tops at a typical
+740 mm, which puts the camera at **1402 mm ± 2.9 %**. Then every chair is placed on its own casters and turned
+from its own backrest.
 
-![A parking lot with six bays and a compact hatchback, built from a written brief](examples/parking-lot/out/hero_overview.jpg)
+![Camera height 1402 mm ± 2.9 %; hold-out desks 717 and 748 mm; median edge distance 12 px; 0 collisions, 0 floating, 0 unsupported](docs/media/numbers_office.png)
 
-<sub>The only source is a brief of fourteen statements and the published data of the car it names. Watch the car
-reverse into its bay: [`parking.mp4`](examples/parking-lot/out/parking.mp4). [How it was made](examples/parking-lot/).</sub>
+<details><summary>The photo and the model, split at one seam</summary>
 
-## From a 2D drawing
+![The office photo on the left of a slanted seam, the CAD model on the right](docs/media/split_office.jpg)
 
-![The model's outlines over a 1919 shop drawing of a cast side bearing](examples/from-drawing/out/overlay.jpg)
+118 objects and 3,119 solids: 1,484 floor boards 98 mm wide (measured from the seams), three ring desks fitted as
+circles (rms 10, 13 and 70 mm), 17 chairs fitted to their outlines and 6 implied by monitors, 16 monitors, six
+plants, 17 steel windows, columns, beams, ducts, sprinklers and 21 pendants. People are left out.
+[How it was made →](examples/open-office/)
+</details>
 
-<sub>A public-domain shop drawing from 1919 (Windoes, *Shop Sketching*, plate S8), read view by view and rebuilt as one
-solid. The model meets every written dimension, and its outlines (red) lie a median 0.48 mm from the drawn lines. It
-is then redrawn in mm at 1:2 from the CAD model ([`FD-001`](examples/from-drawing/out/drawings/FD-001_side_bearing.pdf)).
-[How it was made](examples/from-drawing/).</sub>
+### An 8.6 s video → a tiny house, from 86 solved cameras
 
----
+![The tiny-house video plays, holds on three frames and fades into the CAD model rendered from each frame's own camera](docs/media/video_tiny.gif)
 
-One `SKILL.md` and one Python package, built on CadQuery and OpenCascade. The agent solves the camera, scales the
-scene from several objects of known size and holds some of them back as checks. It then builds the scene from
-parametric parts and scores the model against its source.
+Structure from motion solved **all 86 of 86 frames** (6,855 points, a mean reprojection error of 0.74 px). The
+scale comes from the counter, the plates and the glasses together (**28.77 mm per unit ± 3.2 %**), and the
+interior width, kept out of the scale, comes out at **2413 mm**: inside the 2200 to 2450 mm of a house on a road
+trailer. One model then sits on three different frames, each seen from its own solved camera.
 
-## What you get
+![86 of 86 frames solved; 0.74 px reprojection error; scale ± 3.2 %; hold-out inner width 2413 mm](docs/media/numbers_tiny.png)
 
-| | |
+<details><summary>Video frame 129 and the model, split at one seam</summary>
+
+![Video frame 129 on the left of a slanted seam, the CAD model from that frame's camera on the right](docs/media/split_tiny.jpg)
+
+| frame | median edge distance | edges within 8 px |
+|---|---|---|
+| 129 | 5.8 px | 59 % |
+| 201 | 5.0 px | 64 % |
+| 66 | 9.0 px | 49 % |
+
+At 1280 × 720. [How it was made →](examples/tiny-house/)
+</details>
+
+### A drawing from 1919 → one solid that meets every written size
+
+<table><tr>
+<td width="58%"><img src="docs/media/drawing.gif" alt="The 1919 drawing of a cast side bearing, the model's outlines drawn over it in red, then the A3 sheet redrawn from the solid"></td>
+<td width="42%"><img src="docs/media/bearing_turntable.gif" alt="The rebuilt side bearing turning on a studio backdrop"></td>
+</tr></table>
+
+A page from *Shop sketching* (Windoes, 1919, public domain): a cast "car body side bearing for U.P. refrigerator
+cars", in third-angle projection with hidden lines and two sections. The agent read 31 written dimensions, fitted
+the scan's scale over the 20 longest (74.17 px per inch; the drawn lengths agree with the written ones to a median
+0.027 in), and rebuilt the part as one solid. Its outlines, projected back onto the scan with nothing fitted to
+them, lie a **median 0.48 mm** from the drawn lines. Where the draftsman drew one size and wrote another (the
+bosses: written ¾ R, drawn 0.85 R), the written size wins and the difference is reported.
+
+![31 of 31 written sizes met; median outline distance 0.48 mm; scan scale 74.17 px/in; the one clear disagreement, written 3/4 R and drawn 0.85 R](docs/media/numbers_drawing.png)
+
+<details><summary>The scan and the model's outlines, split at one seam</summary>
+
+![The 1919 drawing on the left of a slanted seam, with the model's outlines in red on the right](docs/media/split_drawing.jpg)
+
+[How it was made →](examples/from-drawing/) · [the redrawn sheet FD-001 (PDF)](examples/from-drawing/out/drawings/FD-001_side_bearing.pdf)
+</details>
+
+### Fourteen sentences → a car park, and a car that parks in it
+
+<!-- CAR: hero image of the new car in the lot goes here, e.g.
+     ![A parking lot with six bays and the hatchback reversed into bay 3](examples/parking-lot/out/<new hero>.jpg) -->
+<!-- CAR: the parking GIF goes here (made from the new parking.mp4), e.g.
+     ![The hatchback reverses into bay 3 along a path a car can drive](docs/media/parking.gif)
+     with the video's facts from examples/parking-lot/README.md (length, fps, turn radius, straight). -->
+
+The only source is a facility manager's brief of fourteen numbered statements
+([`description.md`](examples/parking-lot/description.md)) and the published data of the car it names. Every
+statement becomes a parameter that points back to its sentence, the sizes it leaves open are filled in and marked
+as typical, estimated or guessed, and the consequences nobody wrote down are computed: with a 1773 mm car in a
+2.50 m bay, **314 mm** are left for the doors on each side.
+
+![14 statements become 37 parameters; 25 stated; 12 filled in and marked; 314 mm of door space each side](docs/media/numbers_text.png)
+
+<!-- CAR: the turntable GIF of the car goes here, e.g. <img src="docs/media/car_turntable.gif" width="60%"> -->
+
+[How it was made →](examples/parking-lot/)
+
+## Checked, not guessed
+
+A model that looks right is not the goal. Every example has to pass checks that could have failed:
+
+| check | what it means | open office | tiny house | 1919 drawing |
+|---|---|---|---|---|
+| **Hold-outs** | known sizes kept out of the scaling must agree afterwards | desks 717 and 748 mm (typical 700 to 770); 10 backrest tops 991 ± 26 mm | inner width 2413 mm (2200 to 2450) | not needed: the drawing states its sizes, and all 31 are met within 0.005 mm |
+| **Edges** | the model's edges, drawn from the solved camera, against the source's edges | median 12 px at 7008 × 4672; 42 % within 8 px | median 5.0 to 9.0 px at 1280 × 720 on three frames | outlines a median 0.48 mm from the drawn lines; 71 % within 1 mm |
+| **Consistency** | nothing cuts into anything, nothing floats, everything stands on something | 0 · 0 · 0 | 0 · 0 · 0 | one valid solid |
+| **Evidence** | every object marked measured, stated, estimated, typical or guessed | [`evidence.md`](examples/open-office/out/evidence.md) | [`evidence.md`](examples/tiny-house/out/evidence.md) | [`evidence.md`](examples/from-drawing/out/evidence.md) |
+
+When a check fails, the method says so: in the tiny house, the largest plate outlines first made the plates an
+outlier (z −4.4), because some outlines joined a plate with its placemat. The plates are now measured from their
+ellipses. The chair fits of the office were first scored on silhouettes with holes in them; the fix and the new
+numbers are in its [README](examples/open-office/README.md#chairs-one-by-one).
+
+<details><summary>The edge overlays</summary>
+
+| open office | tiny house |
 |---|---|
-| **Real CAD** | CadQuery / OpenCascade solids in millimetres, exported to STEP with named, coloured parts, and to GLB |
-| **True scale** | from several objects of known size (doors, desks, plates, sheets of paper, tiles, boards, tyres...), combined with an error, with outliers flagged |
-| **Ground-truth checks** | known sizes kept out of the scaling must agree afterwards, and the model's edges are scored against the source's |
-| **The evidence** | every object marked measured, stated, estimated, typical or guessed, with an error in mm |
-| **Drawings** | A3 engineering drawings at one standard scale: views, sections, dimensions that never overlap, parts list, evidence column |
-| **Renders and video** | Blender (Cycles) renders from the source's own camera, with the light calibrated on the photo, and from any new viewpoint; videos of moving parts and cameras |
-| **Consistency** | nothing floats and nothing cuts into anything (checked, not assumed) |
+| ![The office model's edges drawn over the photo](examples/open-office/out/overlay.jpg) | ![The tiny-house model's edges drawn over frame 129](examples/tiny-house/out/overlay.jpg) |
+</details>
+
+## Real CAD, real drawings
+
+Every model is CadQuery / OpenCascade solids in millimetres, with named, coloured parts, exported to **STEP** (for any CAD
+program that reads it) and GLB. Any part can be drawn on an A3 sheet at one standard scale:
+views and sections from hidden-line removal, dimensions that never sit on top of each other, a parts list, and an
+evidence column. A layout test in the suite fails if any two annotations overlap.
+
+![Crops of two A3 sheets made from the models: the 1919 side bearing redrawn in mm at 1:2, and an office chair at 1:20](docs/media/drawings.jpg)
 
 ## Quick start
 
@@ -65,115 +154,80 @@ Then ask, for example:
 
 > Make a CAD model of this room from office.jpg. The desks are 74 cm high. I want a STEP file and a drawing of one desk.
 
-The agent installs the Python packages into a `.venv` in your project. You need Python 3.10+. These are optional:
-- Blender 4.2+ for photo-real renders and videos;
-- `pycolmap` for videos;
-- SAM 3 for outlines from text prompts.
-
-Other agents that read `SKILL.md` folders can use `skills/cad-anything` directly.
-
-The package also works on its own:
+The package also works on its own (Python 3.10+):
 
 ```
-pip install -e .            # or: pip install -e ".[video]"
-python -c "import cadanything"
+pip install -e .                # CadQuery, numpy, OpenCV, trimesh ...
+pip install -e ".[video]"       # + pycolmap for videos and imageio-ffmpeg for animations; ".[all]" for everything
+cadanything-doctor              # what is installed, what is optional, and the one-line fix for what is missing
+python evals/run_checks.py --reference    # one graded case per source type: photo, text, drawing, video
 ```
 
-## Examples
+Blender 4.2+ gives the renders and videos, `pycolmap` the video input and SAM 3 (on a GPU) the outlines from text
+prompts. All three are optional; the doctor reports each one. Other agents that read `SKILL.md` folders can use
+[`skills/cad-anything`](skills/cad-anything/) directly.
 
-Each example is a folder that can be rebuilt from its source: `measure.py`, `build.py`, `render.py`, and a README
-with the numbers.
+## How it works
+
+![Source, measure, build, check, deliver: four kinds of source are measured, scaled from known sizes with hold-outs, built as parametric solids, checked, and delivered as STEP, drawings, renders and video](docs/media/pipeline.svg)
 
 | example | source | what it shows |
 |---|---|---|
-| **[open-office](examples/open-office/)** | one photo | camera from three vanishing points, with the principal point fitted because the photo was straightened; scale from desk tops, with hold-out desks, a monitor and the chairs; 16 chairs placed from their casters and turned from their backrests; pod desks fitted as circles; a region-by-region list of what the photo shows and what the model has |
-| **[tiny-house](examples/tiny-house/)** | an 8.6 s video | structure from motion on all 86 frames; objects placed from SAM 3 outlines and their own 3D points; scale from the counter, plates and glasses, with the interior width as a check; one model compared with three frames from their own cameras |
-| **[parking-lot](examples/parking-lot/)** | a text brief | every statement as a parameter, marked stated, typical or guessed, and checked against the catalogue; a car modelled on the 2009 Citroën C4 five-door from published dimensions, without badges; consequences the brief left out, computed; a video of the car reversing along a path a car can drive |
-| **[from-drawing](examples/from-drawing/)** | a scanned 2D drawing | third-angle views and sections read from a 1919 scan; scale fitted over 20 written dimensions (74.17 px/in); 33 dimensions tabled as written, drawn and modelled; one solid, outlines scored per feature against the scan; where drawn and written sizes disagree (the bosses), the written size wins and the difference is reported |
-| [living-room](examples/living-room/) | one photo | the first example: horizon from floor boards, focal length from a circle and a square, scale from four typical sizes with two hold-outs, traced plants. *Limits:* the rug's weave is procedural, and the leaves face the camera, so the plants read flat from the side |
-| [workshop](examples/workshop/) | one photo | a pegboard as the ruler (778 holes fit the camera), and 176 objects from SAM 3 outlines. *Limits:* the tools are rounded outlines, not forged shapes, so they read flat from the side; thicknesses are typical; printed cards are plain colour |
+| **[open-office](examples/open-office/)** | one photo | a camera from three vanishing points with a fitted principal point; scale from desk tops with hold-out desks, a monitor and the chairs; chairs placed from their casters; a region-by-region list of what the photo shows and what the model has |
+| **[tiny-house](examples/tiny-house/)** | an 8.6 s video | structure from motion on every frame; objects placed from SAM 3 outlines and their own 3D points; one model checked on three frames from their own cameras |
+| **[from-drawing](examples/from-drawing/)** | a scanned 1919 drawing | views and sections read from the scan; the scale fitted over 20 dimensions; 33 dimensions tabled as written, drawn and modelled; outlines scored per feature; the sheet redrawn in mm |
+| **[parking-lot](examples/parking-lot/)** | a text brief | every statement a parameter, checked against a catalogue of sizes; a car modelled on the 2009 Citroën C4 five-door from published dimensions, without badges; consequences computed; a video of the car reversing along a path a car can drive |
+| [living-room](examples/living-room/) | one photo | the first example: horizon from floor boards, focal length from a circle and a square, scale from four typical sizes with two hold-outs. *Limits:* the plants' leaves face the camera and read flat from the side |
+| [workshop](examples/workshop/) | one photo | a pegboard as the ruler (778 holes fit the camera, median 1.7 px; hole pitch 32.0 mm ± 1.5 %) and 155 objects from SAM 3 outlines, edges a median 4 px from the photo's. *Limits:* the tools are rounded outlines, not forged shapes, so they read flat from the side |
 
-The first four are the flagships. The living room and the workshop show the same methods on harder or earlier
-cases, and their limits are stated above.
+Each example folder rebuilds from its source with `measure.py`, `build.py` and `render.py`, and its README gives the
+numbers. The first four are the flagships.
 
-## How well it works
+<details><summary>The package</summary>
 
-Every number below is copied from the example's README or its `out/` files.
-
-**Open office**, one photo of 7008 × 4672:
-
-| | |
-|---|---|
-| camera | f = 5364 px (a 27.6 mm lens on full frame), from two vanishing points at a right angle; principal point at row 2040 (the centre is 2336) |
-| scale | camera height 1402 mm ± 2.9 %, from two desk tops at a typical 740 mm |
-| hold-out checks | two desks further back come out at 717 and 748 mm; a monitor at 558 mm wide (a 24 inch class, a weak check); the backrest tops of ten chairs at 991 mm ± 26 mm |
-| pod desks | circle fits with an rms of 10, 13 and 70 mm |
-| model edges vs photo edges | median 12 px; 41 % within 8 px (42 % without the room shell and the ceiling) |
-| consistency | no penetrations, nothing floating, nothing unsupported |
-
-**Tiny house**, an 8.6 s video at 1280 × 720:
-
-| | |
-|---|---|
-| structure from motion | 86 of 86 frames solved, 6,855 points, mean reprojection error 0.74 px, f = 741 px (a 22 mm lens) |
-| scale | 28.77 mm per unit ± 3.2 %, from the counter (922 mm, −1.2 σ), plates (250 mm, +1.3 σ) and glasses (207 mm, −0.1 σ) |
-| hold-out check | interior width 2413 mm, inside the 2200 to 2450 mm of a house on a road trailer |
-| model edges vs frame edges | frame 129: median 5.8 px, 59 % within 8 px; frame 201: 5.0 px, 64 %; frame 66: 9.0 px, 49 % |
-| consistency | nothing floats, nothing cuts into anything |
-
-**Parking lot**, a brief of fourteen statements:
-
-| | |
-|---|---|
-| the brief | 37 parameters: 25 stated, 4 typical, 1 estimated and 7 guessed; every stated size falls inside its catalogue range |
-| the car | wheelbase 2608 mm, tracks 1500 / 1505 mm and 205/55 R16 tyres (631.9 mm outside diameter) from published data; length, width and height measured on the model's mesh against the published 4275 × 1773 × 1456 mm |
-| consequences | 314 mm of door space on each side in a 2.50 m bay; 431 mm from the rear bumper to the kerb |
-| video | 19 s at 1280 × 720 and 24 fps; a reversing arc of 4800 mm radius, then 2500 mm straight, from a bicycle model with the stated wheelbase |
-| consistency | 0 penetrations, 0 floating, 0 unsupported |
-
-None of the photo examples used a tape measure. Their scale rests on typical sizes, and the README of each example
-says how far that goes.
-
-## Limitations
-
-- **Hidden things are guessed.** A wall behind the camera, the far side of a desk or the depth of a cabinet seen
-  edge on is guessed, and the evidence table says so.
-- **Generic models.** Chairs, plants and tools are parametric models at the measured size, not the real product's
-  curves. The office chairs overlap their outlines by a median of 0.33.
-- **One photo has no depth beyond its planes.** Things are placed where they touch a known plane. Objects whose feet
-  are hidden are the least certain.
-- **A video needs parallax.** A camera that only turns gives no depth.
-- **No textures from the photo.** Every part has one clean colour, so print, labels and fabric patterns are plain.
-- **Real products** are modelled only from published data, without logos, and only as far as the sources describe
-  them.
-- **Optional tools** decide what you get. Blender gives renders and video, `pycolmap` gives video input, and SAM 3
-  (GPU) gives automatic outlines. Without them you can still use hand marks and check renders.
-
-## The package
-
-The package lives in `skills/cad-anything/scripts/cadanything/`:
+`skills/cad-anything/scripts/cadanything/`:
 
 | module | what it does |
 |---|---|
 | `knownsize` + `data/known_sizes.json` | scale from objects of known size, with outliers and hold-out checks |
-| `camera` | pinhole camera in mm, EXIF focal length, vanishing points, horizon, heights, pose fit |
+| `camera`, `vps` | pinhole camera in mm, EXIF focal length, vanishing points, principal point and lens distortion from lines |
+| `sfm` | structure from motion through pycolmap, visibility of points, masks to 3D points, planes |
+| `fit` | an object's place and turn from its outline (solid silhouettes, hidden parts ignored), five-star bases |
 | `grid` | the dots of a regular grid (pegboard holes, tiles) found, indexed and fitted |
 | `imaging` | crops with rulers in full-image pixels, frames from videos, colour sampling |
-| `frommask` | solids from object masks: extruded on a plane, turned, boxes, colour bands, rounded edges |
+| `frommask` | solids from object masks: extruded, turned, boxes, colour bands, rounded edges |
 | `model` | parts with materials and evidence, the evidence table |
-| `shapes`, `library/` | CadQuery building blocks; parametric furniture, interiors (cladding, kitchens, windows, tableware) and plants |
-| `materials`, `colour` | named finishes; one colour per part from the photo, with the light's cast measured and removed |
-| `check`, `overlay` | penetration, floating and support checks; the model over the photo, edge agreement, exposure matching |
+| `shapes`, `library/` | CadQuery building blocks; parametric furniture, interiors, office pieces and plants |
+| `materials`, `colour` | named finishes; one colour per part from the source, with the light's cast measured and removed |
+| `check`, `overlay` | penetration, floating and support checks; the model over the photo, edge agreement |
 | `parallel` | many solids at once on all cores, with a time limit each and a cache on disk |
 | `render_fast`, `render_blender` | numpy check renders; Blender Cycles renders and animations through its Python API |
-| `drawing`, `gadrawing` | A3 drawings of parts; drawing sets of large curved assemblies with views, sections and collision-free dimensions |
-| `mesh` | tessellation; STEP, GLB and STL export |
+| `drawing`, `gadrawing` | A3 drawings of parts; drawing sets of large curved assemblies with collision-free dimensions |
+| `mesh` | tessellation and surface normals; STEP, GLB and STL export |
+| `doctor` | the environment check |
 
-`scripts/segment_sam3.py` outlines objects from text prompts with SAM 3 (optional). Run the tests with
-`python -m unittest discover tests`.
+`scripts/segment_sam3.py` outlines objects from text prompts with SAM 3. Tests: `python -m unittest discover tests`.
+The pictures on this page are made by [`tools/readme/`](tools/readme/) from the examples' own files.
+</details>
+
+## Limits
+
+- **Hidden things are guessed, and marked so.** A wall behind the camera, the far side of a desk, a cabinet seen edge
+  on: the evidence table says "guessed".
+- **Generic models.** Chairs, plants and tools are parametric models at the measured size, not the real product's
+  curves. In the office, the backrests of three well-seen chairs still lie 20 to 40 px to one side.
+- **One photo has no depth beyond its planes.** Objects are placed where they touch a known plane; those whose feet
+  are hidden are the least certain.
+- **A video needs parallax.** A camera that only turns gives no depth.
+- **One colour per part.** Print, labels and fabric patterns come out plain; photo pixels are never pasted on.
+- **Typical sizes are not a tape measure.** None of the photo examples had one; each README says how far its scale
+  goes.
+- **Real products** are modelled only from published data, without logos.
 
 ## Credits and licence
 
-The source photos and the video are credited in [CREDITS.md](CREDITS.md) and in their file names. People are left
-out of every model. The shape of the workflow (measure, build, compare, show the evidence) was influenced by
+The source photos, the video and the drawing are credited in [CREDITS.md](CREDITS.md) and in their file names:
+tiago-ib-machado (Unsplash), Sururi Ballıdağ (Pexels), Ralph Flagg Windoes (1919, public domain in the US, scan by
+the Internet Archive on Wikimedia Commons), Spacejoy and camera-obscura (Unsplash). People are left out of every
+model. The shape of the workflow (measure, build, compare, show the evidence) was influenced by
 [blender-anything](https://github.com/tielixir/blender-anything); no code is shared. MIT licence.
