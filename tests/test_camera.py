@@ -65,5 +65,15 @@ class CameraTest(unittest.TestCase):
         self.assertLess(rms, 1.5); self.assertAlmostEqual(c.f, F, delta=40); self.assertLess(np.linalg.norm(c.pos - true.pos), 60)
 
 
+    def test_ground_point_clip(self):
+        c = Camera.look((0, 0, 1500), 0, -10, F, W, H)
+        with self.assertRaises(ValueError):
+            c.ground_point(W / 2, 10, 0)                  # above the horizon: the ray never meets the floor
+        x, y = c.ground_point(W / 2, 10, 0, clip=1e5)      # inside an optimizer: a far, finite point instead
+        self.assertTrue(np.isfinite([x, y]).all()); self.assertTrue(5e4 < math.hypot(x, y) <= 1e5)   # 1e5 mm along the ray
+        u, v = c.project((300, 4000, 0))
+        self.assertEqual(c.ground_point(u, v, 0, clip=1e5), c.ground_point(u, v, 0))   # a normal ray is unchanged
+
+
 if __name__ == "__main__":
     unittest.main()

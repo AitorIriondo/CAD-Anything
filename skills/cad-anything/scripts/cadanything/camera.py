@@ -63,12 +63,20 @@ class Camera:
         return (np.atleast_2d(np.asarray(p, float)) - self.pos) @ self.R[2]
 
     # ------------------------------------------------------------------ measuring
-    def ground_point(self, u, v, z=0.0):
-        """World (x, y) where the pixel's ray meets the horizontal plane at height z."""
+    def ground_point(self, u, v, z=0.0, clip=None):
+        """World (x, y) where the pixel's ray meets the horizontal plane at height z. A ray that never reaches it in
+        front of the camera raises ValueError, unless clip (mm) is given: then the point is taken along the ray at
+        most clip mm away, so a residual function inside an optimizer gets a large, finite value instead of an
+        exception (e.g. clip=1e5)."""
         d = self.ray(u, v)
-        if abs(d[2]) < 1e-12 or (z - self.pos[2]) / d[2] <= 0:
-            raise ValueError("the ray does not reach that height in front of the camera")
-        p = self.pos + (z - self.pos[2]) / d[2] * d
+        t = (z - self.pos[2]) / d[2] if abs(d[2]) >= 1e-12 else math.inf
+        if not 0 < t < math.inf:
+            if clip is None:
+                raise ValueError("the ray does not reach that height in front of the camera")
+            t = clip
+        elif clip is not None:
+            t = min(t, clip)
+        p = self.pos + t * d
         return float(p[0]), float(p[1])
 
     def plane_point(self, u, v, point, normal):
