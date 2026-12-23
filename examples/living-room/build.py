@@ -352,7 +352,7 @@ def outputs(m, out):
     from cadanything.mesh import export
     out.mkdir(exist_ok=True)
     (out / "evidence.md").write_text(m.evidence_markdown(), encoding="utf-8")
-    rep = check(m, skip=r"^(Room|Floor|Kitchen)", wall_mounted=r"(Mirror|Planter shelf|String of pearls|Shelf banana)",
+    rep = check(m, skip=r"^(Room|Floor|Kitchen cabinets)$", wall_mounted=r"(Mirror|Planter shelf|String of pearls|Shelf banana)",
                 allow=[("String of pearls", "Planter shelf"), ("Shelf banana plant", "Planter shelf")])
     (out / "check.txt").write_text(rep["text"] + "\n", encoding="utf-8")
     print(rep["text"])

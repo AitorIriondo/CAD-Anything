@@ -26,8 +26,12 @@ name is in the file name, so it travels with the picture.
   list).
 - [`out/evidence.md`](out/evidence.md): how every object is known: measured, estimated, typical or guessed, with an
   error.
-- [`out/check.txt`](out/check.txt): nothing floats, nothing cuts into anything (the pearls hang from the planter's
-  soil, which is listed as an allowed contact).
+- [`out/check.txt`](out/check.txt): nothing floats and nothing is unsupported, but one pair cuts into each other.
+  The base of the floor lamp lies 13 mm deep in the pot of the Dieffenbachia. Both stand at guessed depths (the pot
+  is hidden behind the side table, and so is the lamp's base), and the overlap is not fixed. The check skipped the
+  floor lamp until 2026-12-23, because the skip pattern `^Floor` also matched it. The pearls hang from the planter's
+  soil, which is listed as an allowed contact. The room, the floor and the kitchen cabinets are skipped, and the
+  mirror, the planter shelf, its banana plant and the pearls are exempted from the support test.
 
 ## How it was measured
 
