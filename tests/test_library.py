@@ -80,5 +80,20 @@ class OfficeLibrary(unittest.TestCase):
         self.assertTrue(all(len(PL.cq.Workplane().add(s).faces().vals()) > 20 for s in leaves))   # slits and holes kept
 
 
+class SitStandDesk(unittest.TestCase):
+    def test_sizes_and_check(self):
+        from cadanything.check import check
+        parts = O.sit_stand_desk(width=1600, depth=800, height=1000)
+        self.assertEqual(len(parts), 9)
+        self.assertTrue(np.allclose(size(parts), (1600, 800, 1000), atol=1))
+        m = Model("desk")
+        m.extend("Desk", parts)
+        r = check(m)
+        self.assertEqual(r["penetrations"], []); self.assertEqual(r["floating"], []); self.assertEqual(r["unsupported"], [])
+        self.assertEqual(len(O.sit_stand_desk(panel=False)), 8)
+        with self.assertRaises(ValueError):
+            O.sit_stand_desk(depth=500, foot_len=660)
+
+
 if __name__ == "__main__":
     unittest.main()

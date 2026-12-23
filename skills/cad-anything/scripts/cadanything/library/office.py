@@ -1,4 +1,4 @@
-"""Office pieces: a task chair on a five-star base, a monitor on a stand, ring (round) desks, linear and drum
+"""Office pieces: a task chair on a five-star base, a monitor on a stand, ring (round) desks, a sit-stand desk, linear and drum
 pendants, spiral ducts, steel windows, a mobile whiteboard, and floor boards of random lengths. Every builder returns
 [(label, shape, material)] in its own frame: mm, z up, the floor at z = 0, the object's front toward -y.
 
@@ -93,6 +93,30 @@ def ring_desk(r_out, r_in, a0_deg=0.0, a1_deg=360.0, top_z=740, t=25, legs=(), c
         foot = S.bx(-25, 25, -260, 260, 0, 35)
         out.append(("leg foot", place(foot, x, y, 0, math.degrees(a)), leg_mat))
 
+    return out
+
+
+def sit_stand_desk(width=1600, depth=800, height=740, t=25, column=(50, 77), inset=130, foot_len=660, foot_w=80,
+                   foot_h=28, bracket_len=560, bracket_h=40, crossbar_h=130, crossbar_t=20, r_corner=10, panel=True,
+                   top="desk_top", frame="desk_frame"):
+    """A sit-stand desk: the top (its upper face at `height`), two lifting columns `column` = (x, y) mm on feet along
+    y, a bracket under the top on each column, a crossbar between the columns under the brackets, and a control
+    panel under the front right edge. Nine parts with `panel`, eight without. Centre of the top at x = y = 0, the
+    floor at z = 0, the front toward -y; columns `inset` mm in from the ends. Defaults: a 1600 x 800 mm desk."""
+    if foot_len > depth or bracket_len > depth:
+        raise ValueError("the feet and the brackets must not be longer than the desk is deep")
+    cw, cd = column
+    xc = width / 2 - inset
+    z_top0 = height - t                         # underside of the top
+    z_br0 = z_top0 - bracket_h                  # underside of the brackets
+    out = [("top", S.rounded_box(width, depth, t, r_v=r_corner, at=(0, 0, z_top0)), top)]
+    for side, x in (("left", -xc), ("right", xc)):
+        out += [(f"foot {side}", S.bx(x - foot_w / 2, x + foot_w / 2, -foot_len / 2, foot_len / 2, 0, foot_h), frame),
+                (f"column {side}", S.bx(x - cw / 2, x + cw / 2, -cd / 2, cd / 2, foot_h, z_br0), frame),
+                (f"bracket {side}", S.bx(x - 35, x + 35, -bracket_len / 2, bracket_len / 2, z_br0, z_top0), frame)]
+    out.append(("crossbar", S.bx(-xc + cw / 2, xc - cw / 2, -crossbar_t / 2, crossbar_t / 2, z_br0 - crossbar_h, z_br0), frame))
+    if panel:
+        out.append(("control panel", S.bx(xc - 260, xc - 140, -depth / 2 + 15, -depth / 2 + 75, z_top0 - 22, z_top0), frame))
     return out
 
 
