@@ -1,6 +1,6 @@
 # Open office: how each object is known
 
-Objects by evidence: measured 45, estimated 28, typical 1, guessed 20, UNTAGGED 24
+Objects by evidence: measured 45, estimated 28, typical 1, guessed 44
 
 | object | evidence | basis | error | size x × y × z (mm) |
 |---|---|---|---|---|
@@ -90,6 +90,30 @@ Objects by evidence: measured 45, estimated 28, typical 1, guessed 20, UNTAGGED 
 | Desk 4 | guessed | implied by 1 monitor(s) standing on it; its top is hidden; 800 mm deep, 740 mm high typical | ± 500 mm | 1612 × 1366 × 740 |
 | Desk 5 | guessed | implied by 1 monitor(s) standing on it; its top is hidden; 800 mm deep, 740 mm high typical | ± 500 mm | 1612 × 1366 × 740 |
 | Desk 6 | guessed | implied by 1 monitor(s) standing on it; its top is hidden; 800 mm deep, 740 mm high typical | ± 500 mm | 1612 × 1366 × 740 |
+| Duct 1 | guessed | along their outlines, axis 3.65 m high (guessed); diameter from the outline | ± 600 mm | 904 × 7789 × 881 |
+| Duct 2 | guessed | along their outlines, axis 3.65 m high (guessed); diameter from the outline | ± 600 mm | 804 × 6424 × 715 |
+| Duct 3 | guessed | along their outlines, axis 3.65 m high (guessed); diameter from the outline | ± 600 mm | 13712 × 616 × 825 |
+| Pendant 1 | guessed | along their outlines at one hanging height, guessed 3.0 m | ± 800 mm | 2450 × 94 × 912 |
+| Pendant 10 | guessed | along their outlines at one hanging height, guessed 3.0 m | ± 800 mm | 924 × 107 × 912 |
+| Pendant 11 | guessed | along their outlines at one hanging height, guessed 3.0 m | ± 800 mm | 1642 × 350 × 912 |
+| Pendant 12 | guessed | along their outlines at one hanging height, guessed 3.0 m | ± 800 mm | 2479 × 175 × 912 |
+| Pendant 13 | guessed | along their outlines at one hanging height, guessed 3.0 m | ± 800 mm | 2374 × 75 × 912 |
+| Pendant 14 | guessed | along their outlines at one hanging height, guessed 3.0 m | ± 800 mm | 653 × 169 × 912 |
+| Pendant 15 | guessed | along their outlines at one hanging height, guessed 3.0 m | ± 800 mm | 1664 × 216 × 912 |
+| Pendant 16 | guessed | along their outlines at one hanging height, guessed 3.0 m | ± 800 mm | 600 × 600 × 910 |
+| Pendant 17 | guessed | along their outlines at one hanging height, guessed 3.0 m | ± 800 mm | 575 × 575 × 910 |
+| Pendant 18 | guessed | along their outlines at one hanging height, guessed 3.0 m | ± 800 mm | 658 × 658 × 910 |
+| Pendant 19 | guessed | along their outlines at one hanging height, guessed 3.0 m | ± 800 mm | 323 × 323 × 910 |
+| Pendant 2 | guessed | along their outlines at one hanging height, guessed 3.0 m | ± 800 mm | 1438 × 200 × 912 |
+| Pendant 20 | guessed | along their outlines at one hanging height, guessed 3.0 m | ± 800 mm | 564 × 564 × 910 |
+| Pendant 21 | guessed | along their outlines at one hanging height, guessed 3.0 m | ± 800 mm | 601 × 601 × 910 |
+| Pendant 3 | guessed | along their outlines at one hanging height, guessed 3.0 m | ± 800 mm | 2379 × 83 × 912 |
+| Pendant 4 | guessed | along their outlines at one hanging height, guessed 3.0 m | ± 800 mm | 2388 × 85 × 912 |
+| Pendant 5 | guessed | along their outlines at one hanging height, guessed 3.0 m | ± 800 mm | 2345 × 200 × 912 |
+| Pendant 6 | guessed | along their outlines at one hanging height, guessed 3.0 m | ± 800 mm | 2229 × 291 × 912 |
+| Pendant 7 | guessed | along their outlines at one hanging height, guessed 3.0 m | ± 800 mm | 2498 × 78 × 912 |
+| Pendant 8 | guessed | along their outlines at one hanging height, guessed 3.0 m | ± 800 mm | 1434 × 194 × 912 |
+| Pendant 9 | guessed | along their outlines at one hanging height, guessed 3.0 m | ± 800 mm | 2348 × 316 × 912 |
 | Sprinkler riser | guessed | seen at the photo's left edge; stood on the (guessed) left wall | ± 1500 mm | 80 × 80 × 3910 |
 | Window 1 | guessed | repeats the seen windows (841 mm wide, every 1166 mm) where the wall continues | ± 300 mm | 845 × 260 × 2423 |
 | Window 17 | guessed | repeats the seen windows (841 mm wide, every 1166 mm) where the wall continues | ± 300 mm | 845 × 260 × 2423 |
@@ -98,30 +122,6 @@ Objects by evidence: measured 45, estimated 28, typical 1, guessed 20, UNTAGGED 
 | Window 4 | guessed | repeats the seen windows (841 mm wide, every 1166 mm) where the wall continues | ± 300 mm | 845 × 260 × 2423 |
 | Window 5 | guessed | repeats the seen windows (841 mm wide, every 1166 mm) where the wall continues | ± 300 mm | 845 × 260 × 2423 |
 | Window 6 | guessed | repeats the seen windows (841 mm wide, every 1166 mm) where the wall continues | ± 300 mm | 845 × 260 × 2423 |
-| Duct 1 | UNTAGGED |  |  | 904 × 7789 × 881 |
-| Duct 2 | UNTAGGED |  |  | 804 × 6424 × 715 |
-| Duct 3 | UNTAGGED |  |  | 13712 × 616 × 825 |
-| Pendant 1 | UNTAGGED |  |  | 2450 × 94 × 912 |
-| Pendant 10 | UNTAGGED |  |  | 924 × 107 × 912 |
-| Pendant 11 | UNTAGGED |  |  | 1642 × 350 × 912 |
-| Pendant 12 | UNTAGGED |  |  | 2479 × 175 × 912 |
-| Pendant 13 | UNTAGGED |  |  | 2374 × 75 × 912 |
-| Pendant 14 | UNTAGGED |  |  | 653 × 169 × 912 |
-| Pendant 15 | UNTAGGED |  |  | 1664 × 216 × 912 |
-| Pendant 16 | UNTAGGED |  |  | 600 × 600 × 910 |
-| Pendant 17 | UNTAGGED |  |  | 575 × 575 × 910 |
-| Pendant 18 | UNTAGGED |  |  | 658 × 658 × 910 |
-| Pendant 19 | UNTAGGED |  |  | 323 × 323 × 910 |
-| Pendant 2 | UNTAGGED |  |  | 1438 × 200 × 912 |
-| Pendant 20 | UNTAGGED |  |  | 564 × 564 × 910 |
-| Pendant 21 | UNTAGGED |  |  | 601 × 601 × 910 |
-| Pendant 3 | UNTAGGED |  |  | 2379 × 83 × 912 |
-| Pendant 4 | UNTAGGED |  |  | 2388 × 85 × 912 |
-| Pendant 5 | UNTAGGED |  |  | 2345 × 200 × 912 |
-| Pendant 6 | UNTAGGED |  |  | 2229 × 291 × 912 |
-| Pendant 7 | UNTAGGED |  |  | 2498 × 78 × 912 |
-| Pendant 8 | UNTAGGED |  |  | 1434 × 194 × 912 |
-| Pendant 9 | UNTAGGED |  |  | 2348 × 316 × 912 |
 
 What the evidence words mean:
 

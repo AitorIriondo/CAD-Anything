@@ -97,3 +97,16 @@ class SitStandDesk(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class EvidenceFamilyTest(unittest.TestCase):
+    def test_numbered_object_takes_family_evidence(self):
+        import cadquery as cq
+        from cadanything.model import Model
+        m = Model("t")
+        m.add("Pendant 3 | shade", cq.Workplane().box(10, 10, 10).val(), "plastic")
+        m.add("Desk | top", cq.Workplane().box(10, 10, 10).val(), "plastic")
+        m.evidence("Pendant", "guessed", "one hanging height", 800)
+        rows = {r[0]: r[1] for r in m.evidence_table()}
+        self.assertEqual(rows["Pendant 3"], "guessed")
+        self.assertEqual(rows["Desk"], "UNTAGGED")

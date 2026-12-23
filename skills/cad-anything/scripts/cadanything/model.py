@@ -98,8 +98,17 @@ class Model:
     def evidence(self, obj, status, basis="", error_mm=None):
         self.object_evidence[obj] = Evidence(status, basis, error_mm)
 
+    def _object_ev(self, obj):
+        """The evidence of an object, or of its family ("Pendant 3" falls back to "Pendant")."""
+        ev = self.object_evidence.get(obj)
+        if ev is None:
+            import re
+            fam = re.sub(r"\s+\d+$", "", obj)
+            ev = self.object_evidence.get(fam) if fam != obj else None
+        return ev
+
     def evidence_of(self, part):
-        return part.evidence or self.object_evidence.get(part.object)
+        return part.evidence or self._object_ev(part.object)
 
     def objects(self):
         out = {}
@@ -139,7 +148,7 @@ class Model:
         """Rows (object, status, basis, error mm, size x y z mm) for every object; untagged objects say so."""
         rows = []
         for obj, parts in self.objects().items():
-            ev = self.object_evidence.get(obj) or next((p.evidence for p in parts if p.evidence), None)
+            ev = self._object_ev(obj) or next((p.evidence for p in parts if p.evidence), None)
             (x0, y0, z0), (x1, y1, z1) = self.bbox(parts)
             rows.append((obj, ev.status if ev else "UNTAGGED", ev.basis if ev else "", ev.error_mm if ev else None,
                          (x1 - x0, y1 - y0, z1 - z0)))
