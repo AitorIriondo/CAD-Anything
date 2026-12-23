@@ -40,6 +40,64 @@ GD.VIEW_DIRS.update({
 })
 
 
+def fine_project_lines(shape, view_dir, xdir, hidden=False, exact=False, deflection=0.6):
+    """gadrawing.project_lines with the curves sampled every 0.3 degrees of turn and 0.002 mm of chord error, so a
+    large arc (the 24 in box edge) prints as a smooth curve, not as visible straight pieces."""
+    from OCP.gp import gp_Ax2, gp_Pnt, gp_Dir
+    from OCP.HLRAlgo import HLRAlgo_Projector
+    from OCP.GCPnts import GCPnts_TangentialDeflection
+    from OCP.BRepLib import BRepLib
+    from OCP.HLRBRep import HLRBRep_Algo, HLRBRep_HLRToShape
+    proj = HLRAlgo_Projector(gp_Ax2(gp_Pnt(), gp_Dir(*view_dir), gp_Dir(*xdir)))
+    algo = HLRBRep_Algo(); algo.Add(shape.wrapped); algo.Projector(proj); algo.Update(); algo.Hide()
+    h = HLRBRep_HLRToShape(algo)
+    groups = {"visible": [h.VCompound(), h.Rg1LineVCompound()], "outline": [h.OutLineVCompound()],
+              "hidden": ([h.HCompound(), h.OutLineHCompound()] if hidden else [])}
+    out = {k: [] for k in groups}
+    for kind, comps in groups.items():
+        for c in comps:
+            if c is None or c.IsNull():
+                continue
+            BRepLib.BuildCurves3d_s(c, 1e-6)
+            for e in cq.Shape(c).Edges():
+                try:
+                    cur = e._geomAdaptor()
+                    pts = GCPnts_TangentialDeflection(cur, cur.FirstParameter(), cur.LastParameter(), np.radians(0.3), 0.002)
+                    if pts.NbPoints() > 1:
+                        out[kind].append(np.array([(pts.Value(i + 1).X(), pts.Value(i + 1).Y()) for i in range(pts.NbPoints())]))
+                except Exception:
+                    continue
+    return out
+
+
+GD.project_lines = fine_project_lines                  # the views of the redraw use it too
+project_lines = fine_project_lines
+
+
+def iso128(sheet):
+    """Line types and widths of ISO 128 on everything drawn so far: 0.5 mm continuous for visible edges, 0.25 mm
+    dashed (12d dash, 3d gap) for hidden edges, 0.25 mm long-dash dot chains for centre lines, 0.25 mm for
+    dimension, extension and leader lines; all black."""
+    PT = GD.PT
+    for ln in sheet.ax.lines:
+        w = ln.get_linewidth() / PT
+        dashed = ln.get_linestyle() not in ("-", "solid")
+        col = matplotlib_colors_hex(ln.get_color())
+        if dashed and col == "#666666":                          # hidden edges
+            ln.set_color("black"); ln.set_linewidth(0.25 * PT); ln.set_dashes([12, 3])
+        elif dashed:                                             # centre lines
+            ln.set_linewidth(0.25 * PT); ln.set_dashes([24, 3, 0.5, 3])
+        elif abs(w - 0.375) < 0.02 or abs(w - 0.5) < 0.02:       # visible edges and outlines: one thick width
+            ln.set_linewidth(0.5 * PT)
+        elif w < 0.3:                                            # dimension, extension and leader lines
+            ln.set_linewidth(0.25 * PT)
+
+
+def matplotlib_colors_hex(c):
+    from matplotlib.colors import to_hex
+    return to_hex(c)
+
+
 def load():
     import build as B
     m = B.build()
@@ -244,6 +302,8 @@ def third_angle(sheet):
 
 
 def redraw(B, shape, meas, dims):
+    import matplotlib
+    matplotlib.rcParams["hatch.linewidth"] = 0.25 * GD.PT        # hatching is a thin line too (ISO 128)
     V = views(shape)
     sc = 2.0                                                    # 1:2
     ds = DrawingSet("CAR BODY SIDE BEARING", "FD-001", scale=sc)
@@ -316,13 +376,19 @@ def redraw(B, shape, meas, dims):
                       f"{dims[i] * IN:.2f}"))
     sh.table((268, 196), ["ID", "INCH (1919)", "MM", "DRAWN MM", "MODEL MM"], trows, (12, 26, 22, 24, 24),
              title="WRITTEN, DRAWN AND MODELLED SIZES")
+    iso128(sh)
     orig = sh.title_block
     def tb(*a, **k):
         orig(*a, **k); third_angle(sh)
     sh.title_block = tb
     out = OUT / "drawings" / "FD-001_side_bearing.pdf"
     ds.save(out, source="Windoes 1919, plate S8", overall="203.2 x 231.8 x 63.5")
-    return out, {"front": front.box, "side": side.box, "section": below.box}
+    boxes = {"front": front.box, "side": side.box, "section": below.box}
+    (OUT / "drawings" / "FD-001_views.json").write_text(json.dumps(
+        {"paper_mm": [420, 297], "scale": 2.0, "boxes_paper_mm": {k: list(map(float, v)) for k, v in boxes.items()},
+         "origin_paper_mm": {"front": list(map(float, front.P((0, 0, 0)))), "side": list(map(float, side.P((0, 0, 0)))),
+                             "section": list(map(float, below.P((0, 0, 0))))}}, indent=1), encoding="utf-8")
+    return out, boxes
 
 
 def side_by_side(meas, boxes):

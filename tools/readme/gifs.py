@@ -4,7 +4,7 @@
 
 office:  a seam sweeps across the photo and the model rendered from the solved camera (pixel for pixel the same view).
 tiny:    the video plays; at frames 66, 129 and 201 it holds and turns into the model rendered from that frame's camera.
-drawing: the 1919 scan, the model's outlines drawn over it, then the A3 sheet redrawn from the model.
+drawing: the 1919 scan briefly, the model's outlines over it as the check, then our CAD drawing FD-001, held longest.
 """
 import sys
 
@@ -76,13 +76,17 @@ def tiny(fps=12, step=7):
 
 
 def drawing(fps=12):
-    scan = pdf_page(DRAW_SCAN, 74, dpi=300).crop((380, 190, 1820, 1360))
+    """The scan for a moment, the model's outlines on it as the check, then the CAD drawing: first its views laid
+    over the scan's places (the cross-fade keeps every view still), then the whole FD-001 sheet, held longest."""
+    from proofs import SCAN_CROP, cad_plate
+    scan = pdf_page(DRAW_SCAN, 74, dpi=300).crop(SCAN_CROP)
     ov = load(DRAW_OVERLAY)
     h = ov.size[1] - 40                                  # without the legend line
     scan, ov = scan.crop((0, 0, ov.size[0], h)), ov.crop((0, 0, ov.size[0], h))
+    cad = cad_plate(scan.size)
     W = 720
     H = round(W * h / ov.size[0])
-    scan, ov = scan.resize((W, H), Image.LANCZOS), ov.resize((W, H), Image.LANCZOS)
+    scan, ov, cad = (im.resize((W, H), Image.LANCZOS) for im in (scan, ov, cad))
     sh = load(DRAW_SHEET)
     sh.thumbnail((W, H), Image.LANCZOS)                  # the whole sheet, on white
     sheet = Image.new("RGB", (W, H), (255, 255, 255))
@@ -92,16 +96,19 @@ def drawing(fps=12):
     O = np.where(ink, O, S).astype(np.uint8)
     S = S.astype(np.uint8)
     ov = Image.fromarray(O)
-    frames = [tag(scan, "the 1919 drawing (scan)")] * 12
-    for k in range(18):                                  # the outlines drawn in from the top
-        y = int(H * ease((k + 1) / 18))
+    frames = [tag(scan, "the source: a 1919 drawing")] * 10
+    for k in range(8):                                   # the outlines drawn in from the top
+        y = int(H * ease((k + 1) / 8))
         out = S.copy()
         out[:y] = O[:y]
-        frames.append(tag(Image.fromarray(out), "the model's outlines", red=True))
-    frames += [tag(ov, "outlines: median 0.48 mm from the lines", red=True)] * 16
+        frames.append(tag(Image.fromarray(out), "check: the model's outlines", red=True))
+    frames += [tag(ov, "outlines: median 0.48 mm from the lines", red=True)] * 8
+    for k in range(10):
+        frames.append(Image.blend(ov, cad, ease(k / 9)))
+    frames += [tag(cad, "our CAD drawing, FD-001", red=True)] * 22
     for k in range(8):
-        frames.append(Image.blend(ov, sheet, ease(k / 7)))
-    frames += [tag(sheet, "redrawn from the solid, in mm", red=True)] * 20
+        frames.append(Image.blend(cad, sheet, ease(k / 7)))
+    frames += [tag(sheet, "FD-001: A3, 1:2, mm, third angle", red=True)] * 34
     for k in range(6):
         frames.append(Image.blend(sheet, scan, ease(k / 5)))
     return gif_from_frames(frames, MEDIA / "drawing.gif", fps=fps, max_mb=3.9, colors=128)

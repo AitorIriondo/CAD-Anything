@@ -66,27 +66,30 @@ trailer. One model then sits on three different frames, each seen from its own s
 At 1280 × 720. [How it was made →](examples/tiny-house/)
 </details>
 
-### A drawing from 1919 → one solid that meets every written size
+### A drawing from 1919 → one solid and a CAD drawing in mm
 
 <table><tr>
-<td width="58%"><img src="docs/media/drawing.gif" alt="The 1919 drawing of a cast side bearing, the model's outlines drawn over it in red, then the A3 sheet redrawn from the solid"></td>
+<td width="58%"><img src="docs/media/split_drawing.jpg" alt="The 1919 drawing on the left of a slanted seam; on the right, the same views of our CAD drawing FD-001, in mm, at the same scale"></td>
 <td width="42%"><img src="docs/media/bearing_turntable.gif" alt="The rebuilt side bearing turning on a studio backdrop"></td>
 </tr></table>
 
 A page from *Shop sketching* (Windoes, 1919, public domain): a cast "car body side bearing for U.P. refrigerator
 cars", in third-angle projection with hidden lines and two sections. The agent read 31 written dimensions, fitted
 the scan's scale over the 20 longest (74.17 px per inch; the drawn lengths agree with the written ones to a median
-0.027 in), and rebuilt the part as one solid. Its outlines, projected back onto the scan with nothing fitted to
-them, lie a **median 0.48 mm** from the drawn lines. Where the draftsman drew one size and wrote another (the
-bosses: written ¾ R, drawn 0.85 R), the written size wins and the difference is reported.
+0.027 in), rebuilt the part as one solid, and drew it again from the solid: [FD-001](examples/from-drawing/out/drawings/FD-001_side_bearing.pdf),
+an A3 sheet at 1:2 in mm, in the original's views, with ISO 128 line types and every dimension once. Where the
+draftsman drew one size and wrote another (the bosses: written ¾ R, drawn 0.85 R), the written size wins and the
+difference is reported.
 
 ![31 of 31 written sizes met; median outline distance 0.48 mm; scan scale 74.17 px/in; the one clear disagreement, written 3/4 R and drawn 0.85 R](docs/media/numbers_drawing.png)
 
-<details><summary>The scan and the model's outlines, split at one seam</summary>
+<details><summary>The check: the model's outlines on the scan, median 0.48 mm from the drawn lines</summary>
 
-![The 1919 drawing on the left of a slanted seam, with the model's outlines in red on the right](docs/media/split_drawing.jpg)
+![The 1919 drawing for a moment, the model's outlines drawn over it in red, then our CAD drawing FD-001 of the same views, then the whole sheet](docs/media/drawing.gif)
 
-[How it was made →](examples/from-drawing/) · [the redrawn sheet FD-001 (PDF)](examples/from-drawing/out/drawings/FD-001_side_bearing.pdf)
+The solid's outlines are projected back onto the scan with one datum per view and nothing fitted to them; they lie
+a **median 0.48 mm** from the drawn lines ([per feature](examples/from-drawing/out/deviation.md),
+[the overlay](examples/from-drawing/out/overlay.jpg)). [How it was made →](examples/from-drawing/)
 </details>
 
 ### Fourteen sentences → a car park, and a car that parks in it

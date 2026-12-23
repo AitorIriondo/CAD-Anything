@@ -29,6 +29,33 @@ import numpy as np
 A3 = (420.0, 297.0)
 TXT = 2.5
 PT = 72 / 25.4
+
+
+# ISO 128 line types: two widths in the ratio 1:2 (0.25 and 0.5 mm, with 0.7 mm for the frame), all black.
+HIDDEN = (0, (12, 3))                  # dashes in units of the line width: 12d dash, 3d gap
+CHAIN = (0, (24, 3, 0.5, 3))           # long dash, dot: centre lines and cutting planes
+
+
+def iso_line(w, color, ls):
+    """Map a requested width and style to ISO 128: thin 0.25, thick 0.5, frame 0.7; hidden dashed and chain lines thin
+    and black (grey hidden lines read as pencil work)."""
+    if isinstance(ls, tuple):
+        n = len(ls[1]) if len(ls) == 2 and isinstance(ls[1], (tuple, list)) else 0
+        return 0.25, "black", (CHAIN if n >= 4 else HIDDEN)
+    if ls in ("--", "dashed"):
+        return 0.25, "black", HIDDEN
+    if ls in ("-.", "dashdot"):
+        return 0.25, "black", CHAIN
+    w = 0.7 if w >= 0.6 else 0.5 if w >= 0.3 else 0.25
+    return w, color, ls
+
+
+def curve_points(cur, chord=0.002, turn_deg=0.3):
+    """Points along an edge curve, spaced by turning angle and chord error, so a large arc prints smooth."""
+    import math
+    from OCP.GCPnts import GCPnts_TangentialDeflection
+    pts = GCPnts_TangentialDeflection(cur, cur.FirstParameter(), cur.LastParameter(), math.radians(turn_deg), chord)
+    return [(pts.Value(i + 1).X(), pts.Value(i + 1).Y()) for i in range(pts.NbPoints())]
 VIEW_DIRS = {
     # name: (direction toward the viewer, paper-right direction), model frame x forward, y left, z up
     "left_side": ((0, 1, 0), (-1, 0, 0)),       # the left side, front pointing left on the paper
@@ -78,9 +105,9 @@ def project_lines(shape, view_dir, xdir, hidden=False, exact=False, deflection=0
             for e in cq.Shape(c).Edges():
                 try:
                     cur = e._geomAdaptor()
-                    pts = GCPnts_QuasiUniformDeflection(cur, 0.1, cur.FirstParameter(), cur.LastParameter())
-                    if pts.IsDone() and pts.NbPoints() > 1:
-                        out[kind].append(np.array([(pts.Value(i + 1).X(), pts.Value(i + 1).Y()) for i in range(pts.NbPoints())]))
+                    pts = curve_points(cur)
+                    if len(pts) > 1:
+                        out[kind].append(np.array(pts))
                 except Exception:
                     continue
     return out
@@ -324,6 +351,7 @@ class Sheet:
     def __init__(self, ds, title, size=A3):
         import matplotlib
         matplotlib.use("Agg")
+        matplotlib.rcParams["hatch.linewidth"] = 0.25 * PT          # ISO 128 thin line for hatching
         import matplotlib.pyplot as plt
         self.ds, self.title, self.size = ds, title, size
         self.fig = plt.figure(figsize=(size[0] / 25.4, size[1] / 25.4))
@@ -337,6 +365,7 @@ class Sheet:
     # primitives
     def line(self, pts, w=0.25, color="black", ls="-", z=2):
         p = np.asarray(pts, float)
+        w, color, ls = iso_line(w, color, ls)
         self.ax.plot(p[:, 0], p[:, 1], color=color, lw=w * PT, ls=ls, solid_capstyle="butt", zorder=z)
 
     def text(self, x, y, s, h=TXT, rot=0, ha="center", va="center", weight="normal", color="black", z=6):

@@ -1,84 +1,84 @@
 {
  "summary": {
   "scale_px_per_inch": 74.173,
-  "samples": 15906,
+  "samples": 15919,
   "median_px": 1.399999976158142,
   "median_mm": 0.47941972677951283,
-  "p90_mm": 2.565665984551363,
-  "within_1mm": 0.7077203570979504,
-  "within_2mm": 0.8691059977367032,
+  "p90_mm": 2.5454379073716384,
+  "within_1mm": 0.7071424084427413,
+  "within_2mm": 0.8680193479489918,
   "px_per_mm": 2.920196850393701
  },
  "features": [
   {
    "view": "front",
    "feature": "bosses (3/4 R)",
-   "samples": 1396,
-   "median_px": 8.787599563598633,
+   "samples": 1400,
+   "median_px": 8.593799591064453,
    "p90_px": 10.984498977661133,
-   "median_mm": 3.009249038267365,
+   "median_mm": 2.942883658649874,
    "p90_mm": 3.761561134544818,
-   "within_1mm": 0.07593123209169055
+   "within_1mm": 0.07428571428571429
   },
   {
    "view": "front",
    "feature": "pockets and rib (hidden lines)",
-   "samples": 11195,
+   "samples": 11211,
    "median_px": 2.799999952316284,
    "p90_px": 9.1968994140625,
    "median_mm": 0.9588394535590257,
    "p90_mm": 3.1494107709973638,
-   "within_1mm": 0.5168378740509156
+   "within_1mm": 0.5177950227455178
   },
   {
    "view": "front",
    "feature": "notches between the lobes",
-   "samples": 584,
-   "median_px": 2.0,
+   "samples": 592,
+   "median_px": 2.196899890899658,
    "p90_px": 4.996899604797363,
-   "median_mm": 0.6848853356342604,
+   "median_mm": 0.7523122595668412,
    "p90_mm": 1.7111516314811726,
-   "within_1mm": 0.6232876712328768
+   "within_1mm": 0.6030405405405406
   },
   {
    "view": "front",
    "feature": "box edges (24 R) and bearing face",
-   "samples": 3639,
+   "samples": 3638,
    "median_px": 1.0,
    "p90_px": 6.590699672698975,
    "median_mm": 0.3424426678171302,
    "p90_mm": 2.2569367787005237,
-   "within_1mm": 0.798845836768343
+   "within_1mm": 0.8075865860362836
   },
   {
    "view": "front",
    "feature": "straight sides (8 wide)",
-   "samples": 1242,
+   "samples": 1244,
    "median_px": 1.0,
    "p90_px": 3.0,
    "median_mm": 0.3424426678171302,
    "p90_mm": 1.0273280034513905,
-   "within_1mm": 0.893719806763285
+   "within_1mm": 0.8938906752411575
   },
   {
    "view": "front",
    "feature": "lobe arcs (1 1/2 R)",
-   "samples": 1156,
+   "samples": 1152,
    "median_px": 1.0,
-   "p90_px": 2.196899890899658,
+   "p90_px": 2.7396899461746766,
    "median_mm": 0.3424426678171302,
-   "p90_mm": 0.7523122595668412,
-   "within_1mm": 0.9697231833910035
+   "p90_mm": 0.9381867341598261,
+   "within_1mm": 0.9557291666666666
   },
   {
    "view": "front",
    "feature": "holes (11/16 D)",
-   "samples": 640,
+   "samples": 644,
    "median_px": 1.0,
    "p90_px": 2.196899890899658,
    "median_mm": 0.3424426678171302,
    "p90_mm": 0.7523122595668412,
-   "within_1mm": 0.9625
+   "within_1mm": 0.9720496894409938
   },
   {
    "view": "side",
@@ -88,7 +88,7 @@
    "p90_px": 8.0,
    "median_mm": 0.6848853356342604,
    "p90_mm": 2.7395413425370414,
-   "within_1mm": 0.5966522678185745
+   "within_1mm": 0.5944924406047516
   },
   {
    "view": "side",
@@ -108,7 +108,7 @@
    "p90_px": 2.799999952316284,
    "median_mm": 0.3424426678171302,
    "p90_mm": 0.9588394535590257,
-   "within_1mm": 0.9005059021922428
+   "within_1mm": 0.9055649241146712
   },
   {
    "view": "side",
@@ -123,42 +123,42 @@
   {
    "view": "section",
    "feature": "inside of the walls",
-   "samples": 688,
+   "samples": 686,
    "median_px": 4.0,
    "p90_px": 5.0,
    "median_mm": 1.3697706712685207,
    "p90_mm": 1.712213339085651,
-   "within_1mm": 0.25872093023255816
+   "within_1mm": 0.2594752186588921
   },
   {
    "view": "section",
    "feature": "outer walls (8 x 2 1/2)",
-   "samples": 958,
+   "samples": 960,
    "median_px": 2.196899890899658,
    "p90_px": 4.996899604797363,
    "median_mm": 0.7523122595668412,
    "p90_mm": 1.7111516314811726,
-   "within_1mm": 0.592901878914405
+   "within_1mm": 0.590625
   },
   {
    "view": "section",
    "feature": "rib's back edge (7 R)",
-   "samples": 818,
+   "samples": 820,
    "median_px": 1.0,
-   "p90_px": 2.799999952316284,
+   "p90_px": 3.0,
    "median_mm": 0.3424426678171302,
-   "p90_mm": 0.9588394535590257,
-   "within_1mm": 0.902200488997555
+   "p90_mm": 1.0273280034513905,
+   "within_1mm": 0.8878048780487805
   },
   {
    "view": "section",
    "feature": "flange beyond the cut",
-   "samples": 557,
+   "samples": 555,
    "median_px": 1.0,
    "p90_px": 2.799999952316284,
    "median_mm": 0.3424426678171302,
    "p90_mm": 0.9588394535590257,
-   "within_1mm": 0.9317773788150808
+   "within_1mm": 0.9315315315315316
   }
  ]
 }

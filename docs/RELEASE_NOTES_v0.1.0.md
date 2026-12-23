@@ -33,7 +33,7 @@ are held back as checks, and every part says whether it was measured, stated, es
 - The model matches every written dimension within 0.005 mm. Its outlines lie a median 0.48 mm from the drawn
   lines on the scan.
 - Where the drawn and written sizes disagree (the bosses), the written size is used and the difference is reported.
-- The part is redrawn in millimetres at 1:2 from the CAD model.
+- The part is redrawn from the CAD model as a CAD drawing: A3, 1:2, millimetres, third angle, ISO 128 line types.
 
 ### A text brief: a parking lot ([`examples/parking-lot`](../examples/parking-lot/))
 

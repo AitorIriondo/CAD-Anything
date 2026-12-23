@@ -45,7 +45,8 @@ rolls.
   - a side view cut on the centre line;
   - section A-A below the front view.
 
-  Every dimension appears once, in mm. The title block carries the third-angle symbol. A table on the sheet lists
+  Every dimension appears once, in mm. The lines follow ISO 128: 0.5 mm continuous for visible edges, 0.25 mm
+  dashed for hidden edges, 0.25 mm chain for centre lines, 0.25 mm for dimensions and hatching. The title block carries the third-angle symbol. A table on the sheet lists
   the written, drawn and modelled sizes.
 - **[`out/overlay.jpg`](out/overlay.jpg)** lays the model's outlines over the scan, and
   [`out/deviation.md`](out/deviation.md) scores them per feature.
@@ -117,7 +118,7 @@ rolls.
   - holes, lug arcs, straight sides, back face, bearing face and rib arc: medians of 0.34 mm, 90 % within about
     1 mm;
   - box edges (24 R): median 0.34 mm, 90 % within 2.26 mm;
-  - **bosses: median 3.0 mm.** This is the one clear disagreement on the sheet. They are written 3/4 R and drawn
+  - **bosses: median 2.9 mm.** This is the one clear disagreement on the sheet. They are written 3/4 R and drawn
     0.85 R, in both the front view and the side view. The model follows the written size.
   - hidden lines of the pockets: median 0.96 mm. The drawing shows them dashed, so a part of each line has no ink
     to meet.

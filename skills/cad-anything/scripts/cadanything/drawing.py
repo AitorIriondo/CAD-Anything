@@ -30,6 +30,33 @@ TXT = 2.5                                   # dimension text height, mm
 PT = 72 / 25.4                              # points per mm
 
 
+# ISO 128 line types: two widths in the ratio 1:2 (0.25 and 0.5 mm, with 0.7 mm for the frame), all black.
+HIDDEN = (0, (12, 3))                  # dashes in units of the line width: 12d dash, 3d gap
+CHAIN = (0, (24, 3, 0.5, 3))           # long dash, dot: centre lines and cutting planes
+
+
+def iso_line(w, color, ls):
+    """Map a requested width and style to ISO 128: thin 0.25, thick 0.5, frame 0.7; hidden dashed and chain lines thin
+    and black (grey hidden lines read as pencil work)."""
+    if isinstance(ls, tuple):
+        n = len(ls[1]) if len(ls) == 2 and isinstance(ls[1], (tuple, list)) else 0
+        return 0.25, "black", (CHAIN if n >= 4 else HIDDEN)
+    if ls in ("--", "dashed"):
+        return 0.25, "black", HIDDEN
+    if ls in ("-.", "dashdot"):
+        return 0.25, "black", CHAIN
+    w = 0.7 if w >= 0.6 else 0.5 if w >= 0.3 else 0.25
+    return w, color, ls
+
+
+def curve_points(cur, chord=0.002, turn_deg=0.3):
+    """Points along an edge curve, spaced by turning angle and chord error, so a large arc prints smooth."""
+    import math
+    from OCP.GCPnts import GCPnts_TangentialDeflection
+    pts = GCPnts_TangentialDeflection(cur, cur.FirstParameter(), cur.LastParameter(), math.radians(turn_deg), chord)
+    return [(pts.Value(i + 1).X(), pts.Value(i + 1).Y()) for i in range(pts.NbPoints())]
+
+
 def axes_of(view):
     v, x = np.array(VIEWS[view][0], float), np.array(VIEWS[view][1], float)
     return v, x, np.cross(v, x)
@@ -58,9 +85,9 @@ def hlr(shape, view_dir, xdir, hidden=True, tol=0.1):
             BRepLib.BuildCurves3d_s(c, 1e-6)
             for e in cq.Shape(c).Edges():
                 cur = e._geomAdaptor()
-                pts = GCPnts_QuasiUniformDeflection(cur, tol, cur.FirstParameter(), cur.LastParameter())
-                if pts.IsDone() and pts.NbPoints() > 1:
-                    out[kind].append(np.array([(pts.Value(i + 1).X(), pts.Value(i + 1).Y()) for i in range(pts.NbPoints())]))
+                pts = curve_points(cur)
+                if len(pts) > 1:
+                    out[kind].append(np.array(pts))
     return out
 
 
@@ -78,6 +105,7 @@ class Sheet:
 
     def line(self, pts, w=0.25, color="black", ls="-", z=2):
         p = np.asarray(pts, float)
+        w, color, ls = iso_line(w, color, ls)
         self.ax.plot(p[:, 0], p[:, 1], color=color, lw=w * PT, ls=ls, solid_capstyle="butt", zorder=z)
 
     def text(self, x, y, s, h=TXT, rot=0, ha="center", va="center", weight="normal", color="black", z=5):
@@ -199,6 +227,7 @@ def cad_drawing(model, out, title=None, number=None, cfg=None, hidden=True):
     import cadquery as cq
     import matplotlib
     matplotlib.use("Agg")
+    matplotlib.rcParams["hatch.linewidth"] = 0.25 * PT          # ISO 128 thin line for hatching
     import matplotlib.pyplot as plt
     from matplotlib.patches import Polygon, Rectangle
     from .render_fast import view as fast_view
@@ -362,7 +391,7 @@ def cad_drawing(model, out, title=None, number=None, cfg=None, hidden=True):
             if thick < 1.5:                                  # thin sections are filled solid (ISO 128-50)
                 ax.add_patch(Polygon([Q(u, w) for u, w in poly], closed=True, fill=True, fc="black", lw=0, zorder=1))
             else:
-                ax.add_patch(Polygon([Q(u, w) for u, w in poly], closed=True, fill=False, hatch="//////", lw=0, ec="#333", zorder=1))
+                ax.add_patch(Polygon([Q(u, w) for u, w in poly], closed=True, fill=False, hatch="//////", lw=0, ec="black", zorder=1))
         for pl in sl["visible"]:
             S.line([Q(u, w) for u, w in pl], 0.45)
         sx1, sy1 = Q(e2[1], e2[3])
@@ -435,12 +464,12 @@ def cad_drawing(model, out, title=None, number=None, cfg=None, hidden=True):
         Rp = lambda u, w: (dx0 + (u - u0) * k, dy0 + (w - w0) * k)
         clip = Rectangle(Rp(u0, w0), dw, dh, transform=ax.transData)
         for poly in polys:
-            pg = Polygon([Rp(u, w) for u, w in poly], closed=True, fill=False, hatch="////", lw=0, ec="#333", zorder=1)
+            pg = Polygon([Rp(u, w) for u, w in poly], closed=True, fill=False, hatch="////", lw=0, ec="black", zorder=1)
             ax.add_patch(pg); pg.set_clip_path(clip)
         for pl in sl["visible"]:
             m = (pl[:, 0] >= u0 - 2) & (pl[:, 0] <= u1 + 2) & (pl[:, 1] >= w0 - 2) & (pl[:, 1] <= w1 + 2)
             if m.any():
-                art = ax.plot(*zip(*[Rp(u, w) for u, w in pl]), color="black", lw=0.45 * PT, zorder=2)[0]
+                art = ax.plot(*zip(*[Rp(u, w) for u, w in pl]), color="black", lw=0.5 * PT, zorder=2)[0]
                 art.set_clip_path(clip)
         pts = np.concatenate(sl["visible"]) if sl["visible"] else np.zeros((0, 2))
         inside = pts[(pts[:, 0] >= u0) & (pts[:, 0] <= u1) & (pts[:, 1] >= w0) & (pts[:, 1] <= w1)]
@@ -542,6 +571,7 @@ def photo_drawing(image, out, crop=None, dims=(), notes=(), title=""):
     from PIL import Image
     import matplotlib
     matplotlib.use("Agg")
+    matplotlib.rcParams["hatch.linewidth"] = 0.25 * PT          # ISO 128 thin line for hatching
     import matplotlib.pyplot as plt
     im = Image.open(image)
     if crop:

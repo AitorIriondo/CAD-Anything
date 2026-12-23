@@ -53,7 +53,7 @@ description into CAD solids, then check, render and draw them.
 - `examples/open-office`: one photo, 118 objects.
 - `examples/tiny-house`: an 8.6 s video, structure from motion on 86 frames.
 - `examples/parking-lot`: a text brief, with a reverse-parking video.
-- `examples/from-drawing`: a 1919 public-domain shop drawing, rebuilt and redrawn.
+- `examples/from-drawing`: a 1919 public-domain shop drawing, rebuilt and redrawn as a CAD drawing (ISO 128 line types).
 - `examples/living-room` and `examples/workshop`: secondary examples with their limits stated.
 
 #### Tooling
