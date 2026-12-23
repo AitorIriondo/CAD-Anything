@@ -119,7 +119,8 @@ def export(model, path, tol=0.4, ang=0.3):
         for i, p in enumerate(model.parts):
             r, g, b = base_rgb(p.material)
             asm.add(p.shape, name=f"{i:04d} {_safe(p.label)}", color=cq.Color(r / 255, g / 255, b / 255))
-        asm.save(str(path), exportType="STEP")
+        save = getattr(asm, "export", None) or asm.save      # Assembly.export where it exists; save is deprecated
+        save(str(path), exportType="STEP")
         return path
     import trimesh
     meshes = []
