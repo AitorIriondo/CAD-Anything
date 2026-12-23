@@ -5,7 +5,7 @@ Objects by evidence: stated 11, typical 1, guessed 5
 | object | evidence | basis | error | size x × y × z (mm) |
 |---|---|---|---|---|
 | Building | stated | S14: rendered facade 4000 behind the kerb; its height (7600), windows (1400 x 1500, ten a floor) and the footpath in front guessed | ± 600 mm | 22200 × 2650 × 7750 |
-| Car | stated | S11: a 2009 Citroën C4 five-door, bay 3, backwards; length, width, height, wheelbase and tracks: manufacturer data (CarExpert, Parkers, CarsGuide); 205/55 R16 tyres (diameter 631.9 mm computed); overhang split estimated; body shape built from sourced features (README), no badges | ± 40 mm | 2223 × 4280 × 1453 |
+| Car | stated | S11: a 2009 Citroën C4 five-door, bay 3, backwards; length, width, height, wheelbase and tracks: manufacturer data (CarExpert, Parkers, CarsGuide); 205/55 R16 tyres (diameter 631.9 mm computed); overhang split estimated; body shape built from sourced features (README), no badges | ± 40 mm | 2068 × 4278 × 1461 |
 | Hedge | stated | S13: 1000 high, 800 deep, on the verge's far edge; its leaves modelled | ± 0 mm | 17664 × 990 × 1046 |
 | Kerb | stated | S6: 150 wide, 150 high (the south kerb: the same, guessed); 150 mm foundation guessed | ± 0 mm | 18200 × 11300 × 300 |
 | Lamp post | stated | S9: 6000 high at the east end of the row on the verge; arm, head and pole taper guessed | ± 0 mm | 320 × 1780 × 5980 |

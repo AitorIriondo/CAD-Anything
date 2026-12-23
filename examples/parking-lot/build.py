@@ -21,7 +21,6 @@ from cadanything import shapes as S                                    # noqa: E
 from cadanything.knownsize import Catalogue                            # noqa: E402
 from cadanything.materials import define                               # noqa: E402
 from cadanything.model import Model                                    # noqa: E402
-import car as CAR                                                      # noqa: E402
 import scenery as SITE                                                 # noqa: E402
 
 # sizes the catalogue does not hold yet (typical, with their sources); kept here so the example is self-contained
@@ -102,9 +101,9 @@ CAR_H = stated("car_height", 1456, f"S11, {MAKER} (1456-1471 by variant)", "c_se
 CAR_WB = stated("car_wheelbase", 2608, f"S11, {MAKER}: 2608 in every listing", "car_wheelbase_compact")
 CAR_TRF = stated("car_track_front", 1500, "S11, listings differ (1497-1505): 1500 used", "c_segment_track")
 CAR_TRR = stated("car_track_rear", 1505, "S11, listings differ (1501-1510): 1505 used", "c_segment_track")
-P["car_front_overhang"] = {"value": 917, "status": "estimated", "error": 40,
-                           "basis": "length - wheelbase = 1667 is known; its split (55 / 45, front / rear) is estimated"}
-CAR_FO = 917.0
+P["car_front_overhang"] = {"value": 950, "status": "stated", "error": 0,
+                           "basis": "S11, auto-data.net and automoli.com: front overhang 950, rear 717 (C4 I hatchback, phase II)"}
+CAR_FO = 950.0
 HEDGE_H = stated("hedge_height", 1000, "S13: clipped hedge 1.0 m high")
 HEDGE_D = stated("hedge_depth", 800, "S13: 0.8 m deep")
 FACADE_Y = stated("facade_from_kerb", 4000, "S14: facade 4.0 m behind the kerb")
@@ -142,12 +141,17 @@ def materials():
     define("frame_grey", "metal", (70, 74, 78), rough=0.4)
     define("window_glass", "glass", (150, 170, 180), rough=0.0)
     define("lamp_grey", "metal", (96, 100, 104), rough=0.45)
+    define("lamp_inner", "metal", (200, 202, 206), rough=0.3)                # headlamp reflectors behind the clear lens
     define("lamp_lens", "frosted", (240, 240, 236), rough=0.3)
     define("pay_body", "plastic", (36, 74, 120), rough=0.35)
     define("pay_panel", "brushed", (180, 182, 186), rough=0.3)
     define("screen", "screen", (14, 16, 20), rough=0.1)
-    define("car_paint", "metal", (92, 12, 18), rough=0.24)              # metallic dark red (no clear-coat kind yet)
-    define("glass_tint", "screen", (16, 20, 24), rough=0.03)              # dark tinted glass, glossy
+    define("car_paint", "plastic", (95, 97, 101), rough=0.4)    # mid-grey satin, dielectric (a metallic BSDF read as chrome), no clear coat
+    define("lens_headlamp", "glass", (232, 236, 240), rough=0.03)
+    define("lens_amber", "glass", (255, 150, 40), rough=0.05)
+    define("grille_mesh", "plastic", (16, 16, 18), rough=0.5)
+    define("underbody", "plastic", (30, 30, 32), rough=0.8)
+    define("glass_tint", "glass", (140, 155, 160), rough=0.03)                 # a grey-green tint: the cabin shows through it, faintly
     define("cabin_dark", "plastic", (16, 16, 18), rough=0.8)
     define("tyre_rubber", "rubber", (26, 26, 28), rough=0.8)
     define("wheel_alloy", "brushed", (196, 198, 202), rough=0.25)
@@ -268,24 +272,90 @@ def lamp_and_pay(m):
        "460 x 340 footprint guessed", 100)
 
 
-def car_parts():
-    """The car's parts in its own frame, cached: the lofts and their cuts take minutes."""
+def _cached(name, key_src, fn):
     import hashlib
     import pickle
-    kw = dict(length=CAR_L, width=CAR_W, height=CAR_H, wheelbase=CAR_WB, front_overhang=CAR_FO, track_front=CAR_TRF,
-              track_rear=CAR_TRR, tyre=TYRE)
-    src = (HERE / "car.py").read_bytes() + (HERE / "c4.py").read_bytes()
-    key = hashlib.sha1(repr(sorted(kw.items())).encode() + src).hexdigest()[:16]
-    cache = HERE / ".cache" / f"car_{key}.pkl"
-    if cache.exists():
-        return pickle.loads(cache.read_bytes())
-    import c4 as C4
-    parts, info = C4.c4_hatchback(**kw)
-    parts = [(lb, s.val() if hasattr(s, "val") else s, mat) for lb, s, mat in parts]
-    info["measured"] = CAR.measured(parts)
-    cache.parent.mkdir(exist_ok=True)
-    cache.write_bytes(pickle.dumps((parts, info)))
+    key = hashlib.sha1(key_src).hexdigest()[:16]
+    f = HERE / ".cache" / f"{name}_{key}.pkl"
+    if f.exists():
+        return pickle.loads(f.read_bytes())
+    out = fn()
+    f.parent.mkdir(exist_ok=True)
+    f.write_bytes(pickle.dumps(out))
+    return out
+
+
+def measure_car(parts):
+    """Length, width (without and with mirrors), height and body clearance of the built car, from its tessellation."""
+    import numpy as np
+    from cadanything.mesh import triangles
+    V, Vw, Vb = [], [], []
+    for lb, s, _ in parts:
+        if lb.startswith("interior"):
+            continue
+        v, _ = triangles(s, 1.0, 0.3)
+        if not len(v):
+            continue
+        V.append(v)
+        if "mirror" not in lb:
+            Vw.append(v)
+        if lb.startswith("body") and "mirror" not in lb:
+            Vb.append(v)
+    A, Bw, Bb = np.vstack(V), np.vstack(Vw), np.vstack(Vb)
+    return {"length": float(np.ptp(A[:, 0])), "width_without_mirrors": float(np.ptp(Bw[:, 1])),
+            "width_with_mirrors": float(np.ptp(A[:, 1])), "height": float(A[:, 2].max()),
+            "body_bottom": float(Bb[:, 2].min()), "front": float(A[:, 0].max()), "rear": float(A[:, 0].min()),
+            "shell_length": float(np.ptp(Bb[:, 0])), "shell_width": float(np.ptp(Bb[:, 1]))}
+
+
+def car_parts():
+    """The car in its own frame (x forward, y left, z up, origin on the ground under the rear axle's centre), as
+    [(label, shape, material)] with labels grouped by their first word (body, glass, lamp, trim, underbody, the wheel
+    parts with their corner, interior), and info with the sizes. Body, wheels and interior are cached separately.
+    Every part is a closed solid (c4solid.py builds the body on the design lines of c4lines.py)."""
+    import c4solid as CS                                              # noqa: F401
+    import c4_wheels as CW                                            # noqa: F401
+    import c4_interior as CI                                          # noqa: F401  (defines the interior materials)
+    src = lambda *names: b"".join((HERE / n).read_bytes() for n in names)
+    key = src("c4solid.py", "c4lines.py", "c4_wheels.py", "c4_interior.py") + repr((CAR_L, CAR_W, CAR_H, CAR_WB, CAR_FO, CAR_TRF,
+                                                                                 CAR_TRR, TYRE, "measure_car v2")).encode()
+    parts, meas, binfo, D, trimmed = _cached("c4car", key, _car_parts)       # (materials are not in the key: they are set at render)
+    rim_d = 16 * 25.4
+    info = {"length": CAR_L, "width": CAR_W, "height": CAR_H, "wheelbase": CAR_WB, "track_front": CAR_TRF, "track_rear": CAR_TRR,
+            "track": (CAR_TRF + CAR_TRR) / 2, "tyre": TYRE, "tyre_d": D, "tyre_w": 205.0, "rim_d": rim_d,
+            "front_overhang": CAR_FO, "rear_overhang": CAR_L - CAR_WB - CAR_FO, "clearance": round(meas["body_bottom"]),
+            "measured": meas, "body": binfo, "mirror_width": meas["width_with_mirrors"], "interior_trimmed": trimmed}
     return parts, info
+
+
+def _car_parts():
+    """Body (cached), wheels and interior (cached), the interior kept inside the body, and the whole car measured."""
+    import c4solid as CS
+    import c4_wheels as CW
+    import c4_interior as CI
+    src = lambda *names: b"".join((HERE / n).read_bytes() for n in names)
+
+    def make_body():
+        parts, info = CS.body_parts()
+        return [(lb, s.val() if hasattr(s, "val") else s, m) for lb, s, m in parts], info
+    body, binfo = _cached("c4solid", src("c4solid.py", "c4lines.py"), make_body)
+    D = CW.tyre_diameter(TYRE)
+    D = D[0] if isinstance(D, tuple) else D
+    wheels = []
+    for x, tr, front in ((0.0, CAR_TRR, False), (CAR_WB, CAR_TRF, True)):
+        for s in (1, -1):
+            corner = f"{'front' if front else 'rear'} {'left' if s > 0 else 'right'}"
+            for lb, shp, mat in CW.wheel_assembly(side=s, front=front, tyre_code=TYRE, rim_in=16, suspension=True):
+                sh = shp.val() if hasattr(shp, "val") else shp
+                wheels.append((f"{lb} {corner}", sh.translate(cq.Vector(x, s * tr / 2, D / 2)), mat))
+    inner = _cached("c4interior", src("c4_interior.py") + b"300",
+                    lambda: [(lb, s.val() if hasattr(s, "val") else s, m) for lb, s, m in
+                             CI.interior(wheelbase=CAR_WB, width=CAR_W, height=CAR_H, floor_z=300.0)])
+    # the interior's flat roof lining is drawn for a flat roof; the body has a headliner that follows this roof
+    interior = [(lb if lb.startswith("interior ") else f"interior {lb}", s, m) for lb, s, m in inner if "roof lining" not in lb]
+    interior, trimmed = CS.fit_interior(interior)
+    parts = body + wheels + interior
+    return parts, measure_car(parts), binfo, D, trimmed
 
 
 def the_car(m):
@@ -358,9 +428,7 @@ def outputs(m, out):
     d = out / "drawings"; d.mkdir(exist_ok=True)
     import plan
     plan.main(m, sys.modules[__name__])                # PL-001: the site plan at 1:100 with the brief's sizes
-    import cardrawing
-    parts, info = CAR_PARTS[0]
-    cardrawing.main(parts, info, info["measured"])     # PL-002: the car at 1:25, sizes measured on its mesh
+    # the car's drawing set is made by c4_drawings.py
     print("drawings: 2")
 
 

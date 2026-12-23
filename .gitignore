@@ -14,3 +14,4 @@ examples/*/.cache/
 build/
 *.egg-info/
 examples/tiny-house/data/sfm_new.npz
+examples/*/out/*_quick.mp4

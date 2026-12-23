@@ -96,6 +96,10 @@ def Ry(a):
     c, s = math.cos(a), math.sin(a); M = np.eye(4); M[0, 0], M[0, 2], M[2, 0], M[2, 2] = c, s, -s, c; return M
 
 
+ROLLING = ("tyre", "rim", "hub cap", "cap", "wheel nut", "brake disc", "brake hat")      # turn with the wheel
+STEERING = ("calliper", "knuckle", "strut", "spring")                                   # steer with it (front)
+
+
 def tracks(seq, wheel_labels):
     """Body: pose(frame) @ pose(parked)^-1. Wheels: the same, with steer about their vertical axis and roll about
     their axle, in the car's own frame (x forward, y left, origin on the rear axle)."""
@@ -115,10 +119,50 @@ def tracks(seq, wheel_labels):
             if front and abs(st) > 1e-6:                   # Ackermann: the inner wheel turns more
                 R = L / math.tan(st)                       # signed turning radius of the rear axle (+ = left)
                 steer = math.atan(L / (R - cy))
-            spin = 0.0 if "calliper" in lab else s / Rw
+            name = lab.split(" | ", 1)[-1]
+            rolls = any(name.startswith(w) for w in ROLLING)
+            if not front and not rolls:
+                continue                                   # rear axle parts that neither roll nor steer stay with the body
+            spin = s / Rw if rolls else 0.0                # callipers, knuckles and struts steer but do not roll
             W = T(cx, cy, Rw) @ Rz(steer) @ Ry(spin) @ T(-cx, -cy, -Rw)
             wheels[lab].append(P @ W @ P0i)
     return body, wheels
+
+
+def camera_path(seq, fps):
+    """Three shots blended into one smooth camera move.
+    1. Drive in: a low tracking shot from the empty bays, level with the hubs, travelling with the car, so the turning
+       wheels fill the lower part of the frame.
+    2. Reverse arc: the camera rises behind the row to a raised view from the north-east (as from a first-floor window)
+       that shows the arc and the bay together.
+    3. Into the bay: it comes down beside the bay to see the rear wheels reach the wheel stop, and holds.
+    Location and target are smoothed with a Gaussian of 0.4 s, so the blends have no corners."""
+    xb, yF = B.BAY_X[B.CAR_BAY - 1], B.INFO["axle_y"]
+    yE = yF - D_STRAIGHT
+    y_run = yE - R_TURN
+    n = len(seq)
+    t_run = 6.0                                            # end of the forward run (s), as in plan()
+    t_arc = t_run + 0.9 + 6.5                              # end of the reverse arc
+    def w(t, t0, t1):                                      # 0 before t0, 1 after t1, smooth in between
+        return smooth(min(1.0, max(0.0, (t - t0) / (t1 - t0))))
+    loc, tgt, lens = [], [], []
+    for i, (x, y, th, st, s) in enumerate(seq):
+        t = i / fps
+        cx, cy = x + 1300 * math.cos(th), y + 1300 * math.sin(th)          # mid-wheelbase from the rear axle
+        # the south footway carries planters with trees, so the low and the raised shots are taken from the bay side
+        A = (np.array([cx - 1500, y_run + 5600, 900]), np.array([cx + 300, cy, 480]), 30.0)
+        Bv = (np.array([xb + 6000, yF + 4400, 5400]), np.array([0.55 * cx + 0.45 * xb, 0.55 * cy + 0.45 * (yF - 1500), 500]), 26.0)
+        C = (np.array([xb + 6300, yF - 4900, 1350]), np.array([xb + 300, yF - 1100, 520]), 30.0)
+        a1, a2 = w(t, t_run - 0.6, t_run + 2.6), w(t, t_arc - 1.2, t_arc + 1.6)
+        mix = lambda k: (1 - a1) * A[k] + a1 * ((1 - a2) * Bv[k] + a2 * C[k])
+        loc.append(mix(0)); tgt.append(mix(1)); lens.append(float(mix(2)))
+    from scipy.ndimage import gaussian_filter1d
+    sig = 0.4 * fps
+    loc = gaussian_filter1d(np.array(loc), sig, axis=0, mode="nearest")
+    tgt = gaussian_filter1d(np.array(tgt), sig, axis=0, mode="nearest")
+    lens = gaussian_filter1d(np.array(lens), sig, mode="nearest")
+    return [{"location_mm": tuple(map(float, l)), "target_mm": tuple(map(float, g)), "lens": float(f)}
+            for l, g, f in zip(loc, tgt, lens)]
 
 
 def plot(seq):
@@ -150,14 +194,11 @@ def main():
     seq = plan(fps)
     plot(seq)
     wheel_labels = sorted({p.label for p in m.parts if p.object == "Car" and any(
-        p.label.startswith(f"Car | {w} ") for w in ("tyre", "rim", "cap", "brake disc", "calliper"))})
+        p.label.startswith(f"Car | {w}") for w in ROLLING + STEERING)
+        and p.label.rsplit(" ", 2)[-2] in ("front", "rear")})
     body, wheels = tracks(seq, wheel_labels)
-    tr = {"Car": body, **wheels}
-    xb = B.BAY_X[B.CAR_BAY - 1]
-    cam = []
-    for x, y, th, st, s in seq:                            # along the aisle from the east, raised: no tree in the way
-        tx, ty = 0.5 * x + 0.5 * (xb + 1500), 0.5 * y + 0.5 * 600
-        cam.append({"location_mm": (xb + 15500, -4300, 4300), "target_mm": (tx, ty, 500), "lens": 30})
+    tr = {"Car": body, **{k: v for k, v in wheels.items() if v}}     # fixed rear parts move with the body
+    cam = camera_path(seq, fps)
     world = {"kind": "sky", "sun_elevation_deg": RN.SUN[0], "sun_rotation_deg": RN.SUN[1], "strength": 0.28}
     lights = [Light.sun(RN.SUN, 2.6, rgb=(255, 244, 228), angle_deg=3.0)]
     floor = {"size_mm": 80000, "z_mm": -5, "centre_mm": (8000, 0), "material": "grass"}

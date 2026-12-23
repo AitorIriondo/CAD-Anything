@@ -23,8 +23,8 @@ NUMBERS = {
                 ("74.17 px/in", "scale of the scan", "least squares over 20 dimensions"),
                 ("¾ R ≠ 0.85 R", "the one clear disagreement", "bosses: written wins, difference reported")],
     "text": [("14 → 37", "statements → parameters", "every parameter points to its source"),
-             ("25", "stated by the brief", "each inside its catalogue range"),
-             ("12", "filled in, and marked", "4 typical, 1 estimated, 7 guessed"),
+             ("26", "stated or published", "each inside its catalogue range"),
+             ("11", "filled in, and marked", "4 typical, 7 guessed"),
              ("314 mm", "door space each side", "a consequence the brief never stated")],
 }
 

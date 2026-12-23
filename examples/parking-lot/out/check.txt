@@ -1,4 +1,6 @@
-17 objects, 116 parts, 11786469 samples
+17 objects, 279 parts, 12203957 samples
+skipped (not checked): none
+exempted from the support test (wall_mounted): none
 PENETRATIONS deeper than 8 mm: 0 pairs (deepest first)
 allowed contacts (meant to overlap): Planter 1 / Tree 1; Planter 2 / Tree 2; Planter 3 / Tree 3
 FLOATING (touch nothing, not on the floor): 0

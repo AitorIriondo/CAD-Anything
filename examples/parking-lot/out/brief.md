@@ -28,7 +28,7 @@
 | car_wheelbase | 2608 | stated | S11, manufacturer data (CarExpert, Parkers, CarsGuide): 2608 in every listing | car_wheelbase_compact: typical 2650 (2500-2780), inside the range |
 | car_track_front | 1500 | stated | S11, listings differ (1497-1505): 1500 used | c_segment_track: typical 1540 (1480-1600), inside the range |
 | car_track_rear | 1505 | stated | S11, listings differ (1501-1510): 1505 used | c_segment_track: typical 1540 (1480-1600), inside the range |
-| car_front_overhang | 917 | estimated | length - wheelbase = 1667 is known; its split (55 / 45, front / rear) is estimated |  |
+| car_front_overhang | 950 | stated | S11, auto-data.net and automoli.com: front overhang 950, rear 717 (C4 I hatchback, phase II) |  |
 | hedge_height | 1000 | stated | S13: clipped hedge 1.0 m high |  |
 | hedge_depth | 800 | stated | S13: 0.8 m deep |  |
 | facade_from_kerb | 4000 | stated | S14: facade 4.0 m behind the kerb |  |
@@ -44,7 +44,7 @@
 
 - tyre 205/55 R16: outside diameter **631.9 mm** (rim 406.4 mm + 2 x 55 % of 205 mm)
 - the rear tyre meets the wheel stop 231 mm behind its axle, so the rear axle stands at y = 3819 mm
-- rear bumper to kerb: **431 mm** clear (rear overhang 750 mm)
-- front bumper 294 mm inside the bay's front line
+- rear bumper to kerb: **464 mm** clear (rear overhang 717 mm)
+- front bumper 261 mm inside the bay's front line
 - door space beside the car: **314 mm** each side, inside the lines
 - row length 16200 mm between the outer line centres

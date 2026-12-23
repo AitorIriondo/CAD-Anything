@@ -5,8 +5,6 @@ a text description. The sizes are measured on the source, the scale is obtained 
 result is checked against known sizes that were kept out of the scaling.**
 
 ![Four sources and the CAD model each became: an office photo, a tiny-house video, a 1919 shop drawing and a written brief](docs/media/hero.jpg)
-<!-- CAR: when the new car is ready, rebuild the banner with its render in the fourth column:
-     python tools/readme/hero.py --car examples/parking-lot/out/<new car or lot render>.png -->
 
 <p align="center">
   <a href="#four-sources-and-their-models">Examples</a> ·
@@ -98,11 +96,7 @@ They lie a **median of 0.48 mm** from the drawn lines ([per feature](examples/fr
 
 ### Car park from a brief of fourteen sentences
 
-<!-- CAR: hero image of the new car in the lot goes here, e.g.
-     ![A parking lot with six bays and the hatchback reversed into bay 3](examples/parking-lot/out/<new hero>.jpg) -->
-<!-- CAR: the parking GIF goes here (made from the new parking.mp4), e.g.
-     ![The hatchback reverses into bay 3 along a path a car can drive](docs/media/parking.gif)
-     with the video's facts from examples/parking-lot/README.md (length, fps, turn radius, straight). -->
+![The hatchback reverses into bay 3 along a path that a car can drive](docs/media/parking.gif)
 
 The only sources are a brief of fourteen numbered statements ([`description.md`](examples/parking-lot/description.md))
 and the published data of the car that the brief names. Each statement becomes a parameter that refers back to its
@@ -110,9 +104,19 @@ sentence, and the sizes that the brief leaves open are filled in and marked as t
 consequences that the brief does not state are computed. For example, with a car of 1773 mm in a bay of 2.50 m,
 **314 mm** are left for the doors on each side.
 
-![14 statements become 37 parameters; 25 stated; 12 filled in and marked; 314 mm of door space each side](docs/media/numbers_text.png)
+![14 statements become 37 parameters; 26 stated; 11 filled in and marked; 314 mm of door space each side](docs/media/numbers_text.png)
 
-<!-- CAR: the turntable GIF of the car goes here, e.g. <img src="docs/media/car_turntable.gif" width="60%"> -->
+The car that the brief names is a 2009 Citroën C4 five-door. Its design lines were taken from a published
+blueprint and from photos on Wikimedia Commons, scaled by the published wheelbase of 2608 mm, and the car was built
+from 218 closed solids with real gaps between the panels. In the side view, the model lies a mean of 3.4 mm from the
+roof line and 1.3 mm from the sill line of the blueprint. The video of 19.3 s
+([`parking.mp4`](examples/parking-lot/out/parking.mp4)) shows the car reversing into bay 3 along an arc with a radius
+of 4800 mm and a straight of 2500 mm, which is a path that a car can drive.
+
+<table><tr>
+<td width="50%"><img src="examples/parking-lot/out/hero_rear34.jpg" alt="The hatchback reversed into bay 3 against the wheel stop, seen from the rear"></td>
+<td width="50%"><img src="examples/parking-lot/out/drawings/PL-002_car_1.png" alt="Drawing PL-002-1: general arrangement of the car at 1:25 with its main dimensions"></td>
+</tr></table>
 
 [How it was made](examples/parking-lot/)
 
