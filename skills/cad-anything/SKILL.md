@@ -47,20 +47,41 @@ Pick the route, then follow the shared steps below. Every route ends with the sa
 
 ### One photo: copy `examples/open-office/`
 
-1. **Look.** Open the photo at full size and in `imaging.ruler_crop` crops. List what sets the scale and what is
-   never seen.
-2. **Camera from the photo itself.** Find the vanishing points of two perpendicular families of lines and of the
-   verticals (`camera.vp_from_lines`, `calibrate_two_vps`, `pitch_roll_from_verticals`). Use sequential RANSAC on
-   LSD segments for this (see `cadanything.vps`).
+Start with this copy, then edit the photo name and the marks, and keep the calls:
+
+```
+cp <skill>/../../examples/open-office/{measure,build,render}.py .        # PowerShell: Copy-Item with the three paths
+```
+
+Its `measure.py` runs `vps.find_vps`, then `vps.principal_row_and_focal` and `vps.camera_from_vps`, then
+`knownsize.scale_from`. Keep that chain when you change it.
+
+1. **Look.** Open the photo at full size once, then in crops:
+   `imaging.ruler_crop(photo, (x0, y0, x1, y1), "scratch/c1.jpg", max_side=1100, marks={"corner": (x, y)})` draws
+   rulers in full-image pixels. Keep `max_side` at 1100 and read many crops at once with
+   `imaging.contact_sheet(files, "scratch/sheet.jpg", cols=4, width=360)`, so that the images stay within the
+   context. List what sets the scale and what is never seen.
+2. **Camera from the photo itself.** Run `vps.find_vps(gray, n=6)` first (sequential RANSAC on LSD segments). Take
+   two perpendicular horizontal families and the verticals, then `principal_row_and_focal` and `camera_from_vps`.
+   - Compare that focal length with the EXIF one (`camera.focal_from_exif(photo)`). When they differ by more than
+     2 %, fit the lens distortion with `vps.k1_from_lines(gray)`, undistort the segments and marks with
+     `vps.undistort_points`, and solve again before trusting either. Phone main cameras have measurable barrel
+     distortion.
    - If the photo was straightened in editing, fit the principal point too.
    - A regular grid in the photo (tiles, pegboard, ceiling grid) is a better ruler. Index its dots with
      `grid.detect_dots` and `grid.fit_grid`, then fit one camera to all of them (`Camera.fit`).
-3. **Scale.** Take it from several known sizes and keep at least two out (`knownsize.scale_from`).
+3. **Scale.** Take it from several known sizes and keep at least two out (`knownsize.scale_from`). A joint solve of
+   camera, room and objects is allowed, but its references go in as `knownsize.Ref` and through `scale_from`, and
+   its hold-outs through `scale_from` or `knownsize.check_holdouts({key: mm}, rel_sigma=...)`. Both give the
+   standard pass or fail and the scale table.
 4. **Outlines.** Use SAM 3 text prompts (optional) or hand marks in `measure.py`.
 5. **Place each object.** Start from where it meets a known plane: feet on the floor, the glides of desk legs, the
    casters of a chair, things on a table top. Then refine its place, turn and size by how well its projected model
    overlaps its outline (see `cadanything.fit`).
-6. **Build and compare.** Build parametric objects (`library.*`) and run the check. Render from the solved camera
+6. **Colour.** Pick three to five neutral patches (a white baseboard, a white outlet plate, a grey wall) as
+   boxes in photo pixels, build `pal = colour.Palette(photo_rgb, neutral=[(x0, y0, x1, y1), ...])`, and take each
+   part's colour from `pal.of(mask)`. Never tune RGB values by hand.
+7. **Build and compare.** Build parametric objects (`library.*`) and run the check. Render from the solved camera
    and calibrate the light on matt patches. Score the edges (`overlay.edge_agreement`) and fix the worst objects
    first.
 
@@ -153,6 +174,9 @@ How they combine:
 - a reference more than 3 sigma off is an outlier, usually a misidentified object;
 - **hold-outs** (`holdout=True`) never set the scale, and they must pass afterwards. Always keep one or two out.
 
+When a scale reference is a named product with close variants (a 15 or 16 in laptop, a 24 or 27 in monitor, a
+standard or midsize wall plate), solve once per variant and keep the one the hold-outs prefer. Report the others.
+
 Report the scale with its error, what set it and what checked it.
 
 ### Camera and measurement
@@ -187,12 +211,19 @@ One `build.py` rebuilds everything from the measurements, from scratch:
 - **The model.** `model.Model`, then `Model.add(label, shape, material)` and
   `Model.extend(prefix, parts, x, y, z, yaw_deg)`. Units are mm, z is up and the floor is at z = 0. Labels read
   `"Object | part"`.
-- **Parametric parts.**
-  - `library.furniture`;
-  - `library.interior`: cladding, floor boards, windows, kitchens, chairs, shelves, lamps, tableware;
-  - `library.plants`;
-  - the office builders (see `cadanything.library.office`); the car builder is still in `examples/parking-lot/`;
-  - `shapes` for the rest.
+- **Parametric parts.** Use a builder before writing one from `shapes`. Each returns `[(label, shape, material)]`
+  for `Model.extend`. The list below comes from the code:
+  - `library.furniture`: sideboard, side_table_cube, round_mirror, planter_shelf, table_lamp, floor_lamp_two_domes,
+    wine_glass, cocktail_shaker, round_tray, ovoid_vase, knot_sculpture, u_sculpture, pretzel, pouf_ribbed, channel,
+    barrel_armchair, throw_pillow;
+  - `library.interior`: plank_wall, floor_boards, window_frame, gable_window, kitchen_run, wall_cabinets,
+    undermount_sink, gooseneck_faucet, x_back_chair, peninsula, placemat, plate, bowl, candle, floating_shelf,
+    tripod_floor_lamp, picture_frame;
+  - `library.office`: office_chair, monitor, ring_desk, sit_stand_desk, linear_pendant, drum_pendant, spiral_duct,
+    steel_window, mobile_whiteboard, random_boards;
+  - `library.plants`: blade, place_leaf, potted, metal_pot, cylinder_pot, plume, pampas_bunch, string_of_pearls,
+    leaf_at, midrib, traced_plant, plume_at, plume_fibres, pot_with_leaves, monstera_leaf, monstera, palm, planter;
+  - the car builder is still in `examples/parking-lot/`; `shapes` for the rest.
 - **Evidence on every object**: `Model.evidence(obj, status, basis, error_mm)`, with status `measured`, `stated`,
   `estimated`, `typical` or `guessed`. `measured` means a measurement placed it, not that it looks right.
 - **Many similar solids**: `parallel.pmap(func, items, workers=None, timeout=60, cache_dir=...)` uses all cores,
@@ -200,11 +231,14 @@ One `build.py` rebuilds everything from the measurements, from scratch:
 
 ### Check
 
-- `check.check(model, skip=..., allow=[...])` reports penetrations, floating parts and unsupported parts.
+- `check.check(model, skip=..., allow=[...], wall_mounted=...)` reports penetrations, floating parts and
+  unsupported parts, and lists what it skipped, allowed and exempted.
   - Fix every real finding.
   - List intended overlaps (a plant in its soil) in `allow`.
   - Leave parts that are laid edge to edge by construction (floor boards, a room shell) out with `skip`, because
     they exhaust memory.
+  - Exempt from the support test (`wall_mounted`) only objects that hang from a wall or from the underside of a top.
+    List every skipped and exempted object in the README.
 - `overlay.overlay(model, cam, photo)` and `overlay.edge_agreement(...)` give the median edge distance per object.
 - The hold-outs pass.
 
@@ -217,7 +251,8 @@ Lights are `render_blender.Light.area`, `.point` and `.sun`.
   for photo matching. Light from the real sources.
 - **Compare images.** Use `overlay.side_by_side`.
 - **Colour: one clean material per part.** Never paste photo pixels on the model, because the light is counted twice
-  and print and logos come along.
+  and print and logos come along. A screen is one emissive colour (`materials.define(name, "screen", rgb,
+  strength=...)`), and a poster one or two plain colours. Draw no content on them.
   - `colour.Palette(photo, neutral=[boxes on grey things], field=light_field)` removes the light's cast and strength.
   - `pal.of(mask)` gives a part's albedo, and `pal.light_rgb()` gives the colour of the lamps.
   - Set the exposure from a known white, so that white china comes out white.
@@ -226,25 +261,28 @@ Lights are `render_blender.Light.area`, `.point` and `.sun`.
 
 ### Drawings
 
-- **Parts and furniture**: `drawing.draw(model.object_model(name), out.pdf, title, number)` gives an A3 sheet in first
-  angle, with running dimensions from a datum, diameter callouts outside the views, and a parts list with an
-  evidence column.
+- **Parts and furniture** (a desk, a chair, a bracket): use `drawing.draw(model.object_model(name), out.pdf, title,
+  number, date=DATE)`. It gives an A3 sheet in first angle, with hidden edges dashed, running dimensions from a
+  datum, diameter callouts outside the views, and a parts list with an evidence column.
 - **Large curved assemblies** (a car, a machine, a room) use `gadrawing`:
-  1. Start with `ds = gadrawing.DrawingSet(title, number, scale)`, then `sh = ds.sheet(title)`.
+  1. Start with `ds = gadrawing.DrawingSet(title, number, scale, date=DATE)`, then `sh = ds.sheet(title)`.
   2. Place every view of the sheet first: `v = sh.view(title, shape, "left_side" | "front" | "rear" | "top",
-     at=(x, y))`.
+     at=(x, y), hidden=True)`. Its views have no hidden lines unless `hidden=True` is given.
   3. Then annotate: `v.dim(p1, p2, side, label)`, `v.centreline`, `v.cross`, `v.ground`, `v.callout`.
   4. Add sections with `section_polygons`, and `sh.table`, `sh.notes` and `sh.scale_bar`.
   5. `ds.save(pdf)` writes every sheet, and a PNG of each.
 - **Rules** (ISO 128, 129, 5457 and 7200):
-  - no text, arrow or extension line over another annotation or a view;
+  - hidden edges dashed (ISO 128 type 02) in every view where parts sit behind others;
+  - no text, arrow or extension line over another annotation or a view, and a leader is short and never crosses a
+    view;
   - no double dimensions: a running dimension does not repeat the overall size;
   - sizes come from the mesh, never from loose B-spline boxes;
   - dimensions stay inside the frame;
   - one standard scale per view, and it is stated;
   - the projection symbol and the title block are complete.
 
-  Look at every sheet before you deliver it.
+  Give the title-block date as a `DATE` constant of the example (or set `SOURCE_DATE_EPOCH`), so that a rebuild
+  writes the same files. Look at every sheet before you deliver it.
 
 ### Animation
 
@@ -259,7 +297,9 @@ Show results while you work (renders, overlays, drawings), not only at the end. 
 - STEP, GLB, drawings and renders;
 - `evidence.md`, `check.txt` and the scale table;
 - a README with real numbers only, including what is still wrong. Compute and print every number, and never invent
-  one.
+  one. An edge score at the cap of `edge_agreement` is written ">= 25 (cap)" (`overlay.px_text`), never as a measured
+  value;
+- in the README, the objects that `check` skipped or exempted, with the reason for each.
 
 ## Pitfalls we hit
 
