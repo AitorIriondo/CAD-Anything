@@ -40,6 +40,14 @@ class KnownSize(unittest.TestCase):
         r = scale_from([Ref("stated", 2.0, "sofa length from the text", value=2200.0)])
         self.assertAlmostEqual(r.scale, 1100.0, 6)
 
+    def test_new_catalogue_entries_have_sources(self):
+        cat = Catalogue.default()
+        for k in ("us_wall_plate_height", "us_wall_plate_1gang_width", "us_wall_plate_2gang_width", "keyboard_104_width",
+                  "macbook_pro_15_width", "macbook_pro_16_width", "ceiling_height_us_8ft", "ceiling_height_us_9ft",
+                  "ceiling_height_us_10ft", "sticky_pad_side"):
+            it = cat[k]
+            self.assertTrue(it["source"]); self.assertLessEqual(it["lo"], it["value"]); self.assertLessEqual(it["value"], it["hi"])
+
 
 if __name__ == "__main__":
     unittest.main()
