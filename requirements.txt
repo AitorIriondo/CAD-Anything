@@ -9,4 +9,6 @@ opencv-python-headless>=4.8
 # imageio-ffmpeg>=0.4
 # optional, structure from motion for video sources (examples/tiny-house): pip install "cad-anything[video]"
 # pycolmap>=4.0
+# optional, PDF sources (examples/from-drawing): pip install "cad-anything[pdf]"
+# pypdfium2>=4
 # optional: Blender 4.2+ for photo-real renders (an application, not a pip package); check with: python -m cadanything.doctor

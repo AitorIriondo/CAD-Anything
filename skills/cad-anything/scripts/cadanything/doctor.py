@@ -153,20 +153,20 @@ def check_blender(quick=False):
 
 def check_optional_modules():
     rows = []
-    for imp, pip, use in (("imageio_ffmpeg", "imageio-ffmpeg", "videos (render_animation, frames)"),
-                          ("pycolmap", "pycolmap", "video sources (structure from motion)")):
+    for imp, pip, use, extra in (("imageio_ffmpeg", "imageio-ffmpeg", "videos (render_animation, frames)", "render"),
+                                 ("pycolmap", "pycolmap", "video sources (structure from motion)", "video"),
+                                 ("pypdfium2", "pypdfium2", "PDF sources (examples/from-drawing)", "pdf")):
         try:
             mod = importlib.import_module(imp)
-            extra = ""
+            info = ""
             if imp == "imageio_ffmpeg":
                 try:
                     exe = mod.get_ffmpeg_exe()
-                    extra = f", ffmpeg {os.path.basename(exe)}"
+                    info = f", ffmpeg {os.path.basename(exe)}"
                 except Exception:
-                    extra = ", no ffmpeg binary"
-            rows.append((f"{pip} ({use})", OK, f"{_version(mod)}{extra}", ""))
+                    info = ", no ffmpeg binary"
+            rows.append((f"{pip} ({use})", OK, f"{_version(mod)}{info}", ""))
         except Exception:
-            extra = "render" if imp == "imageio_ffmpeg" else "video"
             rows.append((f"{pip} ({use})", OPTIONAL, "", f"pip install \"cad-anything[{extra}]\"  (or: pip install {pip})"))
     return rows
 

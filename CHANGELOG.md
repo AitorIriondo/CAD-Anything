@@ -58,7 +58,7 @@ description into CAD solids, then check, render and draw them.
 
 #### Tooling
 - `cadanything-doctor` (`python -m cadanything.doctor`): reports required and optional dependencies with fixes.
-- Optional extras `render`, `video` and `all`.
+- Optional extras `render`, `video`, `pdf` (pypdfium2, for PDF sources) and `all`, which holds the other three.
 - `evals/`: one case per source type, graded by the package's own checks (`evals/run_checks.py`).
 - CI: unit tests on several Python versions, the doctor, the drawing-layout test and the reference eval checks.
 

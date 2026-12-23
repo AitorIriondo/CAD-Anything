@@ -16,7 +16,8 @@ pip install -e ".[all]"         # or: uv pip install -e ".[all]"
 cadanything-doctor              # what is installed, what is optional, what is missing
 ```
 
-The extras are `render` (videos through imageio-ffmpeg), `video` (structure from motion with pycolmap) and `all`.
+The extras are `render` (videos through imageio-ffmpeg), `video` (structure from motion with pycolmap), `pdf`
+(PDF sources through pypdfium2) and `all`, which holds the other three.
 Blender (for renders) and SAM 3 (for outlines from text prompts) are installed separately; `cadanything-doctor`
 says how. Neither is needed for the tests.
 

@@ -26,6 +26,16 @@ class DoctorTest(unittest.TestCase):
         self.assertLess(doctor._ver_tuple("2.3.1"), doctor._ver_tuple("2.4"))
         self.assertGreaterEqual(doctor._ver_tuple("2.8.0"), doctor._ver_tuple("2.4"))
 
+    def test_pdf_extra_is_optional(self):
+        rows = doctor.check_optional_modules()
+        pdf = [r for r in rows if r[0].startswith("pypdfium2")]
+        self.assertEqual(len(pdf), 1)
+        self.assertIn(pdf[0][1], (doctor.OK, doctor.OPTIONAL))
+        if pdf[0][1] == doctor.OPTIONAL:
+            self.assertIn("cad-anything[pdf]", pdf[0][3])
+        rows_req, n_req = doctor.run(quick=True)
+        self.assertNotIn(pdf[0][0], [r[0] for r in rows_req[:n_req]])     # never a required item
+
 
 if __name__ == "__main__":
     unittest.main()
