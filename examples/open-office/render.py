@@ -16,7 +16,7 @@ sys.path.insert(0, str(HERE.parents[1] / "skills" / "cad-anything" / "scripts"))
 sys.path.insert(0, str(HERE))
 import build as B                                                     # noqa: E402
 from cadanything.camera import Camera                                 # noqa: E402
-from cadanything.overlay import overlay, side_by_side, edge_agreement  # noqa: E402
+from cadanything.overlay import overlay, side_by_side, edge_agreement, px_text  # noqa: E402
 from cadanything.render_blender import render, Light                  # noqa: E402
 
 PHOTO = B.PHOTO
@@ -92,7 +92,7 @@ def main():
                  f"{100 * rep['within']:.0f} % of model edge pixels within {rep['tol_px']:.0f} px of a photo edge",
                  f"without the room shell and the ceiling: median {r2['median_px']:.1f} px, {100 * r2['within']:.0f} % within {r2['tol_px']:.0f} px",
                  "per object (median px, share within 8 px, edge pixels):"]
-        lines += [f"  {o:30s} {d:6.1f}  {100 * w:5.0f} %  {n:6d}" for o, (d, w, n) in rep["objects"].items()]
+        lines += [f"  {o:30s} {px_text(d, rep['cap_px'], 6)}  {100 * w:5.0f} %  {n:6d}" for o, (d, w, n) in rep["objects"].items()]
         (OUT / "edges.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
         print("\n".join(lines[:2]))
         overlay(m, B.CAM, PHOTO, OUT / "overlay.jpg", scale=0.25, thick=2)

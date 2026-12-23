@@ -18,7 +18,7 @@ sys.path.insert(0, str(HERE.parents[1] / "skills" / "cad-anything" / "scripts"))
 sys.path.insert(0, str(HERE))
 import build as B                                                     # noqa: E402
 from cadanything.camera import Camera                                 # noqa: E402
-from cadanything.overlay import overlay, side_by_side, edge_agreement  # noqa: E402
+from cadanything.overlay import overlay, side_by_side, edge_agreement, px_text  # noqa: E402
 from cadanything.render_blender import render, Light                  # noqa: E402
 
 PHOTO = B.PHOTO
@@ -102,7 +102,7 @@ def main():
         r2 = edge_agreement(sub, B.CAM, PHOTO, scale=0.25)
         lines.insert(1, f"without the room shell (walls, floor, ceiling; their corners are hardly seen): median {r2['median_px']:.1f} px, "
                         f"{100 * r2['within']:.0f} % within {r2['tol_px']:.0f} px")
-        lines += [f"  {o:34s} {d:6.1f}  {100 * w:5.0f} %  {n:6d}" for o, (d, w, n) in rep["objects"].items()]
+        lines += [f"  {o:34s} {px_text(d, rep['cap_px'], 6)}  {100 * w:5.0f} %  {n:6d}" for o, (d, w, n) in rep["objects"].items()]
         (OUT / "edges.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
         print("\n".join(lines[:2]))
         overlay(m, B.CAM, PHOTO, OUT / "overlay.jpg", scale=0.3, thick=2)

@@ -1,158 +1,158 @@
 edge agreement at 1/4 size: median 8.0 px (full-resolution pixels), 54 % of model edge pixels within 8 px of a photo edge
 without the room shell (walls, floor, ceiling; their corners are hardly seen): median 4.0 px, 73 % within 8 px
 per object (median px, share within 8 px, edge pixels):
-  Sink                                 25.0     26 %    1306
-  Right table radio 134                25.0     18 %     326
-  Right table cardboard box 71         25.0     20 %     298
+  Right table cardboard box 71       >= 25 (cap)     20 %     298
+  Right table radio 134              >= 25 (cap)     18 %     326
+  Sink                               >= 25 (cap)     26 %    1306
   Room                                 24.0     30 %   35084
   Sink container 164                   22.6     26 %      53
-  TV                                   16.0     35 %    1083
   Screwdriver 32                       16.0     36 %      87
+  TV                                   16.0     35 %    1083
   Plastic crate 107                    14.4     41 %      80
   Bench cardboard box 76               12.6     43 %      65
   Wall pipe 113                        12.0     37 %     448
   Fire extinguisher                    11.3     44 %     211
-  Sink spray can 47                     8.9     44 %     183
   Bench cardboard box 75                8.9     48 %     101
   Right table electric drill 110        8.9     48 %     181
-  Right table spray can 56              8.0     68 %     116
-  Bench cup 102                         8.0     73 %     140
-  Sink bottle 61                        8.0     61 %     201
-  Cardboard box 78                      8.0     83 %      48
-  Shelf                                 8.0     64 %     223
-  Right table spray can 55              8.0     58 %     160
-  Box 157                               8.0     54 %      96
-  Screwdriver 27                        8.0     59 %     116
+  Sink spray can 47                     8.9     44 %     183
   Bench cardboard box 72                8.0     53 %     137
+  Bench cup 102                         8.0     73 %     140
+  Box 157                               8.0     54 %      96
+  Cardboard box 78                      8.0     83 %      48
+  Right table spray can 55              8.0     58 %     160
+  Right table spray can 56              8.0     68 %     116
+  Screwdriver 27                        8.0     59 %     116
+  Shelf                                 8.0     64 %     223
+  Sink bottle 61                        8.0     61 %     201
   Wall pipe 118                         6.8     77 %     158
-  Bench spray can 57                    5.7     69 %     189
-  String lights                         5.7     60 %     387
-  Sink spray can 58                     5.7     60 %     246
-  Wrench 9                              5.7     74 %      97
-  Tape roll 103                         5.7     67 %      83
-  Repair stand                          5.7     65 %     865
-  Bench cardboard box 77                5.7     72 %     102
   Bench cardboard box 73                5.7     97 %     100
+  Bench cardboard box 77                5.7     72 %     102
   Bench spray can 46                    5.7     63 %     150
-  Sink spray can 41                     5.7     64 %     263
+  Bench spray can 57                    5.7     69 %     189
+  Repair stand                          5.7     65 %     865
   Right table cardboard box 70          5.7     61 %     285
   Right table electronic device 165     5.7     66 %     145
   Right table spray can 53              5.7     64 %      90
-  Shelf spray can 50                    4.0     73 %     119
-  Product package 173                   4.0     89 %     106
-  Electronic device 168                 4.0     98 %      85
-  Tool 149                              4.0     97 %     413
-  Radio 137                             4.0    100 %      96
-  Wrench 15                             4.0    100 %      71
-  Clamp 129                             4.0     97 %     268
-  Right table                           4.0     74 %      76
-  Pliers 4                              4.0     98 %     109
-  Wrench 16                             4.0     98 %      60
-  Tool 153                              4.0     96 %     132
-  Spray can 51                          4.0     96 %     133
-  Cardboard box 84                      4.0     97 %      89
-  Cardboard box 87                      4.0     98 %     159
-  Bench spray can 42                    4.0     77 %     149
-  Screwdriver 30                        4.0     97 %     118
-  Padlock 98                            4.0     97 %      37
-  Box 163                               4.0     96 %     140
-  Plastic crate 106                     4.0     91 %      76
-  Padlock 97                            4.0    100 %      41
-  Screwdriver 25                        4.0     81 %     150
-  Tape roll 104                         4.0     96 %      90
-  Screwdriver 26                        4.0     75 %      96
-  Towel                                 4.0     56 %     219
-  Product package 171                   4.0     99 %     137
-  Screwdriver 34                        4.0     84 %     101
-  Cardboard box 89                      4.0     76 %      98
-  Receiver                              4.0     89 %     492
-  Sheet of paper 99                     4.0     78 %     280
+  Sink spray can 41                     5.7     64 %     263
+  Sink spray can 58                     5.7     60 %     246
+  String lights                         5.7     60 %     387
+  Tape roll 103                         5.7     67 %      83
+  Wrench 9                              5.7     74 %      97
+  Bench cardboard box 79                4.0     76 %      78
+  Bench cardboard box 82                4.0     92 %      26
+  Bench cardboard box 83                4.0     78 %      58
   Bench electronic device 167           4.0     97 %      60
-  Cardboard box 88                      4.0     74 %     109
-  Sheet of paper 100                    4.0     99 %     212
-  Cardboard box 86                      4.0     72 %     126
-  Right table bottle 59                 4.0     87 %      70
-  Shelf spray can 44                    4.0     99 %      90
-  Plastic crate 108                     4.0    100 %      83
-  Shelf spray can 45                    4.0     78 %     120
-  Wrench 10                             4.0     98 %      66
-  Clamp 126                             4.0     99 %     216
-  Clamp 128                             4.0     96 %     124
-  Screwdriver 33                        4.0     91 %     162
+  Bench spray can 40                    4.0     93 %     131
+  Bench spray can 42                    4.0     77 %     149
+  Box 158                               4.0     87 %     127
+  Box 159                               4.0     78 %      83
   Box 161                               4.0     86 %     109
+  Box 162                               4.0     99 %      90
+  Box 163                               4.0     96 %     140
+  Cardboard box 74                      4.0     88 %      75
+  Cardboard box 80                      4.0     72 %      88
+  Cardboard box 81                      4.0     91 %      92
+  Cardboard box 84                      4.0     97 %      89
+  Cardboard box 86                      4.0     72 %     126
+  Cardboard box 87                      4.0     98 %     159
+  Cardboard box 88                      4.0     74 %     109
+  Cardboard box 89                      4.0     76 %      98
+  Chainring 35                          4.0    100 %     476
+  Chainring 36                          4.0     82 %     373
+  Clamp 123                             4.0     98 %     251
+  Clamp 124                             4.0     92 %     128
+  Clamp 125                             4.0    100 %     121
+  Clamp 126                             4.0     99 %     216
+  Clamp 127                             4.0     99 %     225
+  Clamp 128                             4.0     96 %     124
+  Clamp 129                             4.0     97 %     268
+  Clamp 130                             4.0     89 %      85
+  Clamp 131                             4.0     92 %     268
+  Clamp 132                             4.0     78 %     232
+  Electronic device 166                 4.0     82 %      79
+  Electronic device 168                 4.0     98 %      85
+  Fire extinguisher 38                  4.0     72 %     214
+  Metal rod 175                         4.0    100 %      93
+  Padlock 97                            4.0    100 %      41
+  Padlock 98                            4.0     97 %      37
+  Pegboard left                         4.0     83 %    4962
+  Pegboard right                        4.0     84 %    7788
+  Pegs                                  4.0     84 %      38
+  Pipe 122                              4.0     98 %     233
+  Plastic crate 106                     4.0     91 %      76
+  Plastic crate 108                     4.0    100 %      83
+  Plastic crate 109                     4.0     80 %      85
+  Pliers 0                              4.0     96 %     367
+  Pliers 1                              4.0     90 %     209
+  Pliers 2                              4.0     99 %     280
+  Pliers 3                              4.0     92 %      89
+  Pliers 4                              4.0     98 %     109
   Pliers 5                              4.0     77 %      81
   Pliers 6                              4.0     91 %      76
-  Wrench 22                             4.0     84 %     135
-  Tool 145                              4.0     83 %     102
-  Bench cardboard box 83                4.0     78 %      58
-  Chainring 36                          4.0     82 %     373
-  Clamp 125                             4.0    100 %     121
-  Screwdriver 31                        4.0     85 %     119
-  Workbench                             4.0     60 %    3213
-  Wrench 17                             4.0     96 %      96
-  Pliers 1                              4.0     90 %     209
-  Wrench 18                             4.0     97 %      62
-  Shelf spray can 43                    4.0     89 %     223
-  Bench cardboard box 79                4.0     76 %      78
-  Clamp 132                             4.0     78 %     232
-  Clamp 130                             4.0     89 %      85
-  Sink spray can 49                     4.0     72 %     184
-  Box 158                               4.0     87 %     127
-  Clamp 131                             4.0     92 %     268
-  Tool 147                              4.0     87 %     158
-  Wrench 19                             4.0     90 %     130
-  Plastic crate 109                     4.0     80 %      85
-  Product package 174                   4.0     86 %      51
-  Product package 172                   4.0     79 %      77
-  Shelf bottle 60                       4.0     77 %     206
   Product package 170                   4.0     87 %     120
-  Pliers 3                              4.0     92 %      89
+  Product package 171                   4.0     99 %     137
+  Product package 172                   4.0     79 %      77
+  Product package 173                   4.0     89 %     106
+  Product package 174                   4.0     86 %      51
   Radio 136                             4.0     91 %     109
-  Clamp 123                             4.0     98 %     251
-  Screwdriver 29                        4.0     78 %     205
-  Screwdriver 28                        4.0     80 %      97
-  Pliers 2                              4.0     99 %     280
-  Clamp 127                             4.0     99 %     225
-  Bench spray can 40                    4.0     93 %     131
-  Right table box 156                   4.0     87 %     126
-  Pegboard left                         4.0     83 %    4962
-  Right table power strip 96            4.0     90 %      40
-  Metal rod 175                         4.0    100 %      93
-  Right table spray can 52              4.0     86 %      80
-  Fire extinguisher 38                  4.0     72 %     214
-  Wrench 24                             4.0     97 %     157
-  Cardboard box 81                      4.0     91 %      92
-  Pegboard right                        4.0     84 %    7788
-  Cardboard box 74                      4.0     88 %      75
-  Bench cardboard box 82                4.0     92 %      26
-  Cardboard box 80                      4.0     72 %      88
-  Pipe 122                              4.0     98 %     233
-  Wrench 12                             4.0     91 %      64
-  Box 162                               4.0     99 %      90
-  Wrench 8                              4.0     89 %     185
-  Pliers 0                              4.0     96 %     367
-  Clamp 124                             4.0     92 %     128
-  Wrench 13                             4.0     99 %      84
-  Pegs                                  4.0     84 %      38
-  Chainring 35                          4.0    100 %     476
-  Tool 152                              4.0     94 %     163
-  Shelf spray can 48                    4.0     83 %      78
-  Electronic device 166                 4.0     82 %      79
+  Radio 137                             4.0    100 %      96
+  Receiver                              4.0     89 %     492
+  Right table                           4.0     74 %      76
+  Right table bottle 59                 4.0     87 %      70
   Right table box 155                   4.0     77 %      92
-  Box 159                               4.0     78 %      83
+  Right table box 156                   4.0     87 %     126
+  Right table power strip 96            4.0     90 %      40
+  Right table spray can 52              4.0     86 %      80
+  Screwdriver 25                        4.0     81 %     150
+  Screwdriver 26                        4.0     75 %      96
+  Screwdriver 28                        4.0     80 %      97
+  Screwdriver 29                        4.0     78 %     205
+  Screwdriver 30                        4.0     97 %     118
+  Screwdriver 31                        4.0     85 %     119
+  Screwdriver 33                        4.0     91 %     162
+  Screwdriver 34                        4.0     84 %     101
+  Sheet of paper 100                    4.0     99 %     212
+  Sheet of paper 99                     4.0     78 %     280
+  Shelf bottle 60                       4.0     77 %     206
+  Shelf spray can 43                    4.0     89 %     223
+  Shelf spray can 44                    4.0     99 %      90
+  Shelf spray can 45                    4.0     78 %     120
+  Shelf spray can 48                    4.0     83 %      78
+  Shelf spray can 50                    4.0     73 %     119
+  Sink spray can 49                     4.0     72 %     184
+  Spray can 51                          4.0     96 %     133
+  Tape roll 104                         4.0     96 %      90
+  Tool 145                              4.0     83 %     102
+  Tool 147                              4.0     87 %     158
+  Tool 149                              4.0     97 %     413
+  Tool 152                              4.0     94 %     163
+  Tool 153                              4.0     96 %     132
+  Towel                                 4.0     56 %     219
+  Workbench                             4.0     60 %    3213
+  Wrench 10                             4.0     98 %      66
+  Wrench 12                             4.0     91 %      64
+  Wrench 13                             4.0     99 %      84
+  Wrench 15                             4.0    100 %      71
+  Wrench 16                             4.0     98 %      60
+  Wrench 17                             4.0     96 %      96
+  Wrench 18                             4.0     97 %      62
+  Wrench 19                             4.0     90 %     130
   Wrench 20                             4.0     97 %      97
+  Wrench 22                             4.0     84 %     135
+  Wrench 24                             4.0     97 %     157
+  Wrench 8                              4.0     89 %     185
+  Cardboard box 90                      0.0    100 %      74
+  Clamp 133                             0.0    100 %      90
+  Pliers 7                              0.0     99 %     230
+  Product package 169                   0.0     97 %     116
+  Shelf box 160                         0.0     84 %      96
+  Tape roll 105                         0.0    100 %      71
+  Tool 141                              0.0    100 %     145
+  Tool 143                              0.0     89 %      91
   Tool 144                              0.0    100 %     105
+  Tool 148                              0.0    100 %      57
+  Tool 150                              0.0    100 %     204
+  Wrench 11                             0.0     99 %     126
   Wrench 14                             0.0     91 %      58
   Wrench 21                             0.0     97 %      78
-  Tape roll 105                         0.0    100 %      71
-  Product package 169                   0.0     97 %     116
-  Clamp 133                             0.0    100 %      90
-  Tool 141                              0.0    100 %     145
-  Shelf box 160                         0.0     84 %      96
-  Pliers 7                              0.0     99 %     230
-  Cardboard box 90                      0.0    100 %      74
-  Wrench 11                             0.0     99 %     126
-  Tool 150                              0.0    100 %     204
   Wrench 23                             0.0     98 %      66
-  Tool 143                              0.0     89 %      91
-  Tool 148                              0.0    100 %      57

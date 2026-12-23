@@ -122,7 +122,7 @@ Each chair is placed from its five-star base and turned from its backrest:
 | Chair 7 | 3683-4267 x 2490-3440 | 3 | five-star fit | 11.9 | 5.2 | 3405, 5127 | 80.0 | 1 | 0.47 | 0.55 | 5.7, 63 % |
 | Chair 8 | 2916-3041 x 2329-2865 | 0 | backrest top edge |  |  | 3682, 8191 | 26.7 | 1 | 0.42 | 0.42 | 8.0, 57 % |
 | Chair 9 | 4106-4250 x 2333-2586 | 0 | outline top as backrest top (moved 170 mm out) |  |  | 7166, 9731 | 151.8 | 1 | 0.35 | 0.25 | 8.9, 50 % |
-| Chair 10 | 4538-4609 x 2405-2578 | 0 | lowest point |  |  | 11294, 13737 | 151.8 | 0.974 | 0.19 | 0.20 | 25.0, 0 % |
+| Chair 10 | 4538-4609 x 2405-2578 | 0 | lowest point |  |  | 11294, 13737 | 151.8 | 0.974 | 0.19 | 0.20 | >= 25 (cap), 0 % |
 | Chair 11 | 2155-2409 x 2390-2581 | 0 | outline top as backrest top |  |  | 1897, 7795 | -140.4 | 0.974 | 0.44 | 0.80 | 6.8, 66 % |
 | Chair 12 | 6608-6980 x 2515-3375 | 1 | outline top as backrest top |  |  | 6341, 3504 | -37.3 | 0.987 | 0.50 | 0.65 | 8.0, 58 % |
 | Chair 13 | 2685-2828 x 2248-2684 | 0 | outline top as backrest top |  |  | 5618, 14837 | 128.0 | 1 | 0.54 | 0.60 | 5.7, 67 % |
@@ -182,7 +182,8 @@ The photo was gone through region by region (six ruler crops). Counts in the pho
   1.2 stops (two white walls -0.64 and +0.78, the floor +0.90, a desk top -1.17, the big column -0.05).
 - **Chairs, per object** (the last column of the chair table, from [`out/edges.txt`](out/edges.txt)): median edge
   distance 5.7 px for chairs 5, 6, 7 and 13, 7 to 9 px for chairs 8, 9, 11, 12 and 14, 11 to 12 px for chairs 1 to
-  4, 15 and 17, and 25 px for chair 10 (a far chair with few edge pixels). Chair 16 is too small to score.
+  4, 15 and 17, and 25 px or more for chair 10 (a far chair with few edge pixels; 25 px is the cap of the score).
+  Chair 16 is too small to score.
 - **Consistency** ([`out/check.txt`](out/check.txt)): no penetrations, nothing floating, nothing unsupported. The
   room shell, the floor boards and the ceiling (laid edge to edge by construction) are left out of the sampling,
   which would otherwise take tens of millions of samples.

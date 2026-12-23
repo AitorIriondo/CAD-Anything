@@ -5,6 +5,7 @@ from cadanything.model import Model, Evidence
 from cadanything import shapes as S
 from cadanything.check import check
 from cadanything.mesh import export
+from cadanything.overlay import px_text
 
 
 def scene(cup_z=750.0):
@@ -38,6 +39,12 @@ class ModelCheck(unittest.TestCase):
             for ext in ("step", "glb", "stl"):
                 p = export(m, os.path.join(d, f"tiny.{ext}"))
                 self.assertGreater(os.path.getsize(p), 1000)
+
+
+class EdgeText(unittest.TestCase):
+    def test_capped_value(self):
+        self.assertEqual(px_text(25.0, 25.0, 0), ">= 25 (cap)")
+        self.assertEqual(px_text(12.04, 25.0), "  12.0")
 
 
 if __name__ == "__main__":

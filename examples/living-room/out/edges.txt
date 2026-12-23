@@ -9,18 +9,18 @@ per object (median px, share within 8 px, edge pixels):
   String of pearls                8.0     54 %    1564
   Vase                            8.0     53 %     149
   Mirror                          5.7     62 %    2485
-  U sculpture                     5.7     59 %     176
   Shelf banana plant              5.7     61 %     857
   Side table                      5.7     57 %     348
+  U sculpture                     5.7     59 %     176
   Clay knot                       4.0     89 %      79
-  Sideboard                       4.0     83 %    4182
-  Pouf                            4.0     74 %     541
-  Snake plant                     4.0     74 %    4128
-  Shaker                          4.0     93 %      91
-  Floor                           4.0     57 %    8589
-  Rug                             4.0     93 %    2825
-  Planter shelf                   4.0     76 %     543
   Dieffenbachia                   4.0     66 %    4295
+  Floor                           4.0     57 %    8589
   Pampas grass                    4.0     74 %    5510
-  Tray                            4.0     80 %     427
+  Planter shelf                   4.0     76 %     543
+  Pouf                            4.0     74 %     541
+  Rug                             4.0     93 %    2825
+  Shaker                          4.0     93 %      91
+  Sideboard                       4.0     83 %    4182
+  Snake plant                     4.0     74 %    4128
   Stone knot                      4.0     76 %     118
+  Tray                            4.0     80 %     427

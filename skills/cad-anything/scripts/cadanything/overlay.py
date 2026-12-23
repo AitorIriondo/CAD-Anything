@@ -81,8 +81,9 @@ def side_by_side(photo, render, out, height=900, gap=12, labels=("source", "mode
 
 
 def edge_agreement(model, cam, photo, scale=0.5, canny=(60, 160), max_px=25, tol_px=8.0):
-    """{"median_px", "within", "tol_px", "objects": {obj: (median px, share within tol_px, edge pixels)}} at the given
-    scale; distances are in full-resolution pixels (one pixel at scale s is 1/s full pixels)."""
+    """{"median_px", "within", "tol_px", "cap_px", "objects": {obj: (median px, share within tol_px, edge pixels)}} at
+    the given scale; distances are in full-resolution pixels (one pixel at scale s is 1/s full pixels). Distances are
+    capped at max_px, so a median equal to the cap means "max_px or more": write it with px_text."""
     import cv2
     from scipy.ndimage import distance_transform_edt
     rgb, zb, pid = from_camera(model, cam, scale)
@@ -102,7 +103,16 @@ def edge_agreement(model, cam, photo, scale=0.5, canny=(60, 160), max_px=25, tol
         if sel.sum() >= 20:
             objs[o] = (float(np.median(d[sel])), float((d[sel] <= tol_px).mean()), int(sel.sum()))
     return {"median_px": float(np.median(d)) if len(d) else None, "within": float((d <= tol_px).mean()) if len(d) else None, "tol_px": tol_px,
+            "cap_px": float(max_px),
             "edge_pixels": int(me.sum()), "objects": dict(sorted(objs.items(), key=lambda kv: (-kv[1][0], kv[0])))}
+
+
+def px_text(value, cap, width=6, digits=1):
+    """An edge distance for a report: the number, or ">= cap (cap)" when it lies at the cap of edge_agreement, since
+    the true distance is then unknown and at least the cap."""
+    if value is not None and value >= cap - 1e-9:
+        return f">= {cap:g} (cap)".rjust(width)
+    return f"{value:{width}.{digits}f}"
 
 
 def exposure_offset(photo, render, patches, scale=None):
