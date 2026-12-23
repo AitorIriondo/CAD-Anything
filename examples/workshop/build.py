@@ -760,6 +760,8 @@ def build():
     m = Model("Workshop")
     room(m)
     pegboards(m)
+    print(f"pegboard holes drilled on the fitted grids: {sum(HOLES.values())} ("
+          + ", ".join(f"{k} {v}" for k, v in HOLES.items()) + ")")
     print("flat items:", flat_items(m))
     pegs(m)
     tv_and_receiver(m)

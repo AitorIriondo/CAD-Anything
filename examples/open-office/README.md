@@ -32,7 +32,7 @@ The page address was not checked; the id is as it came with the file.
     heads and two cable trays.
 - People are left out of the model.
 - `out/open-office.step` (named, coloured parts) and `out/open-office.glb`. Run `build.py` to make them (the STEP
-  file is 170 MB: every floor board and leaf is a solid).
+  file is 218 MB: every floor board and leaf is a solid).
 - [Drawings](out/drawings/) of a pod desk, a chair and a monitor.
 - [`out/evidence.md`](out/evidence.md) says how each object is known; [`out/check.txt`](out/check.txt): nothing
   floats, nothing cuts into anything (leaves resting on a desk top are listed as an allowed contact).
@@ -40,7 +40,7 @@ The page address was not checked; the id is as it came with the file.
 ## How it was measured
 
 1. **No grid, but two families of straight lines at right angles.** The floor boards and the ceiling joists run
-   one way, the big ceiling beams the other. Sequential RANSAC on 2,874 line segments
+   one way, the big ceiling beams the other. Sequential RANSAC on 2,876 line segments
    ([`cadanything.vps`](../../skills/cad-anything/scripts/cadanything/vps.py), CLI [`tools/vps.py`](tools/vps.py)) finds their vanishing points at (13516, 2298) and (630, 2064), and the
    verticals' at (7696, -307931).
 2. **The camera.** The two horizontal vanishing points at a right angle give **f = 5364 px** (a 27.6 mm lens on full

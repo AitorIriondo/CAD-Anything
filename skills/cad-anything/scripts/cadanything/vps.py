@@ -70,9 +70,10 @@ def _small_grey(img, k):
 
 def find_vps(gray, n=6, k=0.5, min_len=40, tol_deg=1.0):
     """Up to n vanishing points of a photo, strongest first: [{"vp": (x, y) full-size px or None when at infinity,
-    "homog": unit 3-vector in full-size px, "support_px", "segments"}]. The photo (grey, or BGR) is searched at
-    scale k."""
+    "homog": unit 3-vector in full-size px, "support_px", "segments", "of_segments"}]. "of_segments" is the number of
+    line segments of the photo, the same in every entry. The photo (grey, or BGR) is searched at scale k."""
     S = segments(_small_grey(gray, k), min_len).astype(float)
+    total = len(S)
     found = []
     for i in range(n):
         if len(S) < 4:
@@ -81,7 +82,7 @@ def find_vps(gray, n=6, k=0.5, min_len=40, tol_deg=1.0):
         p = v[:2] / v[2] / k if abs(v[2]) > 1e-9 else None
         h = np.array([v[0], v[1], v[2] * k])               # the same point in full-size pixels
         found.append({"vp": None if p is None else p.tolist(), "homog": (h / np.linalg.norm(h)).tolist(),
-                      "support_px": float(sc / k), "segments": int(inl.sum())})
+                      "support_px": float(sc / k), "segments": int(inl.sum()), "of_segments": total})
         S = S[~inl]
     return found
 

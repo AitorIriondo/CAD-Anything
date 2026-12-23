@@ -85,11 +85,17 @@ def load_instances(min_score=0.4):
 
 
 def panels(gray):
-    out = {}
+    out, found = {}, 0
     for b, box in M["boards"].items():
         q = detect_dots(gray, box, min_d=7, max_d=18)
+        found += len(q)
+        one = fit_grid(q)                                # the whole board as one grid: the seam shows in its error
         for part, sel in (("top", q[:, 1] < M["seam_v"][b]), ("bottom", q[:, 1] >= M["seam_v"][b])):
             out[f"{b}_{part}"] = fit_grid(q[sel])
+        print(f"{b} board: {len(q)} holes found; one grid: {len(one.idx)} indexed, rms {one.rms_px:.1f} px; per panel: "
+              + ", ".join(f"{part} {len(out[f'{b}_{part}'].idx)} indexed, rms {out[f'{b}_{part}'].rms_px:.1f} px"
+                          for part in ("top", "bottom")))
+    print(f"holes found on both boards: {found}")
     return out
 
 

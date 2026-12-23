@@ -82,6 +82,8 @@ def main():
     img = cv2.imread(str(PHOTO))
     gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
     vps = find_vps(gray, n=6, k=0.5, min_len=40, tol_deg=1.0)
+    if vps:
+        print(f"{vps[0]['of_segments']} line segments; sequential RANSAC takes six vanishing points from them")
     for i, q in enumerate(vps):
         print(f"VP {i}: {q['vp'] and [round(c) for c in q['vp']]}, {q['segments']} segments, {q['support_px']:.0f} px")
     hor = [q for q in vps if q["vp"] is not None and abs(q["vp"][1] - H / 2) < 1500]

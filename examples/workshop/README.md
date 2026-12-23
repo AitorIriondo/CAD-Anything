@@ -29,7 +29,7 @@ file name, so the credit stays with the picture.
   - the TV, the receiver, the wall pipes, the string lights, and the sink with its towel;
   - the saddle on its repair stand in front. It is lofted from its side profile in the photo, and its width from nose
     to tail comes from a typical saddle plan. Rails are added underneath.
-- `out/workshop.step` (named, coloured parts) and `out/workshop.glb`. Run `build.py` to make them. At 69 MB they are
+- `out/workshop.step` (named, coloured parts) and `out/workshop.glb`. Run `build.py` to make them. At 302 MB they are
   not kept in the repository.
 - [Drawings](out/drawings/) of the workbench, the right pegboard (both panels and every hole), the corner shelf and the
   fire extinguisher.
@@ -41,7 +41,7 @@ file name, so the credit stays with the picture.
 1. **The pegboards are the ruler.**
    - `cadanything.grid` finds 841 holes and gives each one a column and a row.
    - Each board turned out to be two plywood panels whose hole grids do not line up across the seam. Fitted as one
-     grid, the error was 4 px. Fitted per panel, it is 1.0 to 1.7 px.
+     grid, the right board has an error of 3.9 px. Fitted per panel, it is 1.0 to 1.7 px.
 2. **One camera for all four panels.** The focal length, heading and pitch were fitted together with each panel's
    place and small rotation, using the hole spacing as the unit.
    - Result: **f = 6787 px** (a 50 mm lens on full frame), median error 1.7 px over 778 holes.
@@ -80,11 +80,9 @@ file name, so the credit stays with the picture.
 
 ## How well the model fits the photo
 
-- **Edges.** Measured with the room shell (walls, ceiling, floor) left out, since the photo does not show its corners
-  well:
-  - the model's edges lie a median **4 px** from edges in the photo (full resolution, 4576 × 3432), with **73 %**
-    within 8 px;
-  - for the pegboards and everything on them, 80 % lie within 8 px.
+- **Edges.** The room shell (walls, ceiling, floor) is left out of this score, since the photo does not show its
+  corners well. The model's edges then lie a median **4 px** from edges in the photo (full resolution, 4576 × 3432),
+  with **73 %** within 8 px.
 
   Per object in [`out/edges.txt`](out/edges.txt); [`out/overlay.jpg`](out/overlay.jpg) draws them over the photo.
 - **Colour.** Each part has one physically based material:

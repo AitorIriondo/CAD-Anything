@@ -42,8 +42,8 @@ The photo is a straight-on view of a wall. That shape of photo gives a lot away:
    vanishing point lies at column 2246.5 of 4500.
 3. **Camera height from typical sizes.** In a level, straight-on view every width and height that faces the camera is
    known in units of the camera height H once the row where it stands is read, with no focal length needed. Four
-   typical sizes (sideboard height, side table height, wine glasses, table lamp) give **H = 1404 mm ± 5.3 %**. A
-   fifth, the round mirror, was kept out as a check: it comes out 1065 mm, inside the 600 to 1200 mm range of such
+   typical sizes (sideboard height, side table height, wine glasses, table lamp) give **H = 1403 mm ± 5.3 %**. A
+   fifth, the round mirror, was kept out as a check: it comes out 1064 mm, inside the 600 to 1200 mm range of such
    mirrors.
 4. **Focal length from shapes seen at an angle.** The pouf's brass base ring is a circle: its lower arc fits an
    ellipse whose height to width ratio gives f directly. The side table's top is square. The floor boards are
@@ -53,7 +53,7 @@ The photo is a straight-on view of a wall. That shape of photo gives a lot away:
    the typical armchair seat is 430.
 6. **Everything else in millimetres.** With the camera complete, every mark becomes a point: feet on the floor,
    things on the sideboard top at its measured height, the mirror on the wall plane. The board rows come out exactly
-   218 mm apart, seven times over.
+   217 mm apart, seven times over.
 7. **Plants are measured too.** Every visible leaf was traced in the photo (base, tip, width) and placed at its
    plant's depth, its face toward the camera: 11 banana leaves, 12 Dieffenbachia leaves, 12 snake plant blades, the
    shelf plant and the pampas plumes.
@@ -82,4 +82,4 @@ python examples/living-room/render.py --final --hero      # Blender renders, ove
 python examples/living-room/render.py --calibrate         # re-fit the light level after changing lights
 ```
 
-`render.py` needs Blender 4.2 or newer; the rest needs only the Python packages in `requirements.txt`.
+`render.py` needs Blender 4.2 or newer; the rest needs only the Python packages that `pip install -e .` installs from the repository root.

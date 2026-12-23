@@ -23,7 +23,7 @@ are held back as checks, and every part says whether it was measured, stated, es
   reprojection error.
 - The scale comes from the counter, the plates and the glasses: 28.77 mm per unit ± 3.2 %. The interior width, kept
   out as a check, comes out 2413 mm, inside the range of a house on a road trailer.
-- The model has 44 objects and 351 parts. Its edges lie a median 5.0 to 9.0 px from the edges of three frames, each
+- The model has 44 objects and 357 parts. Its edges lie a median 5.0 to 9.0 px from the edges of three frames, each
   seen from its own solved camera.
 
 ### A 2D drawing: a 1919 side bearing ([`examples/from-drawing`](../examples/from-drawing/))
