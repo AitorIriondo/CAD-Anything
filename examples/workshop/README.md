@@ -34,7 +34,10 @@ file name, so the credit stays with the picture.
 - [Drawings](out/drawings/) of the workbench, the right pegboard (both panels and every hole), the corner shelf and the
   fire extinguisher.
 - [`out/evidence.md`](out/evidence.md) says how each object is known, and [`out/check.txt`](out/check.txt) shows that
-  nothing floats and nothing cuts into anything.
+  nothing floats and nothing cuts into anything. It also lists what the check leaves out. The string lights are
+  skipped, and 147 of the 154 objects checked are exempted from the support test: the pegboards and their pegs, the
+  TV, the receiver, the shelf, the towel, the fire extinguishers, and every numbered item, which includes the things
+  on the bench, the sink, the shelf and the right table. For this scene the support test therefore says little.
 
 ## How it was measured
 

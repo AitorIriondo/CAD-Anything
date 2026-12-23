@@ -186,7 +186,9 @@ The photo was gone through region by region (six ruler crops). Counts in the pho
   Chair 16 is too small to score.
 - **Consistency** ([`out/check.txt`](out/check.txt)): no penetrations, nothing floating, nothing unsupported. The
   room shell, the floor boards and the ceiling (laid edge to edge by construction) are left out of the sampling,
-  which would otherwise take tens of millions of samples.
+  which would otherwise take tens of millions of samples. The 17 windows, the 21 pendants, the 3 ducts, the 3
+  sprinkler pipes, the 2 cable trays and the exit sign are left out as well, and the 11 columns and the sprinkler
+  riser are exempted from the support test. `check.txt` lists every one of them.
 
 ## What is not right yet
 

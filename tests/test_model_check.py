@@ -41,6 +41,19 @@ class ModelCheck(unittest.TestCase):
                 self.assertGreater(os.path.getsize(p), 1000)
 
 
+    def test_report_lists_what_was_left_out(self):
+        m = scene()
+        m.add("Floor | slab", S.box(3000, 3000, 20, at=(0, 0, -20)), "oak")
+        m.add("Poster", S.box(500, 5, 700, at=(0, 400, 1200)), "paper")          # touches nothing: exempt only from support
+        m.add("Mug", S.cyl(40, 95, at=(200, 0, 740)), "ceramic_white")           # sunk into the top, allowed
+        r = check(m, skip=r"^Floor", wall_mounted=r"Poster", allow=[("Mug", "Table")])
+        self.assertEqual(r["skipped"], ["Floor"]); self.assertEqual(r["exempted"], ["Poster"])
+        self.assertEqual(r["allowed"], [["Mug", "Table"]])
+        self.assertIn("skipped (not checked): Floor", r["text"])
+        self.assertIn("exempted from the support test (wall_mounted): Poster", r["text"])
+        self.assertIn("allowed contacts (meant to overlap): Mug / Table", r["text"])
+
+
 class EdgeText(unittest.TestCase):
     def test_capped_value(self):
         self.assertEqual(px_text(25.0, 25.0, 0), ">= 25 (cap)")

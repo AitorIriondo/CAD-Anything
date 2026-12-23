@@ -44,16 +44,20 @@ def key2(xy):
 def check(model, skip=r"^$", wall_mounted=r"(poster|tv|window|mirror|frame|shelf|lamp|light|clock|bracket|print|pegboard|board|curtain|sign)",
           floor=r"^(Floor|Room|Ground|Walls?)\b", tol_mm=8.0, spacing_mm=6.5, top=40, allow=()):
     """Consistency report of a cadanything Model (see the module notes). allow: object pairs that are meant to
-    overlap (a plant rooted in its soil, a cushion pressed into a seat); they are listed, not reported."""
+    overlap (a plant rooted in its soil, a cushion pressed into a seat); they are listed, not reported.
+    The report also lists what was left out: the objects skipped (`skip`), the allowed pairs that overlap, and the
+    objects exempted from the support test (`wall_mounted`), in "text" and as "skipped", "allowed", "exempted"."""
     tol, spacing = tol_mm / 1000.0, spacing_mm / 1000.0
     rng = np.random.default_rng(0)
     skip = re.compile(skip)
     P, PART, OBJ = [], [], []
-    labels, objects, obj_index = [], [], {}
+    labels, objects, obj_index, skipped = [], [], {}, []
     for label, mat, T in model_triangles(model, 1.0, 0.4):
         T = T / 1000.0
         o = object_of(label)
         if skip.search(label) or skip.search(o):
+            if o not in skipped:
+                skipped.append(o)
             continue
         pts = sample(T, spacing, rng)
         pid = len(labels); labels.append(label)
@@ -120,6 +124,7 @@ def check(model, skip=r"^$", wall_mounted=r"(poster|tv|window|mirror|frame|shelf
         obj_labels.setdefault(part_obj[pid], []).append(lb)
     named = lambda rx, oid: bool(rx.search(objects[oid]) or any(rx.search(lb) for lb in obj_labels.get(oid, [])))
     floating, unsupported = [], []
+    exempted = [o for oid, o in enumerate(objects) if not floor_re.search(o) and named(wall_re, oid)]
     for oid, o in enumerate(objects):
         if floor_re.search(o):
             continue
@@ -154,7 +159,10 @@ def check(model, skip=r"^$", wall_mounted=r"(poster|tv|window|mirror|frame|shelf
     allowed = {tuple(sorted(p)) for p in allow}
     pen = sorted(((k, v) for k, v in worst.items() if k not in allowed), key=lambda kv: -kv[1][0])
     ok_pairs = [k for k in worst if k in allowed]
+    skipped = [o for o in skipped if o not in obj_index]          # an object with some parts kept is checked
     L = [f"{len(objects)} objects, {len(labels)} parts, {len(P)} samples",
+         "skipped (not checked): " + (", ".join(skipped) or "none"),
+         "exempted from the support test (wall_mounted): " + (", ".join(exempted) or "none"),
          f"PENETRATIONS deeper than {tol * 1000:.0f} mm: {len(pen)} pairs (deepest first)"]
     for (o1, o2), (d, at, l1, l2) in pen[:top]:
         L.append(f"  {d * 1000:5.0f} mm  {o1}  <->  {o2}   at {[round(1000 * v) for v in at]} mm   [{l1} / {l2}]")
@@ -166,4 +174,5 @@ def check(model, skip=r"^$", wall_mounted=r"(poster|tv|window|mirror|frame|shelf
     L += [f"  {o}  (lowest z {z0 * 1000:.0f} mm, nearest surface below " + ("none" if g is None else f"{g * 1000:.0f} mm away") + ")"
           for o, z0, g in unsupported]
     return {"penetrations": [[o1, o2, round(d * 1000, 1), [round(1000 * v) for v in at], l1, l2] for (o1, o2), (d, at, l1, l2) in pen],
-            "floating": floating, "unsupported": unsupported, "text": "\n".join(L)}
+            "floating": floating, "unsupported": unsupported, "skipped": skipped, "exempted": exempted,
+            "allowed": [list(k) for k in ok_pairs], "text": "\n".join(L)}

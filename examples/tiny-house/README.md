@@ -33,7 +33,10 @@ it is not linked here. The author's name is in the file name, so the credit stay
 - `out/tiny-house.step` and `out/tiny-house.glb`. Run `build.py` to make them; they are not kept in the repository.
 - [Drawings](out/drawings/) of a chair, the peninsula and the kitchen's end run.
 - [`out/evidence.md`](out/evidence.md) says how each object is known, and [`out/check.txt`](out/check.txt) shows
-  that nothing floats and nothing cuts into anything.
+  that nothing floats and nothing cuts into anything. It also lists what the check leaves out. The floor is skipped,
+  and 22 objects are exempted from the support test: the shelf wall, the three windows and the ceiling, the three
+  shelves with their plants and vases, the pictures, the light switch, the towel and the pendant, and also the sink,
+  the faucet and the coffee machine.
 
 ## How it was measured
 
