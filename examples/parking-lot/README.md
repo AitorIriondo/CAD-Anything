@@ -131,7 +131,7 @@ results in mm are presented in the following table.
 | line | mean | 95 % of points within | largest (where) |
 |---|---|---|---|
 | side silhouette, top (roof, glass, bonnet, tail) | 3.4 | 9.9 | +35.5 (x = -665, where the tailgate meets the bumper lip) |
-| side silhouette, bottom (outside the arches) | 1.3 | 2.2 | -53 (x = -705, the last 12 mm of the tail) |
+| side silhouette, bottom (outside the arches) | 1.3 | 2.1 | -53 (x = -705, the last 10 mm of the tail) |
 | plan outline | 3.1 | 13.8 | +61 (x = -715, the tail tip) |
 | front elevation, body (z 320 to 920) | 12.2 | 30.2 | +34 (z = 865, the shoulder) |
 | rear elevation, body (z 300 to 860) | 16.6 | 30.7 | +36 (z = 855) |
