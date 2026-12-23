@@ -109,8 +109,9 @@ Must pass: every written dimension reproduced within its tolerance, and nothing 
 
    Check every stated size against the catalogue and report the ones outside its range. Write the table to
    `out/brief.md`.
-3. **Named real products.** Use published data and cite the URLs in the README. Model only the features a source
-   describes, and never badges, logos or lettering.
+3. **Named real products.** Search the web for the product before modelling it (see *References from the web*):
+   published dimensions, plus pictures from several sides that show its design lines. Cite the URLs in the README.
+   Model only the features a source shows or describes, and never badges, logos or lettering.
 4. **Consequences.** Compute what the text did not state (clearances, diameters from tyre codes, door space) and
    report it.
 5. **Build and deliver.** Build, check, render (a sun and a sky) and draw. Animate if the brief describes motion
@@ -119,6 +120,25 @@ Must pass: every written dimension reproduced within its tolerance, and nothing 
 Must pass: a complete `brief.md`, a clean `check`, and every stated number reproduced in the model.
 
 ## Shared steps
+
+### References from the web
+
+Any route can name, show or imply a real product: a car model in a brief, a chair brand in a photo, a standard part
+on a drawing. When it does, look it up before modelling, as a designer would:
+
+1. **Search** for published dimensions (maker's data sheets, catalogues) and for pictures from several sides:
+   orthographic outlines or blueprints, press photos (side, front, rear, three-quarter, top) and open-licence photos.
+2. **Keep the pictures out of the repository.** Save them in a scratch folder, use them to measure and to understand
+   the shape, and list each one with its URL under "References used for the shape" in the README. Publish only
+   pictures whose licence allows it, and credit their authors in the file name.
+3. **Turn them into design lines.** Scale each view by a published dimension (the wheelbase, the overall height)
+   and check it against a second one. Write the lines as numeric curves with their source: silhouette, belt and
+   shoulder lines, plan outline, lamp and opening shapes, shut lines.
+4. **Overlay the model on the references** in the same views, and report the deviation per line in mm before
+   rendering anything.
+5. **Build solids.** Keep the shape simple and crisp: a few well-placed surfaces that follow the lines beat many fitted
+   ones. Every part must be a closed, valid solid, panels split at their real gaps, glass and lamps seated in
+   pockets. Never use free surfaces or patches laid over another surface.
 
 ### Known sizes and hold-outs
 
