@@ -83,7 +83,7 @@ it is not linked here. The author's name is in the file name, so the credit stay
 |---|---|---|
 | 129 | 5.8 px | 59 % |
 | 201 | 5.0 px | 64 % |
-| 66 | 9.0 px | 49 % |
+| 66 | 8.9 px | 49 % |
 
 These are 1280 × 720 frames. In frame 66 the tableware and the plants are the weakest parts.
 

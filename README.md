@@ -64,7 +64,7 @@ frames, each seen from its own solved camera.
 |---|---|---|
 | 129 | 5.8 px | 59 % |
 | 201 | 5.0 px | 64 % |
-| 66 | 9.0 px | 49 % |
+| 66 | 8.9 px | 49 % |
 
 The edge distances were measured on frames of 1280 × 720 px. [How it was made](examples/tiny-house/)
 </details>
@@ -123,7 +123,7 @@ Every example has to pass checks that could have failed, as presented in the tab
 | check | what it means | open office | tiny house | 1919 drawing |
 |---|---|---|---|---|
 | **Hold-outs** | known sizes kept out of the scaling must agree afterwards | desks 717 and 748 mm (typical 700 to 770); 10 backrest tops 991 ± 26 mm | inner width 2413 mm (2200 to 2450) | not needed, since the drawing states its sizes; all 31 are met within 0.005 mm |
-| **Edges** | the model's edges, drawn from the solved camera, against the edges of the source | median 12 px at 7008 × 4672; 42 % within 8 px | median 5.0 to 9.0 px at 1280 × 720 on three frames | outlines a median 0.48 mm from the drawn lines; 71 % within 1 mm |
+| **Edges** | the model's edges, drawn from the solved camera, against the edges of the source | median 12 px at 7008 × 4672; 42 % within 8 px | median 5.0 to 8.9 px at 1280 × 720 on three frames | outlines a median 0.48 mm from the drawn lines; 71 % within 1 mm |
 | **Consistency** | no part cuts into another, floats or stands on nothing | 0 · 0 · 0 | 0 · 0 · 0 | one valid solid |
 | **Evidence** | every object marked measured, stated, estimated, typical or guessed | [`evidence.md`](examples/open-office/out/evidence.md) | [`evidence.md`](examples/tiny-house/out/evidence.md) | [`evidence.md`](examples/from-drawing/out/evidence.md) |
 

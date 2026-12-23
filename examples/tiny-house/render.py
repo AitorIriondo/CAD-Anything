@@ -1,6 +1,6 @@
 """Tiny house: renders from the video's own cameras, side by side with the frames, and new viewpoints.
 
-    python examples/tiny-house/render.py [--calibrate] [--quick] [--hero]
+    python examples/tiny-house/render.py [--calibrate] [--quick] [--hero] [--no-blender]
 
 out/compare.jpg   three frames of the video (left) and the model rendered from the same solved cameras (right)
 out/overlay.jpg   the model's edges over frame 129; out/edges.txt the edge agreement on three frames
@@ -60,6 +60,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--quick", action="store_true"); ap.add_argument("--hero", action="store_true")
     ap.add_argument("--calibrate", action="store_true"); ap.add_argument("--samples", type=int, default=160)
+    ap.add_argument("--no-blender", action="store_true", help="only the edge score and the overlay")
     a = ap.parse_args()
     OUT.mkdir(exist_ok=True)
     t = time.time()
@@ -75,6 +76,9 @@ def main():
     (OUT / "edges.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("\n".join(lines))
     overlay(m, B.cam_of(129), B.FRAMES / "f0129.jpg", OUT / "overlay.jpg", scale=1.0, thick=2)
+    if a.no_blender:
+        print(f"done in {time.time() - t:.0f} s")
+        return
     rows = []
     for fr in VIEWS:
         r = render(m, OUT / f"match_{fr}.png", camera=cam(fr), lights=lights(), world=world, samples=24 if a.quick else a.samples,
