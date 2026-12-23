@@ -161,7 +161,7 @@ The agent can then be given a request such as the following one:
 
 > Make a CAD model of this room from office.jpg. The desks are 74 cm high. I want a STEP file and a drawing of one desk.
 
-The package can also be used on its own with Python 3.10 or later, by using the following commands:
+The package can also be used on its own with Python 3.11 or 3.12, by using the following commands:
 
 ```
 pip install -e .                # CadQuery, numpy, OpenCV, trimesh ...

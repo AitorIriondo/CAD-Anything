@@ -5,7 +5,7 @@ to set up, what must pass, and the rules every example follows.
 
 ## Set up
 
-Python 3.11 or 3.12 (CadQuery wheels lag behind the newest Python).
+Python 3.11 or 3.12, the versions CI tests (CadQuery wheels lag behind the newest Python).
 
 ```bash
 git clone https://github.com/AitorIriondo/CAD-Anything

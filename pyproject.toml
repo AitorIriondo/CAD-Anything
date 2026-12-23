@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "Real CAD (CadQuery solids, STEP, drawings) from photos, videos, drawings or text, measured and checked against ground truth."
 readme = "README.md"
 license = {text = "MIT"}
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 authors = [{name = "Aitor Iriondo Pascual"}]
 dependencies = ["cadquery>=2.4", "numpy>=1.24", "scipy>=1.10", "pillow>=10", "trimesh>=4", "matplotlib>=3.7", "opencv-python-headless>=4.8"]
 

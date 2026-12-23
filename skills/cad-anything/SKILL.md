@@ -22,7 +22,7 @@ Copy the flagship closest to your source and change it. Do not start from an emp
 
 ## Set up
 
-Python 3.10+ in a `.venv` in the person's project, never their system Python:
+Python 3.11 or 3.12 in a `.venv` in the person's project, never their system Python:
 
 ```
 python -m venv .venv

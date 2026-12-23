@@ -3,7 +3,7 @@
     python -m cadanything.doctor            # or: cadanything-doctor
     python -m cadanything.doctor --quick    # skip the slower probes (Blender's GPU list)
 
-Required: Python 3.10+, cadquery (with a working OpenCascade kernel), numpy, scipy, trimesh, opencv, matplotlib, pillow.
+Required: Python 3.11 or 3.12, cadquery (with a working OpenCascade kernel), numpy, scipy, trimesh, opencv, matplotlib, pillow.
 Optional: Blender 4.2+ (photo-real renders and videos), imageio-ffmpeg (videos), pycolmap (structure from motion
 for video sources), SAM 3 (object outlines from text prompts; its own environment), an NVIDIA GPU.
 Exit code 1 when a required item fails. No network calls.
@@ -56,8 +56,11 @@ def _version(mod):
 
 def check_python():
     v = platform.python_version()
-    ok = sys.version_info >= (3, 10)
-    return ("Python", OK if ok else MISSING, v, "" if ok else "install Python 3.10 or newer (3.12 recommended)")
+    if sys.version_info < (3, 11):
+        return ("Python", MISSING, v, "install Python 3.11 or 3.12")
+    if sys.version_info >= (3, 13):
+        return ("Python", WARN, v, "not tested: CI tests 3.11 and 3.12")
+    return ("Python", OK, v, "")
 
 
 def check_required():
