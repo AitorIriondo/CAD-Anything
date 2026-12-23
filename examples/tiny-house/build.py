@@ -51,9 +51,9 @@ def palette():
     """Colours from frame 129 with the light's cast removed: the white plates and the white column are the grey
     references (their colour in the frame is the light's colour)."""
     global PAL
-    from sfmtools import masks
+    from cadanything.sfm import sam3_masks
     img = cv2.cvtColor(cv2.imread(str(FRAMES / "f0129.jpg")), cv2.COLOR_BGR2RGB)
-    M = masks(129)
+    M = sam3_masks(HERE / "data" / "sam3_f0129.json", (720, 1280))
     neutral = []
     for sc, m, b in M.get("plate", []):
         if sc > 0.7:

@@ -1,0 +1,678 @@
+{
+ "source": "side-bearing_drawing-by-Ralph-Flagg-Windoes_Commons-93571948.pdf",
+ "page": 75,
+ "plate": "Supplementary Plate 8",
+ "image": "plate_S8.png",
+ "size_px": [
+  2238,
+  1542
+ ],
+ "projection": "third angle: front view, right side view to its right, section A-B below the front view",
+ "views": {
+  "front": "the bearing face, looking at the box; hidden lines show the two pockets and the rib",
+  "side": "right side view, cut on the vertical centre plane (hatched): the box is open at the back",
+  "section": "section A-B: a horizontal cut through the lower pocket, seen from below, the front wall at the top"
+ },
+ "notes_on_sheet": [
+  "CAR BODY SIDE BEARING FOR U.P. REFR. CARS",
+  "MALLEABLE IRON",
+  "4 PER CAR",
+  "ALL HOLES 11/16 D"
+ ],
+ "scale_px_per_inch": {
+  "all": 74.173,
+  "front": 74.363,
+  "side": 74.079,
+  "section": 73.968,
+  "front_horizontal": 74.164,
+  "front_vertical": 74.677
+ },
+ "printed_scale": "1:4.04 (one inch of the part is 0.247 in on the printed page)",
+ "lines_px": {
+  "front.left": [
+   470.75,
+   1.0
+  ],
+  "front.right": [
+   1064.0,
+   0.5
+  ],
+  "front.vcl": [
+   771.0,
+   0.0
+  ],
+  "front.hcl": [
+   579.5,
+   0.0
+  ],
+  "front.top_TL": [
+   240.5,
+   1.5
+  ],
+  "front.top_TR": [
+   243.0,
+   0.0
+  ],
+  "front.bot_BL": [
+   916.0,
+   1.0
+  ],
+  "front.bot_BR": [
+   916.5,
+   0.5
+  ],
+  "front.box_top_out": [
+   458.5,
+   4.0
+  ],
+  "front.box_top_in": [
+   467.25,
+   4.5
+  ],
+  "front.box_bot_out": [
+   739.25,
+   4.0
+  ],
+  "front.box_bot_in": [
+   730.5,
+   4.5
+  ],
+  "side.top": [
+   239.5,
+   0.0
+  ],
+  "side.bot": [
+   915.5,
+   0.0
+  ],
+  "side.hole_up": [
+   332.75,
+   0.5
+  ],
+  "side.cl": [
+   580.5,
+   0.5
+  ],
+  "side.hole_lo": [
+   824.25,
+   0.5
+  ],
+  "side.back": [
+   1637.5,
+   2.0
+  ],
+  "side.flange_front": [
+   1606.25,
+   2.0
+  ],
+  "side.boss_front": [
+   1598.5,
+   1.5
+  ],
+  "side.box_front": [
+   1453.0,
+   1.5
+  ],
+  "side.front_in": [
+   1479.75,
+   0.5
+  ],
+  "side.box_top": [
+   452.0,
+   3.0
+  ],
+  "side.top_in": [
+   481.0,
+   1.5
+  ],
+  "side.box_bot": [
+   741.0,
+   5.5
+  ],
+  "side.bot_in": [
+   717.0,
+   4.0
+  ],
+  "side.rib_up": [
+   566.0,
+   0.0
+  ],
+  "side.rib_lo": [
+   593.5,
+   0.0
+  ],
+  "sec.left": [
+   479.0,
+   2.0
+  ],
+  "sec.right": [
+   1067.5,
+   4.5
+  ],
+  "sec.front": [
+   1105.5,
+   2.5
+  ],
+  "sec.front_in": [
+   1135.5,
+   1.0
+  ],
+  "sec.back": [
+   1298.0,
+   3.0
+  ],
+  "sec.rib_c": [
+   1216.5,
+   2.0
+  ]
+ },
+ "holes_px": {
+  "TL": {
+   "hole": [
+    581.17,
+    333.27,
+    24.55,
+    3.9
+   ],
+   "boss": [
+    580.11,
+    334.04,
+    63.43,
+    6.39
+   ],
+   "lobe": [
+    581.07,
+    351.56,
+    108.11,
+    0.36
+   ]
+  },
+  "TR": {
+   "hole": [
+    952.5,
+    332.59,
+    24.6,
+    4.43
+   ],
+   "boss": [
+    951.87,
+    332.97,
+    63.6,
+    5.8
+   ],
+   "lobe": [
+    1070.55,
+    221.61,
+    96.47,
+    5.79
+   ]
+  },
+  "BL": {
+   "hole": [
+    582.36,
+    827.48,
+    24.7,
+    4.01
+   ],
+   "boss": [
+    578.11,
+    829.46,
+    61.12,
+    5.32
+   ],
+   "lobe": [
+    584.15,
+    805.81,
+    109.33,
+    0.63
+   ]
+  },
+  "BR": {
+   "hole": [
+    953.82,
+    827.26,
+    24.21,
+    5.67
+   ],
+   "boss": [
+    954.18,
+    826.65,
+    64.28,
+    0.37
+   ],
+   "lobe": [
+    956.6,
+    809.29,
+    105.97,
+    0.6
+   ]
+  }
+ },
+ "hole_pattern_centre_px": [
+  767.46,
+  580.15
+ ],
+ "lobes_fitted": [
+  "TL",
+  "BL",
+  "BR"
+ ],
+ "lobe_centre_toward_box_inch": 0.26,
+ "box_top_arc_px": [
+  777.8,
+  2321.6,
+  1880.6,
+  0.69
+ ],
+ "box_bottom_arc_px": [
+  773.1,
+  2259.8,
+  1541.2,
+  0.71
+ ],
+ "box_height_on_centre_line_px": 276.0,
+ "rib_arc_px": [
+  774.0,
+  1740.4,
+  524.7,
+  2.29
+ ],
+ "dimensions": [
+  {
+   "view": "front",
+   "id": "F1",
+   "text": "1 1/2",
+   "inch": 1.5,
+   "mm": 38.1,
+   "what": "left edge to the left hole centres",
+   "kind": "length",
+   "drawn_px": 111.01,
+   "drawn_inch": 1.497,
+   "drawn_minus_stated_inch": -0.003
+  },
+  {
+   "view": "front",
+   "id": "F2",
+   "text": "2 1/2",
+   "inch": 2.5,
+   "mm": 63.5,
+   "what": "left hole centres to the vertical centre line",
+   "kind": "length",
+   "drawn_px": 189.24,
+   "drawn_inch": 2.551,
+   "drawn_minus_stated_inch": 0.051
+  },
+  {
+   "view": "front",
+   "id": "F3",
+   "text": "2 1/2",
+   "inch": 2.5,
+   "mm": 63.5,
+   "what": "vertical centre line to the right hole centres",
+   "kind": "length",
+   "drawn_px": 182.16,
+   "drawn_inch": 2.456,
+   "drawn_minus_stated_inch": -0.044
+  },
+  {
+   "view": "front",
+   "id": "F4",
+   "text": "1 1/2",
+   "inch": 1.5,
+   "mm": 38.1,
+   "what": "right hole centres to the right edge",
+   "kind": "length",
+   "drawn_px": 110.84,
+   "drawn_inch": 1.494,
+   "drawn_minus_stated_inch": -0.006
+  },
+  {
+   "view": "front",
+   "id": "F5",
+   "text": "8",
+   "inch": 8.0,
+   "mm": 203.2,
+   "what": "overall width",
+   "kind": "length",
+   "drawn_px": 593.25,
+   "drawn_inch": 7.998,
+   "drawn_minus_stated_inch": -0.002
+  },
+  {
+   "view": "front",
+   "id": "F6",
+   "text": "3 5/16",
+   "inch": 3.3125,
+   "mm": 84.137,
+   "what": "upper hole centres to the horizontal centre line",
+   "kind": "length",
+   "drawn_px": 246.57,
+   "drawn_inch": 3.324,
+   "drawn_minus_stated_inch": 0.011
+  },
+  {
+   "view": "front",
+   "id": "F7",
+   "text": "3 5/16",
+   "inch": 3.3125,
+   "mm": 84.137,
+   "what": "horizontal centre line to the lower hole centres",
+   "kind": "length",
+   "drawn_px": 247.87,
+   "drawn_inch": 3.342,
+   "drawn_minus_stated_inch": 0.03
+  },
+  {
+   "view": "front",
+   "id": "F8",
+   "text": "1 1/4",
+   "inch": 1.25,
+   "mm": 31.75,
+   "what": "upper hole centres to the top of the upper lobes",
+   "kind": "length",
+   "drawn_px": 91.18,
+   "drawn_inch": 1.229,
+   "drawn_minus_stated_inch": -0.021
+  },
+  {
+   "view": "front",
+   "id": "F9",
+   "text": "1 1/4",
+   "inch": 1.25,
+   "mm": 31.75,
+   "what": "lower hole centres to the bottom of the lower lobes",
+   "kind": "length",
+   "drawn_px": 88.88,
+   "drawn_inch": 1.198,
+   "drawn_minus_stated_inch": -0.052
+  },
+  {
+   "view": "front",
+   "id": "F10",
+   "text": "3 3/4",
+   "inch": 3.75,
+   "mm": 95.25,
+   "what": "height of the bearing box",
+   "kind": "length",
+   "drawn_px": 280.75,
+   "drawn_inch": 3.785,
+   "drawn_minus_stated_inch": 0.035
+  },
+  {
+   "view": "front",
+   "id": "F11",
+   "text": "3 1/2",
+   "inch": 3.5,
+   "mm": 88.9,
+   "what": "height of the flat bearing face (the inner of the two edge lines)",
+   "kind": "length",
+   "drawn_px": 263.25,
+   "drawn_inch": 3.549,
+   "drawn_minus_stated_inch": 0.049
+  },
+  {
+   "view": "front",
+   "id": "F12",
+   "text": "3/4",
+   "inch": 0.75,
+   "mm": 19.05,
+   "what": "radius of the bosses round the holes (\"3/4 R\")",
+   "kind": "radius",
+   "drawn_px": 63.1,
+   "drawn_inch": 0.851,
+   "drawn_minus_stated_inch": 0.101
+  },
+  {
+   "view": "front",
+   "id": "F13",
+   "text": "1 1/2",
+   "inch": 1.5,
+   "mm": 38.1,
+   "what": "radius of the outer lobe arcs (\"1 1/2 R\")",
+   "kind": "radius",
+   "drawn_px": 107.8,
+   "drawn_inch": 1.453,
+   "drawn_minus_stated_inch": -0.047
+  },
+  {
+   "view": "front",
+   "id": "F14",
+   "text": "24",
+   "inch": 24.0,
+   "mm": 609.6,
+   "what": "radius of the box's upper edge (\"24 R\")",
+   "kind": "radius",
+   "drawn_px": 1880.58,
+   "drawn_inch": 25.354,
+   "drawn_minus_stated_inch": 1.354
+  },
+  {
+   "view": "front",
+   "id": "F15",
+   "text": "11/16",
+   "inch": 0.6875,
+   "mm": 17.462,
+   "what": "diameter of all holes (\"ALL HOLES 11/16 D\")",
+   "kind": "diameter",
+   "drawn_px": 49.03,
+   "drawn_inch": 0.661,
+   "drawn_minus_stated_inch": -0.026
+  },
+  {
+   "view": "side",
+   "id": "S1",
+   "text": "9 1/8",
+   "inch": 9.125,
+   "mm": 231.775,
+   "what": "overall height",
+   "kind": "length",
+   "drawn_px": 676.0,
+   "drawn_inch": 9.114,
+   "drawn_minus_stated_inch": -0.011
+  },
+  {
+   "view": "side",
+   "id": "S2",
+   "text": "1 1/4",
+   "inch": 1.25,
+   "mm": 31.75,
+   "what": "top to the upper hole centre line",
+   "kind": "length",
+   "drawn_px": 93.25,
+   "drawn_inch": 1.257,
+   "drawn_minus_stated_inch": 0.007
+  },
+  {
+   "view": "side",
+   "id": "S3",
+   "text": "3 5/16",
+   "inch": 3.3125,
+   "mm": 84.137,
+   "what": "upper hole centre line to the centre line",
+   "kind": "length",
+   "drawn_px": 247.75,
+   "drawn_inch": 3.34,
+   "drawn_minus_stated_inch": 0.027
+  },
+  {
+   "view": "side",
+   "id": "S4",
+   "text": "3 5/16",
+   "inch": 3.3125,
+   "mm": 84.137,
+   "what": "centre line to the lower hole centre line",
+   "kind": "length",
+   "drawn_px": 243.75,
+   "drawn_inch": 3.286,
+   "drawn_minus_stated_inch": -0.026
+  },
+  {
+   "view": "side",
+   "id": "S5",
+   "text": "1 1/4",
+   "inch": 1.25,
+   "mm": 31.75,
+   "what": "lower hole centre line to the bottom",
+   "kind": "length",
+   "drawn_px": 91.25,
+   "drawn_inch": 1.23,
+   "drawn_minus_stated_inch": -0.02
+  },
+  {
+   "view": "side",
+   "id": "S6",
+   "text": "2 1/2",
+   "inch": 2.5,
+   "mm": 63.5,
+   "what": "overall depth, back face to bearing face",
+   "kind": "length",
+   "drawn_px": 184.5,
+   "drawn_inch": 2.487,
+   "drawn_minus_stated_inch": -0.013
+  },
+  {
+   "view": "side",
+   "id": "S7",
+   "text": "3/8",
+   "inch": 0.375,
+   "mm": 9.525,
+   "what": "thickness of the flange",
+   "kind": "length",
+   "drawn_px": 31.25,
+   "drawn_inch": 0.421,
+   "drawn_minus_stated_inch": 0.046
+  },
+  {
+   "view": "side",
+   "id": "S8",
+   "text": "1/2",
+   "inch": 0.5,
+   "mm": 12.7,
+   "what": "thickness at the bosses",
+   "kind": "length",
+   "drawn_px": 39.0,
+   "drawn_inch": 0.526,
+   "drawn_minus_stated_inch": 0.026
+  },
+  {
+   "view": "side",
+   "id": "S9",
+   "text": "3/8",
+   "inch": 0.375,
+   "mm": 9.525,
+   "what": "upper wall of the box",
+   "kind": "length",
+   "drawn_px": 29.0,
+   "drawn_inch": 0.391,
+   "drawn_minus_stated_inch": 0.016
+  },
+  {
+   "view": "side",
+   "id": "S10",
+   "text": "3/8",
+   "inch": 0.375,
+   "mm": 9.525,
+   "what": "lower wall of the box",
+   "kind": "length",
+   "drawn_px": 24.0,
+   "drawn_inch": 0.324,
+   "drawn_minus_stated_inch": -0.051
+  },
+  {
+   "view": "side",
+   "id": "S11",
+   "text": "3/8",
+   "inch": 0.375,
+   "mm": 9.525,
+   "what": "front wall (the bearing face)",
+   "kind": "length",
+   "drawn_px": 26.75,
+   "drawn_inch": 0.361,
+   "drawn_minus_stated_inch": -0.014
+  },
+  {
+   "view": "side",
+   "id": "S12",
+   "text": "3/8",
+   "inch": 0.375,
+   "mm": 9.525,
+   "what": "middle rib",
+   "kind": "length",
+   "drawn_px": 27.5,
+   "drawn_inch": 0.371,
+   "drawn_minus_stated_inch": -0.004
+  },
+  {
+   "view": "section",
+   "id": "A1",
+   "text": "3/8",
+   "inch": 0.375,
+   "mm": 9.525,
+   "what": "front wall in section A-B",
+   "kind": "length",
+   "drawn_px": 30.0,
+   "drawn_inch": 0.404,
+   "drawn_minus_stated_inch": 0.029
+  },
+  {
+   "view": "section",
+   "id": "A2",
+   "text": "1",
+   "inch": 1.0,
+   "mm": 25.4,
+   "what": "inside of the front wall to the rib's back edge, on the centre line",
+   "kind": "length",
+   "drawn_px": 81.0,
+   "drawn_inch": 1.092,
+   "drawn_minus_stated_inch": 0.092
+  },
+  {
+   "view": "section",
+   "id": "A3",
+   "text": "7",
+   "inch": 7.0,
+   "mm": 177.8,
+   "what": "radius of the rib's back edge (\"7 R\")",
+   "kind": "radius",
+   "drawn_px": 524.74,
+   "drawn_inch": 7.075,
+   "drawn_minus_stated_inch": 0.075
+  },
+  {
+   "view": "section",
+   "id": "A4",
+   "text": "3/8",
+   "inch": 0.375,
+   "mm": 9.525,
+   "what": "outer corners of the box in plan (\"3/8 R\")",
+   "kind": "radius",
+   "drawn_px": null,
+   "drawn_inch": null,
+   "drawn_minus_stated_inch": null
+  },
+  {
+   "view": "section",
+   "id": "A5",
+   "text": "8",
+   "inch": 8.0,
+   "mm": 203.2,
+   "what": "width of the box (not written here: F5 projected)",
+   "kind": "length",
+   "drawn_px": 588.5,
+   "drawn_inch": 7.934,
+   "drawn_minus_stated_inch": -0.066
+  },
+  {
+   "view": "section",
+   "id": "A6",
+   "text": "2 1/2",
+   "inch": 2.5,
+   "mm": 63.5,
+   "what": "depth of the box (not written here: S6 projected)",
+   "kind": "length",
+   "drawn_px": 192.5,
+   "drawn_inch": 2.595,
+   "drawn_minus_stated_inch": 0.095
+  }
+ ]
+}

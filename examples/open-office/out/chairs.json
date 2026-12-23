@@ -13,14 +13,14 @@
    4098,
    2773
   ],
-  "how": "five-star base fitted to 3 casters (rms 17 px); turn from the backrest's top edge (615 mm wide); seat turned so its backrest top meets the outline's top (8 px); moved 30 mm out so the backrest clears the desk top; scaled 0.974 (within the backrest tops' spread)",
+  "how": "five-star base fitted to 3 casters (rms 17 px); turn from the backrest's top edge (615 mm wide); seat turned so its backrest top meets the outline's top (8 px); the fit was refused (column or desk), the measured place kept; scaled 0.974 (within the backrest tops' spread)",
   "place": [
-   4088,
-   2774
+   4098,
+   2773
   ],
-  "turn": 136.0,
-  "iou_before": 0.311,
-  "iou_after": 0.302,
+  "turn": 142.0,
+  "iou_before": 0.436,
+  "iou_after": 0.657,
   "caster_rms_px": 17.4,
   "back_top_px": 8.2
  },
@@ -40,12 +40,12 @@
   ],
   "how": "five-star base fitted to 3 casters (rms 13 px); turn from the backrest's top edge (352 mm wide); seat turned so its backrest top meets the outline's top (18 px)",
   "place": [
-   -155,
-   4582
+   -176,
+   4653
   ],
-  "turn": -158.0,
-  "iou_before": 0.257,
-  "iou_after": 0.31,
+  "turn": -170.0,
+  "iou_before": 0.691,
+  "iou_after": 0.72,
   "caster_rms_px": 12.6,
   "back_top_px": 18.0
  },
@@ -63,14 +63,14 @@
    1046,
    4850
   ],
-  "how": "five-star base fitted to 4 casters (rms 45 px); turn from the backrest's top edge (419 mm wide); seat turned so its backrest top meets the outline's top (8 px)",
+  "how": "five-star base fitted to 4 casters (rms 45 px); turn from the backrest's top edge (419 mm wide); seat turned so its backrest top meets the outline's top (8 px); moved 30 mm out so the backrest clears the desk top; scaled 0.974 (within the backrest tops' spread)",
   "place": [
-   1046,
-   4870
+   1083,
+   4972
   ],
-  "turn": -151.0,
-  "iou_before": 0.33,
-  "iou_after": 0.36,
+  "turn": -162.0,
+  "iou_before": 0.617,
+  "iou_after": 0.689,
   "caster_rms_px": 44.7,
   "back_top_px": 8.1
  },
@@ -88,14 +88,14 @@
    3061,
    3576
   ],
-  "how": "five-star base fitted to 4 casters (rms 26 px); turn from the backrest's top edge (456 mm wide); seat turned so its backrest top meets the outline's top (41 px)",
+  "how": "five-star base fitted to 4 casters (rms 26 px); turn from the backrest's top edge (456 mm wide); seat turned so its backrest top meets the outline's top (41 px); scaled 1.013 (within the backrest tops' spread)",
   "place": [
-   3061,
-   3591
+   3169,
+   3722
   ],
-  "turn": 113.0,
-  "iou_before": 0.281,
-  "iou_after": 0.327,
+  "turn": 118.0,
+  "iou_before": 0.629,
+  "iou_after": 0.735,
   "caster_rms_px": 26.0,
   "back_top_px": 41.4
  },
@@ -113,14 +113,14 @@
    4988,
    8926
   ],
-  "how": "five-star base fitted to 3 casters (rms 16 px); turn from the backrest's top edge (446 mm wide); seat turned so its backrest top meets the outline's top (5 px); moved 80 mm out so the backrest clears the desk top; scaled 0.974 (within the backrest tops' spread)",
+  "how": "five-star base fitted to 3 casters (rms 16 px); turn from the backrest's top edge (446 mm wide); seat turned so its backrest top meets the outline's top (5 px); the fit was refused (column or desk), the measured place kept; moved 110 mm out so the backrest clears the desk top; scaled 0.974 (within the backrest tops' spread)",
   "place": [
-   4970,
-   8833
+   4962,
+   8819
   ],
-  "turn": 163.0,
-  "iou_before": 0.352,
-  "iou_after": 0.331,
+  "turn": 159.0,
+  "iou_before": 0.655,
+  "iou_after": 0.684,
   "caster_rms_px": 16.0,
   "back_top_px": 4.8
  },
@@ -138,14 +138,14 @@
    2005,
    6271
   ],
-  "how": "five-star base fitted to 3 casters (rms 13 px); seat turned so its backrest top meets the outline's top (4 px)",
+  "how": "five-star base fitted to 3 casters (rms 13 px); seat turned so its backrest top meets the outline's top (4 px); scaled 0.974 (within the backrest tops' spread)",
   "place": [
-   2005,
-   6271
+   2025,
+   6411
   ],
-  "turn": -63.0,
-  "iou_before": 0.368,
-  "iou_after": 0.376,
+  "turn": -57.0,
+  "iou_before": 0.418,
+  "iou_after": 0.545,
   "caster_rms_px": 12.5,
   "back_top_px": 4.4
  },
@@ -165,12 +165,12 @@
   ],
   "how": "five-star base fitted to 3 casters (rms 12 px); turn from the backrest's top edge (393 mm wide); seat turned so its backrest top meets the outline's top (5 px)",
   "place": [
-   3335,
-   5117
+   3405,
+   5127
   ],
-  "turn": 91.0,
-  "iou_before": 0.414,
-  "iou_after": 0.404,
+  "turn": 80.0,
+  "iou_before": 0.471,
+  "iou_after": 0.548,
   "caster_rms_px": 11.9,
   "back_top_px": 5.2
  },
@@ -188,14 +188,14 @@
    3682,
    8191
   ],
-  "how": "no caster seen: lowest point; place from the backrest top; turn from the backrest's top edge (271 mm wide); place from the outline's top as the backrest top (it fits the outline better); moved 40 mm out so the backrest clears the desk top; scaled 0.974 (within the backrest tops' spread)",
+  "how": "no caster seen: lowest point; place from the backrest top; turn from the backrest's top edge (271 mm wide); no candidate had the outline's size, the first estimate kept",
   "place": [
-   3861,
-   8862
+   3682,
+   8191
   ],
-  "turn": 31.7,
-  "iou_before": 0.194,
-  "iou_after": 0.333,
+  "turn": 26.7,
+  "iou_before": 0.425,
+  "iou_after": 0.425,
   "caster_rms_px": null,
   "back_top_px": null
  },
@@ -213,14 +213,14 @@
    9701,
    13836
   ],
-  "how": "no caster seen: lowest point",
+  "how": "no caster seen: lowest point; place from the outline's top as the backrest top (it fits the outline better); moved 170 mm out so the backrest clears the desk top",
   "place": [
-   9701,
-   13924
+   7166,
+   9731
   ],
-  "turn": 150.8,
-  "iou_before": 0.313,
-  "iou_after": 0.332,
+  "turn": 151.8,
+  "iou_before": 0.346,
+  "iou_after": 0.253,
   "caster_rms_px": null,
   "back_top_px": null
  },
@@ -238,14 +238,14 @@
    11294,
    13737
   ],
-  "how": "no caster seen: lowest point",
+  "how": "no caster seen: lowest point; no candidate had the outline's size, the first estimate kept; scaled 0.974 (within the backrest tops' spread)",
   "place": [
    11294,
-   13657
+   13737
   ],
-  "turn": 146.8,
-  "iou_before": 0.287,
-  "iou_after": 0.322,
+  "turn": 151.8,
+  "iou_before": 0.19,
+  "iou_after": 0.202,
   "caster_rms_px": null,
   "back_top_px": null
  },
@@ -263,14 +263,14 @@
    2015,
    7405
   ],
-  "how": "no caster seen: lowest point; place from the backrest top; turn from the backrest's top edge (275 mm wide); moved 270 mm out so the backrest clears the desk top; scaled 0.974 (within the backrest tops' spread)",
+  "how": "no caster seen: lowest point; place from the backrest top; turn from the backrest's top edge (275 mm wide); place from the outline's top as the backrest top (it fits the outline better); scaled 0.974 (within the backrest tops' spread)",
   "place": [
-   2086,
-   7596
+   1897,
+   7795
   ],
-  "turn": 170.6,
-  "iou_before": 0.079,
-  "iou_after": 0.1,
+  "turn": -140.4,
+  "iou_before": 0.441,
+  "iou_after": 0.801,
   "caster_rms_px": null,
   "back_top_px": null
  },
@@ -288,14 +288,14 @@
    5757,
    3256
   ],
-  "how": "from 1 caster; place from the backrest top; turn from the backrest's top edge (363 mm wide); moved 150 mm out so the backrest clears the desk top",
+  "how": "from 1 caster; place from the backrest top; turn from the backrest's top edge (363 mm wide); place from the outline's top as the backrest top (it fits the outline better); scaled 0.987 (within the backrest tops' spread)",
   "place": [
-   5855,
-   3154
+   6341,
+   3504
   ],
-  "turn": -64.3,
-  "iou_before": 0.15,
-  "iou_after": 0.133,
+  "turn": -37.3,
+  "iou_before": 0.504,
+  "iou_after": 0.652,
   "caster_rms_px": null,
   "back_top_px": null
  },
@@ -315,12 +315,12 @@
   ],
   "how": "no caster seen: lowest point; place from the backrest top; turn from the backrest's top edge (411 mm wide); place from the outline's top as the backrest top (it fits the outline better)",
   "place": [
-   5698,
-   14711
+   5618,
+   14837
   ],
-  "turn": 106.0,
-  "iou_before": 0.213,
-  "iou_after": 0.35,
+  "turn": 128.0,
+  "iou_before": 0.537,
+  "iou_after": 0.602,
   "caster_rms_px": null,
   "back_top_px": null
  },
@@ -338,19 +338,44 @@
    850,
    8254
   ],
-  "how": "five-star base fitted to 3 casters (rms 21 px); seat turned so its backrest top meets the outline's top (153 px)",
+  "how": "five-star base fitted to 3 casters (rms 21 px); seat turned so its backrest top meets the outline's top (153 px); scaled 0.974 (within the backrest tops' spread)",
   "place": [
-   850,
-   8254
+   862,
+   8314
   ],
-  "turn": -20.0,
-  "iou_before": 0.368,
-  "iou_after": 0.368,
+  "turn": -21.0,
+  "iou_before": 0.237,
+  "iou_after": 0.247,
   "caster_rms_px": 20.5,
   "back_top_px": 152.5
  },
  {
   "id": "Chair 15",
+  "box": [
+   6776,
+   3099,
+   7029,
+   3621
+  ],
+  "score": 0.641,
+  "casters": 0,
+  "base": [
+   5442,
+   3339
+  ],
+  "how": "no caster seen: lowest point; no candidate had the outline's size, the first estimate kept; moved 110 mm out so the backrest clears the desk top; scaled 0.974 (within the backrest tops' spread)",
+  "place": [
+   5527,
+   3269
+  ],
+  "turn": -129.0,
+  "iou_before": 0.231,
+  "iou_after": 0.341,
+  "caster_rms_px": null,
+  "back_top_px": null
+ },
+ {
+  "id": "Chair 16",
   "box": [
    3811,
    2282,
@@ -363,19 +388,19 @@
    16421,
    26744
   ],
-  "how": "no caster seen: lowest point; scaled 0.974 (within the backrest tops' spread)",
+  "how": "no caster seen: lowest point; no candidate had the outline's size, the first estimate kept; scaled 0.974 (within the backrest tops' spread)",
   "place": [
    16421,
    26744
   ],
-  "turn": 148.8,
-  "iou_before": 0.323,
-  "iou_after": 0.341,
+  "turn": 151.8,
+  "iou_before": 0.246,
+  "iou_after": 0.259,
   "caster_rms_px": null,
   "back_top_px": null
  },
  {
-  "id": "Chair 16",
+  "id": "Chair 17",
   "box": [
    5565,
    2746,
@@ -388,14 +413,14 @@
    5938,
    4959
   ],
-  "how": "from 1 caster",
+  "how": "from 1 caster; no candidate had the outline's size, the first estimate kept",
   "place": [
-   6018,
+   5938,
    4959
   ],
-  "turn": -58.7,
-  "iou_before": 0.164,
-  "iou_after": 0.212,
+  "turn": -57.7,
+  "iou_before": 0.113,
+  "iou_after": 0.113,
   "caster_rms_px": null,
   "back_top_px": null
  }

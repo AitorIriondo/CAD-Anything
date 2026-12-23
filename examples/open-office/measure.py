@@ -25,10 +25,9 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1] / "skills" / "cad-anything" / "scripts"))
-sys.path.insert(0, str(HERE / "tools"))
 from cadanything.camera import Camera                                      # noqa: E402
 from cadanything.knownsize import Ref, scale_from, Catalogue                # noqa: E402
-from vps import segments, ransac_vp                                         # noqa: E402
+from cadanything.vps import find_vps, principal_row_and_focal, camera_from_vps  # noqa: E402
 
 PHOTO = HERE / "source" / "open-office_photo-by-tiago-ib-machado_Unsplash-IyBA92qZ3_A.jpg"
 SAM = HERE / "data" / "sam3_outlines.json"
@@ -47,30 +46,10 @@ M = {
 }
 
 
-def find_vps(gray, k=0.5):
-    S = segments(cv2.resize(gray, None, fx=k, fy=k, interpolation=cv2.INTER_AREA), 40).astype(float)
-    found = []
-    for n in range(6):
-        v, inl, sc = ransac_vp(S, tol_deg=1.0, rng=np.random.default_rng(n))
-        p = v[:2] / v[2] / k if abs(v[2]) > 1e-9 else None
-        found.append({"vp": None if p is None else p.tolist(), "homog": (v / np.linalg.norm(v)).tolist(), "support_px": float(sc / k),
-                      "segments": int(inl.sum())})
-        S = S[~inl]
-    return found
-
-
 def camera_from(vp_x, vp_y, f, h=1.0, cy=None):
     """World X toward vp_x, Y toward vp_y (made orthogonal), Z up; camera at (0, 0, h). cy: principal point row
     (the photo's verticals were straightened in editing, which moves it off the centre)."""
-    cx, cy = W / 2, (H / 2 if cy is None else cy)
-    d1 = np.array([vp_x[0] - cx, vp_x[1] - cy, f]); d1 /= np.linalg.norm(d1)
-    d2 = np.array([vp_y[0] - cx, vp_y[1] - cy, f]); d2 /= np.linalg.norm(d2)
-    up = np.cross(d1, d2); up /= np.linalg.norm(up)
-    if up[1] > 0:
-        up = -up                                    # camera y points down
-    Y = np.cross(up, d1)                            # right-handed: X x Y = Z
-    R = np.stack([d1, Y, up], 1)                    # camera axes (rows) in world coordinates
-    return Camera((0, 0, h), R, f, W, H, cx=cx, cy=cy)
+    return camera_from_vps(vp_x, vp_y, f, W, H, height=h, cy=cy)
 
 
 def board_period(cam, img_gray, probes, length=2.5, n=2048):
@@ -102,7 +81,7 @@ def height_units(cam, u, v_floor, v_top):
 def main():
     img = cv2.imread(str(PHOTO))
     gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
-    vps = find_vps(gray)
+    vps = find_vps(gray, n=6, k=0.5, min_len=40, tol_deg=1.0)
     for i, q in enumerate(vps):
         print(f"VP {i}: {q['vp'] and [round(c) for c in q['vp']]}, {q['segments']} segments, {q['support_px']:.0f} px")
     hor = [q for q in vps if q["vp"] is not None and abs(q["vp"][1] - H / 2) < 1500]
@@ -111,17 +90,8 @@ def main():
     left = max([q for q in hor if q["vp"][0] < W / 2], key=lambda q: q["support_px"])
     # principal point row and f from all three VPs (column fixed at the centre): the photo's verticals were
     # straightened in editing, which shifts the principal point up or down
-    from scipy.optimize import least_squares
-    vx, vy = np.array(right["vp"]), np.array(left["vp"])
-    vz = np.array(vert[0]["vp"]) if vert and vert[0]["vp"] else None
-
-    def res(q):
-        p = np.array([W / 2, q[0]]); f2 = q[1] ** 2
-        r = [((vx - p) @ (vy - p) + f2) / 1e6]
-        if vz is not None:
-            r += [0.3 * ((vz - p) @ (vx - p) + f2) / 1e6, 0.3 * ((vz - p) @ (vy - p) + f2) / 1e6]
-        return r
-    cy, f = least_squares(res, [H / 2, 5300]).x
+    vz = vert[0]["vp"] if vert and vert[0]["vp"] else None
+    cy, f = principal_row_and_focal(right["vp"], left["vp"], vz, W, H, f0=5300)
     cam = camera_from(right["vp"], left["vp"], f, cy=cy)
     hdg, pit, rol = cam.angles()
     # check: where does the camera put the vertical vanishing point, and how far is the measured one in angle?

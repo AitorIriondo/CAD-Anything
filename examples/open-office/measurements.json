@@ -11,9 +11,9 @@
     2298.0032563935374
    ],
    "homog": [
-    -0.9858532125063539,
-    -0.16761092479700354,
-    -0.00014587527178708213
+    -0.9858532203733129,
+    -0.16761092613451328,
+    -7.293763647557233e-05
    ],
    "support_px": 197104.29854311253,
    "segments": 916
@@ -24,9 +24,9 @@
     -307931.0212161006
    ],
    "homog": [
-    0.024984036890268475,
-    -0.9996878502105082,
-    6.492933685359e-06
+    0.024984036890663454,
+    -0.9996878502263127,
+    3.2464668427308246e-06
    ],
    "support_px": 44535.38050738974,
    "segments": 238
@@ -37,9 +37,9 @@
     2064.448828685841
    ],
    "homog": [
-    0.29185638029518673,
-    0.9564617058141058,
-    0.0009266024834560393
+    0.29185647426483236,
+    0.9564620137682011,
+    0.0004633013908981473
    ],
    "support_px": 38479.66056263924,
    "segments": 183
@@ -50,9 +50,9 @@
     2652.4553561813696
    ],
    "homog": [
-    -0.981586640156102,
-    -0.19101740005097606,
-    -0.0001440306240071659
+    -0.9815866477921666,
+    -0.1910174015369592,
+    -7.201531256381222e-05
    ],
    "support_px": 31944.980333954256,
    "segments": 204
@@ -63,9 +63,9 @@
     1992.8417820485377
    ],
    "homog": [
-    0.9890863181820496,
-    0.147337141687402,
-    0.00014786637154500754
+    0.9890863262917404,
+    0.14733714289544483,
+    7.393318637869481e-05
    ],
    "support_px": 30143.71687659849,
    "segments": 178
@@ -76,9 +76,9 @@
     2097.636647605014
    ],
    "homog": [
-    -0.45996784663658413,
-    -0.8879351684216268,
-    -0.0008466053159735083
+    -0.45996797026573866,
+    -0.8879354070789046,
+    -0.0004233027717611192
    ],
    "support_px": 14448.17974755478,
    "segments": 72
@@ -113,7 +113,7 @@
   "heading": 28.17393615545969,
   "pitch": 0.8159740573584765,
   "roll": -1.0383179602369794,
-  "vertical_check_deg": 1.4700779911795965,
+  "vertical_check_deg": 0.3164961793728454,
   "height_rel_sigma": 0.02868517134812842
  },
  "scale_table": "## Scale from known sizes\n\nScale **1402 mm per model unit, \u00b1 2.9 %** (1 sigma), from 2 reference(s); spread of the references 0.18 x what their uncertainties predict.\n\n| reference | role | known (mm) | measured | its scale | \u00b1 | z |\n|---|---|---|---|---|---|---|\n| right ring desk, front leg (desk_height) | used | 740 | 0.5214 | 1419 | 4.1 % | +0.2 |\n| left ring desk, front legs (desk_height) | used | 740 | 0.5342 | 1385 | 4.1 % | -0.2 |\n| far desk left of the big column (desk_height) | holdout | 740 | 0.5111 | 1448 | 4.8 % | +0.6 |\n| desk behind the big column (desk_height) | holdout | 740 | 0.5336 | 1387 | 4.8 % | -0.2 |\n| monitor at the left desk (24 in class, chosen after a first look) (monitor_24_width) | holdout | 540 | 0.398 | 1357 | 4.3 % | -0.6 |\n\nHold-out checks (not used for the scale):\n\n- far desk left of the big column: predicted 717 mm, known 740 mm -> **passes**\n- desk behind the big column: predicted 748 mm, known 740 mm -> **passes**\n- monitor at the left desk (24 in class, chosen after a first look): predicted 558 mm, known 540 mm -> **passes**",

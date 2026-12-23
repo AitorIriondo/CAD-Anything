@@ -9,6 +9,7 @@ Every source used in an example is credited here and in its file name, so the cr
 | open-office | `examples/open-office/source/open-office_photo-by-tiago-ib-machado_Unsplash-IyBA92qZ3_A.jpg` | tiago-ib-machado | [Unsplash](https://unsplash.com/photos/IyBA92qZ3_A) (id from the original file name) | [Unsplash License](https://unsplash.com/license) |
 | tiny-house | `examples/tiny-house/source/tiny-house_video-by-Sururi-Ballidag_Pexels.mp4` | Sururi Ballıdağ (@drector) | Pexels (the page number was not in the file given) | [Pexels License](https://www.pexels.com/license/) |
 | parking-lot | `examples/parking-lot/description.md` | written for this example | | MIT, with this repository |
+| from-drawing | `examples/from-drawing/source/side-bearing_drawing-by-Ralph-Flagg-Windoes_Commons-93571948.pdf` (Supplementary Plate 8, page 75) | Ralph Flagg Windoes, *Shop sketching* (Bruce Publishing, Milwaukee, 1919); scan by the Internet Archive (`shopsketchingcou00wind`) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Shop_sketching,_a_course_of_problems_for_mechanical_drawing_students_(IA_shopsketchingcou00wind).pdf) | Public domain in the US (PD-US-expired: published 1919); the file is kept unchanged |
 
 The Unsplash and Pexels licenses allow free use, including modification, and do not require credit; we give it
 anyway. The

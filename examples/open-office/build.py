@@ -1,5 +1,5 @@
 """Open office: the CAD model, built from measurements.json (made by measure.py), the SAM 3 outlines and the
-parametric pieces in office_lib.py.
+parametric pieces of cadanything.library.office and .plants.
 
     python examples/open-office/build.py        # -> out/ : STEP, GLB, evidence.md, check.txt, drawings
 
@@ -17,11 +17,9 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1] / "skills" / "cad-anything" / "scripts"))
-sys.path.insert(0, str(HERE))
-import office_lib as O                                                       # noqa: E402
-sys.path.insert(0, str(HERE / "tools"))
-from fitpose import fit                                                      # noqa: E402
 from cadanything import shapes as S                                         # noqa: E402
+from cadanything.fit import fit_pose, iou_at, mesh_of, silhouette, caster_points, base_centre, fit_star  # noqa: E402
+from cadanything.library import office as O, plants as PL                  # noqa: E402
 from cadanything.camera import Camera                                       # noqa: E402
 from cadanything.colour import Palette                                      # noqa: E402
 from cadanything.frommask import rasterise, lathe_standing                  # noqa: E402
@@ -156,18 +154,10 @@ def floor_boards(m, yw):
         P = np.array([CAM.ground_point(u, v, 0) for v in vs])
         gaps += list(np.abs(np.diff(P[:, 1])))
     BOARD_W = float(np.mean(gaps))
-    rng = np.random.default_rng(7)
-    n = 0
-    for y in np.arange(600, yw, BOARD_W):
-        x = FLOOR_X[0] - rng.uniform(0, 3000)
-        while x < FLOOR_X[1]:
-            L = rng.uniform(2100, 4200)
-            a, b = max(x, FLOOR_X[0]), min(x + L, FLOOR_X[1])
-            if b - a > 60:
-                m.add(f"Floor | board {n}", S.bx(a + 1, b - 1, y + 1, min(y + BOARD_W, yw) - 1, -20, 0).edges(">Z").chamfer(0.8),
-                      "pine_floor")
-                n += 1
-            x += L
+    boards = O.random_boards(FLOOR_X, 600, yw, BOARD_W, lengths=(2100, 4200), seed=7)
+    for lb, s, mat in boards:
+        m.add(f"Floor | {lb}", s, mat)
+    n = len(boards)
     m.evidence("Floor", "measured", f"{n} pine boards {BOARD_W:.0f} mm wide (seams at the photo's bottom edge, gaps "
                f"{', '.join(f'{g:.0f}' for g in gaps)} mm); lengths and joints guessed (2.1-4.2 m, staggered)", 15)
 
@@ -232,7 +222,7 @@ def windows(m, yw):
               ("reveal", S.bx(-w / 2 - 2, w / 2 + 2, 0, 250, z1 - z0 - 2, z1 - z0 + 2), "reveal_stone"),
               ("reveal", S.bx(-w / 2 - 2, -w / 2 + 2, 0, 250, 0, z1 - z0), "reveal_stone"),
               ("reveal", S.bx(w / 2 - 2, w / 2 + 2, 0, 250, 0, z1 - z0), "reveal_stone")]
-        m.extend(f"Window {i + 1}", O.window(w, z1 - z0, bars_v=1, bars_h=4) + rv, x=x, y=yw - 1, z=z0)
+        m.extend(f"Window {i + 1}", O.steel_window(w, z1 - z0, bars_v=1, bars_h=4) + rv, x=x, y=yw - 1, z=z0)
         m.evidence(f"Window {i + 1}", "estimated" if how == "measured" else "guessed",
                    "width and head from its outline on the back wall; sill typical 900 mm" if how == "measured" else
                    f"repeats the seen windows ({w_med:.0f} mm wide, every {step:.0f} mm) where the wall continues", 300)
@@ -293,6 +283,42 @@ def nearest_pod(x, y):
 
 
 CHAIR_ROWS = []        # the per-chair table for the README
+# Solid silhouettes (cadanything.fit, fill="union"). The first round filled the model's triangles even-odd, so
+# overlapping front and back faces cancelled and about 14k of 31k chair pixels were missing: its overlaps were
+# measured against holed silhouettes. With solid ones a free search finds wrong minima (a chair 5 to 9 m away), so
+# every search is held near the chair's own estimate (SEARCH) and a fit that puts a chair into a column or under
+# a desk top's ring is refused.
+FILL = "union"
+SEARCH = {"base": (150, 30), "other": (400, 60)}   # (mm around the estimate, deg around the turn)
+
+
+def _size_ok(VF, mk, x, y, yaw):
+    """The whole projected chair against its outline: hidden parts may make the outline narrower than the model, never
+    wider, and the top of the outline is the top of the backrest (no desk hides a chair from above). Without this, a
+    chair placed far too near scores well because most of it falls on the desk tops that are ignored as occluders."""
+    k = 1 / 5
+    s = silhouette(VF[0], VF[1], CAM, x, y, 0.0, yaw, (int(H * k) + 1, int(W * k) + 1), k, fill=FILL)
+    if not s.any():
+        return False
+    sy, sx = np.nonzero(s)
+    my, mx = np.nonzero(mk)
+    w_m, w_o = (sx.max() - sx.min()) / k, mx.max() - mx.min()
+    h_o = my.max() - my.min()
+    return 0.75 * w_o <= w_m <= 2.6 * w_o + 60 and abs(sy.min() / k - my.min()) < 0.2 * h_o + 25
+
+
+def _plausible(x, y, yaw):
+    """A chair's base centre may not stand in a column, and its backrest (local y 262-300 mm, |x| < 274 mm) may not
+    stand inside a desk top's ring."""
+    if any(math.hypot(x - cx, y - cy) < 330 for cx, cy, *_ in COLUMNS):
+        return False
+    a = math.radians(yaw)
+    for p in PODS:
+        for sx in (-1, 0, 1):
+            px, py = x + sx * 274 * math.cos(a) - 280 * math.sin(a), y + sx * 274 * math.sin(a) + 280 * math.cos(a)
+            if p[3] + 40 < math.hypot(px - p[0], py - p[1]) < p[2] - 40:
+                return False
+    return True
 
 
 def _union(keys, min_score=0.4, scale=1.0):
@@ -302,64 +328,6 @@ def _union(keys, min_score=0.4, scale=1.0):
             if d["score"] >= min_score:
                 u |= mask_of(d)
     return u
-
-
-def _casters(mk):
-    """Floor points of the casters: the lowest blobs of the outline's bottom band, each its lowest pixel."""
-    ys, xs = np.nonzero(mk)
-    v0, v1 = ys.min(), ys.max()
-    band = mk.copy(); band[: int(v1 - 0.14 * (v1 - v0))] = False
-    band = cv2.dilate(band.astype(np.uint8), np.ones((7, 7), np.uint8))
-    n, lab, st, _ = cv2.connectedComponentsWithStats(band, 8)
-    pts = []
-    for i in range(1, n):
-        x0, y0, w, h, a = st[i]
-        if a < 30 or w > 0.4 * (xs.max() - xs.min() + 1):
-            continue
-        yy, xx = np.nonzero((lab == i) & mk)
-        if len(yy):
-            j = np.argmax(yy)
-            pts.append((float(xx[j]), float(yy[j])))
-    return pts
-
-
-def _base_centre(pts, fw, R=320.0):
-    """Centre of the five-star base from the floor points of its visible casters (a circle of the caster radius)."""
-    from scipy.optimize import least_squares
-    P = np.array([CAM.ground_point(u, v, 0.0) for u, v in pts])
-    if len(P) >= 3:
-        # two circles fit an arc of casters; the camera sees the front of the base, so the centre lies behind them
-        sols = [least_squares(lambda c: np.hypot(*(P - c).T) - R, P.mean(0) + s * fw[:2] * R).x for s in (1, -1)]
-        c = max(sols, key=lambda c: (c - P.mean(0)) @ fw[:2])
-        if (c - P.mean(0)) @ fw[:2] < 0:
-            c = P.mean(0) + fw[:2] * 0.6 * R
-        return c, "fitted to %d casters" % len(P)
-    if len(P) == 2:
-        mid = P.mean(0); d = np.linalg.norm(P[1] - P[0])
-        nrm = np.array([-(P[1] - P[0])[1], (P[1] - P[0])[0]]) / max(d, 1e-6)
-        if nrm @ fw[:2] < 0:
-            nrm = -nrm
-        return mid + nrm * math.sqrt(max(R * R - (d / 2) ** 2, 0)), "from 2 casters"
-    return P[0] + fw[:2] * R, "from 1 caster"
-
-
-def _fit_star(pts, c0, R=320.0):
-    """The five-star base that puts its five caster contacts (radius R) nearest to the casters seen: centre (x, y) and
-    the star's absolute turn, by least squares from many turns. Returns (centre, turn deg, rms px)."""
-    from scipy.optimize import least_squares
-    U = np.array(pts, float)
-
-    def res(q):
-        ang = np.radians(q[2] + 72 * np.arange(5))
-        C = CAM.project(np.c_[q[0] + R * np.cos(ang), q[1] + R * np.sin(ang), np.zeros(5)])
-        dd = np.linalg.norm(U[:, None, :] - C[None, :, :], axis=2)
-        return dd.min(1)
-    best = None
-    for a0 in range(0, 72, 6):
-        s = least_squares(res, [c0[0], c0[1], a0], x_scale=[100, 100, 10])
-        if best is None or s.cost < best.cost:
-            best = s
-    return best.x[:2], float(best.x[2]), float(np.sqrt(np.mean(best.fun ** 2)))
 
 
 def as_shape_(s):
@@ -373,7 +341,6 @@ def chairs(m):
     with the solved camera and maximising its overlap with the SAM 3 outline. Pixels where an outlined desk, monitor,
     plant, column or another chair stands in front are not counted against the model (a chair partly hidden is fitted
     on its visible part). The backrest is kept clear of the desk tops."""
-    from fitpose import fit, iou_at, _tris
     fw = view_dir()
     fw3 = np.array([fw[0], fw[1], 0.0])
     # what can stand in front of a chair: every outlined thing whose own lowest row is lower in the picture (nearer on
@@ -387,17 +354,17 @@ def chairs(m):
     cands = dedupe(dets("office chair", 0.4), 0.45)
     chair_masks = [mask_of(d) for d in cands]
     parts = O.office_chair(back_h=490, back_w=520, seat_d=450, tilt_deg=6, back_gap=30)
-    VF = _tris(parts)
+    VF = mesh_of(parts)
     n = 0
     placed = []
     for d, mk in zip(cands, chair_masks):
         ys, xs = np.nonzero(mk)
         if ys.max() > H - 30 and ys.min() > H * 0.55:
             continue
-        pts = _casters(mk)
+        pts = caster_points(mk)
         try:
             if pts:
-                c, how = _base_centre(pts, fw)
+                c, how = base_centre(pts, CAM, fw)
             else:
                 ub = float(np.median(xs[ys > ys.max() - 6]))
                 c = np.array(CAM.ground_point(ub, ys.max(), 0.0)) + fw[:2] * 320; how = "no caster seen: lowest point"
@@ -405,7 +372,7 @@ def chairs(m):
             continue
         star_turn, star_rms, top_err = None, None, None
         if len(pts) >= 3:                                   # the five-star base fitted to the casters it shows
-            c2, star_turn, rms = _fit_star(pts, c)
+            c2, star_turn, rms = fit_star(pts, CAM, c)
             if rms < 45 and math.hypot(*(c2 - c)) < 700:
                 c = c2; star_rms = rms; how = f"five-star base fitted to {len(pts)} casters (rms {rms:.0f} px)"
             else:
@@ -441,7 +408,7 @@ def chairs(m):
         else:
             yaw0 = (math.degrees(math.atan2(want[1], want[0])) + 90)
 
-        iou0 = iou_at(VF, mk, CAM, x, y, yaw0, ignore=ign)
+        iou0 = iou_at(VF, mk, CAM, x, y, yaw0, ignore=ign, fill=FILL)
         # refinement: small moves only, the measured place and turn are the start
         want_yaw = math.degrees(math.atan2(want[1], want[0])) + 90
         if star_turn is not None:
@@ -460,8 +427,12 @@ def chairs(m):
                 errs.append((abs(uv[0] - ut) + 0.5 * abs(uv[1] - vt) + (0 if fr @ want >= 0 else 1e5), a_))
             yaw0 = min(errs)[1]; top_err = min(errs)[0]
             how += f"; seat turned so its backrest top meets the outline's top ({min(errs)[0]:.0f} px)"
-            x1, y1, yaw1, iou1, _ = fit(parts, mk, CAM, x, y, yaw0, k=1 / 5, ignore=ign, V_F=VF, yaw_range=(yaw0 - 6, yaw0 + 6),
-                                        xy_box=(x - 30, x + 30, y - 30, y + 30), steps=((15, 2), (5, 1)))
+            r_, a_r = SEARCH["base"]
+            x1, y1, yaw1, iou1, _ = fit_pose(parts, mk, CAM, x, y, yaw0, k=1 / 5, ignore=ign, V_F=VF,
+                                             yaw_range=(yaw0 - a_r, yaw0 + a_r), xy_box=(x - r_, x + r_, y - r_, y + r_),
+                                             steps=((60, 8), (20, 3), (6, 1)), fill=FILL)
+            if not _plausible(x1, y1, yaw1):
+                x1, y1, yaw1 = x, y, yaw0; how += "; the fit was refused (column or desk), the measured place kept"
         else:
             # no base fit: the outline's bottom may be a desk edge in front, not the floor. Candidate places: the lowest
             # point on the floor, the outline's top as the backrest top (988 mm), the backrest-edge place; each refined,
@@ -475,11 +446,19 @@ def chairs(m):
             except ValueError:
                 pass
             best = None
+            rr, ar_ = SEARCH["other"]
             for cx_, cy_, why in cands_xy:
-                r_ = fit(parts, mk, CAM, cx_, cy_, yaw0, k=1 / 5, ignore=ign, V_F=VF, yaw_range=(yaw0 - 25, yaw0 + 25),
-                         xy_box=(cx_ - 300, cx_ + 300, cy_ - 300, cy_ + 300), steps=((80, 8), (25, 3), (8, 1)))
+                r_ = fit_pose(parts, mk, CAM, cx_, cy_, yaw0, k=1 / 5, ignore=ign, V_F=VF, yaw_range=(yaw0 - ar_, yaw0 + ar_),
+                              xy_box=(cx_ - rr, cx_ + rr, cy_ - rr, cy_ + rr), steps=((100, 12), (30, 4), (8, 1)), fill=FILL)
+                if not _plausible(r_[0], r_[1], r_[2]):
+                    r_ = (cx_, cy_, yaw0, iou_at(VF, mk, CAM, cx_, cy_, yaw0, ignore=ign, fill=FILL), None)
+                if not _size_ok(VF, mk, r_[0], r_[1], r_[2]):
+                    continue                                   # the wrong size in the picture: the wrong depth
                 if best is None or r_[3] > best[0][3]:
                     best = (r_, why)
+            if best is None:
+                best = ((x, y, yaw0, iou0, None), "as above")
+                how += "; no candidate had the outline's size, the first estimate kept"
             (x1, y1, yaw1, iou1, _), why = best
             if why != "as above":
                 how += f"; place from {why} (it fits the outline better)"
@@ -500,15 +479,15 @@ def chairs(m):
                 how += f"; moved {moved:.0f} mm out so the backrest clears the desk top"
         if star_turn is not None:                            # the base keeps the turn its casters show
             parts_i = O.office_chair(back_h=490, back_w=520, seat_d=450, tilt_deg=6, back_gap=30, base_rot=star_turn - yaw1 - 90)
-            VF_i = _tris(parts_i)
+            VF_i = mesh_of(parts_i)
         else:
             parts_i, VF_i = parts, VF
         if any(math.hypot(x1 - a_, y1 - b_) < 620 for a_, b_ in placed):
             continue                                       # the same chair seen twice, or two outlines of one chair
         # size within the measured spread of the backrest tops (991 +/- 26 mm): the scale that fits the outline best
-        best_s, best_iou = 1.0, iou_at(VF_i, mk, CAM, x1, y1, yaw1, ignore=ign)
-        for s_ in (0.974, 1.026):
-            sc_ = iou_at((VF_i[0] * s_, VF_i[1]), mk, CAM, x1, y1, yaw1, ignore=ign)
+        best_s, best_iou = 1.0, iou_at(VF_i, mk, CAM, x1, y1, yaw1, ignore=ign, fill=FILL)
+        for s_ in (0.974, 0.987, 1.013, 1.026):
+            sc_ = iou_at((VF_i[0] * s_, VF_i[1]), mk, CAM, x1, y1, yaw1, ignore=ign, fill=FILL)
             if sc_ > best_iou + 0.005:
                 best_s, best_iou = s_, sc_
         if best_s != 1.0:
@@ -516,7 +495,7 @@ def chairs(m):
             parts_i = [(lb, cq.Workplane().add(as_shape_(s__).scale(best_s)), mt) for lb, s__, mt in parts_i]
             VF_i = (VF_i[0] * best_s, VF_i[1])
             how += f"; scaled {best_s:.3f} (within the backrest tops' spread)"
-        iou2 = iou_at(VF_i, mk, CAM, x1, y1, yaw1, ignore=ign)
+        iou2 = iou_at(VF_i, mk, CAM, x1, y1, yaw1, ignore=ign, fill=FILL)
         n += 1
         name = f"Chair {n}"
         placed.append((x1, y1))
@@ -713,7 +692,7 @@ def plants(m, yw):
                 x, y = P[0], P[1]
                 how.append("pot hidden: 1.5 m in front of the back wall (guessed)")
             pot_r, pot_h = 300.0, 600.0
-            pot = O.planter(pot_r, pot_h)
+            pot = PL.planter(pot_r, pot_h)
         dep = (np.array([x, y, pot_h]) - CAM.pos) @ CAM.R[2]
         top = CAM.plane_point((fbox[0] + fbox[2]) / 2, fbox[1], (x, y, 0), fw)[2]
         spread = float(np.clip((fbox[2] - fbox[0]) * dep / CAM.f, 600, 2600))
@@ -721,11 +700,11 @@ def plants(m, yw):
         n += 1
         name = f"Plant {n}"
         if kind == "monstera":
-            body = O.monstera(height, spread, pot_h, n=20, seed=n)
+            body = PL.monstera(height, spread, pot_h, n=20, seed=n)
         elif kind == "strelitzia":
-            body = O.monstera(height, spread, pot_h, n=12, seed=n, split=False)
+            body = PL.monstera(height, spread, pot_h, n=12, seed=n, split=False)
         else:
-            body = O.palm(height, spread, pot_h, n=13, seed=n)
+            body = PL.palm(height, spread, pot_h, n=13, seed=n)
         m.extend(name, pot + body, x=x, y=y)
         m.evidence(name, "estimated" if pbox is None else "measured",
                    "; ".join(how) + f"; a {kind} {height:.0f} mm tall and {spread:.0f} mm across, from its outline at the pot's depth "

@@ -1,4 +1,4 @@
-67 objects, 831 parts, 7843026 samples
+68 objects, 852 parts, 8106223 samples
 PENETRATIONS deeper than 8 mm: 0 pairs (deepest first)
 FLOATING (touch nothing, not on the floor): 0
 UNSUPPORTED (touch something, nothing under the lowest points within 15 mm): 0

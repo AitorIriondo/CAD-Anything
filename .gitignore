@@ -11,3 +11,5 @@ examples/*/out/calib.*
 examples/*/out/texture.*
 examples/*/.cache/
 !examples/*/out/drawings/*.png
+build/
+*.egg-info/

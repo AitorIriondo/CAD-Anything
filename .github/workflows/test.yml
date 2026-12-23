@@ -17,3 +17,26 @@ jobs:
           python-version: ${{ matrix.python }}
       - run: pip install -r requirements.txt
       - run: python -m unittest discover tests -v
+
+  # The installed package as a user gets it: the environment check, the drawing-layout gate and the deterministic
+  # eval checks on their reference solutions. No Blender, no GPU, no pycolmap: the video case reports a skip.
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install the package
+        run: pip install .
+      - name: Environment check (cadanything.doctor)
+        run: |
+          if python -c "import importlib.util, sys; sys.exit(0 if importlib.util.find_spec('cadanything.doctor') else 1)"; then
+            python -m cadanything.doctor --quick
+          else
+            echo "::notice::cadanything.doctor is not in this version of the package; skipped"
+          fi
+      - name: Drawing layout (no dimension or note overlaps another)
+        run: python -m unittest tests.test_grid_frommask.DrawingLayoutTest -v
+      - name: Eval checks on the reference solutions
+        run: python evals/run_checks.py --reference

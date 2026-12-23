@@ -1,5 +1,5 @@
 """Plants as CAD: leaves are thin lofted solids with a midrib curl and a droop, on stems and petioles; good enough to
-read as the right plant at a few metres. Each builder returns [(label, shape, material)], the pot's bottom at z = 0.
+read as the right plant at a few metres. Also an office Monstera with split leaves, a palm and planters. Each builder returns [(label, shape, material)], the pot's bottom at z = 0.
 
     from cadanything.library import plants as P
     leaves = [P.Leaf(900, 260, az=30, el=55, droop=0.25), ...]
@@ -15,6 +15,7 @@ import math
 from dataclasses import dataclass
 
 import cadquery as cq
+import numpy as np
 
 from .. import shapes as S
 
@@ -243,3 +244,164 @@ def plume_fibres(base, tip, r, n=46, fibre_len=None, seed=0):
         ln = fl * env * rng.uniform(0.7, 1.15) + 8
         solids.append(cq.Solid.makeCone(3.4, 0.6, ln, cq.Vector(*p0), cq.Vector(*dirv)))
     return cq.Compound.makeCompound(solids)
+
+
+# ------------------------------------------------------------------- office plants: Monstera, palm, planters
+def pot_with_leaves(pot_r, pot_h, leaves, pot="pot_terracotta", leaf="leaf", stem="stem"):
+    """A round planter with given leaves [(base, tip, width, kind)] in world-like local coordinates (pot base at the
+    origin). Each leaf gets a thin stalk from the soil to its base."""
+    out = [("pot", S.spline_lathe([(pot_r * 0.82, 0), (pot_r * 0.9, pot_h * 0.3), (pot_r, pot_h * 0.95), (pot_r * 1.02, pot_h)]), pot),
+           ("soil", S.cyl(pot_r * 0.95, 8, at=(0, 0, pot_h - 30)), "soil")]
+    for b, tp, wdt, kind in leaves:
+        try:
+            out.append(("leaf", leaf_at(b, tp, wdt, kind=kind, curl=0.25), leaf))
+            p0 = (b[0] * 0.3, b[1] * 0.3, pot_h - 25)
+            if math.dist(p0, b) > 20:
+                out.append(("stalk", S.tube([p0, tuple(b)], 5 if kind == "broad" else 3), stem))
+        except Exception:
+            pass
+    return out
+
+
+def _frame_to(shape, origin, xdir, normal):
+    """Move a shape built in its own XY frame (x along the leaf, z its face normal) to origin with those axes."""
+    pl = cq.Plane(origin=tuple(map(float, origin)), xDir=tuple(map(float, xdir)), normal=tuple(map(float, normal)))
+    return shape.moved(cq.Location(pl))
+
+
+def monstera_leaf(L, W=None, slits=6, holes=True, thick=2.0, seed=0):
+    """A split-leaf (Monstera) blade in its own frame: base at the origin, midrib along +x, face toward +z. Heart-
+    shaped outline with basal lobes, deep slits from the edge toward the midrib, and a row of holes beside it."""
+    rng = np.random.default_rng(seed)
+    W = W or 0.85 * L
+    ts = np.linspace(0, 1, 60)
+    half = W / 2 * np.clip(1 - ((ts - 0.4) / 0.6) ** 2, 0, 1) ** 0.7     # widest at 40 % of the length
+    side = [(L * t, h) for t, h in zip(ts, half)]
+    # heart-shaped base: the rounded basal lobes reach back past the stalk, with the sinus at the origin
+    lobe = [(-0.05 * L, 0.07 * W), (-0.085 * L, 0.16 * W), (-0.085 * L, 0.25 * W), (-0.05 * L, 0.31 * W)]
+    # slits: wedges cut from the edge toward the midrib, slanted toward the base like the real leaf. The outline is
+    # built with x increasing along each half, and the edge samples inside a slit's mouth are replaced by the slit,
+    # so the polygon never folds back on itself (the first version inserted the notch after a later sample).
+    cuts = []
+    for c in sorted(rng.uniform(0.22, 0.86, 3 * slits)):
+        if len(cuts) < slits and all(abs(c - c0) > 0.075 for c0 in cuts):
+            cuts.append(c)
+    w = 0.026 * L                                         # half width of a slit's mouth at the edge
+    def edge_y(x):
+        return float(np.interp(x, [p[0] for p in side], [p[1] for p in side]))
+    def slitted(sign):
+        out = [p for p in lobe]
+        xs_ = [p[0] for p in side if p[0] > 0.04 * L]
+        for c in cuts:
+            xs_ = [x for x in xs_ if abs(x - c * L) > w] + [c * L - w, c * L + w]
+        xs_ = sorted(xs_)
+        depth = {c: 0.5 + 0.2 * rng.random() for c in cuts}
+        for x in xs_:
+            out.append((x, edge_y(x)))
+            for c in cuts:
+                if abs(x - (c * L - w)) < 1e-9:
+                    yi = max(0.19 * W, edge_y(c * L) * (1 - depth[c]))   # roots stay clear of the holes
+                    xi = c * L - 0.035 * L                    # the slit's root lies nearer the base
+                    out += [(xi - 0.12 * w, yi), (xi + 0.12 * w, yi)]
+        return [(x, sign * y) for x, y in out]
+    up = slitted(1)
+    down = slitted(-1)[::-1]
+    poly = [(0, 0)] + up + [(L, 0)] + down
+    clean = []
+    for p in poly:
+        if not clean or math.dist(p, clean[-1]) > 0.5:
+            clean.append(p)
+    blade = cq.Workplane("XY").polyline(clean).close().extrude(thick)
+    if holes:
+        roots = [c - 0.035 for c in cuts]
+        spots = [(a + b) / 2 for a, b in zip(roots, roots[1:])] if len(roots) > 1 else list(np.linspace(0.3, 0.78, 4))
+        for t in spots:                                   # one hole between two slits on each side of the midrib
+            for s in (-1, 1):
+                r = 0.018 * L * (0.7 + 0.6 * rng.random())
+                try:
+                    blade = blade.cut(cq.Workplane("XY").ellipse(1.5 * r, r).extrude(thick + 2).translate((t * L, s * 0.11 * W, -1)))
+                except Exception:
+                    pass
+    return blade.val()
+
+
+def monstera(height, spread, pot_top, n=11, seed=0, leaf="leaf", stem="stem", split=True):
+    """A Monstera in a planter: leaves on long stalks from the soil at pot_top, rising to `height` (floor to the top
+    leaf) and spreading over `spread` (mm, across)."""
+    rng = np.random.default_rng(seed)
+    out = []
+    for i in range(n):
+        th = 2 * math.pi * i / n + rng.normal(0, 0.25)
+        hfrac = 0.45 + 0.55 * (i % 4) / 3 * rng.uniform(0.8, 1.0)
+        L = rng.uniform(0.26, 0.38) * spread
+        reach = rng.uniform(0.15, 0.32) * spread
+        zb = pot_top + (height - pot_top - 0.25 * L) * hfrac
+        base = np.array([reach * math.cos(th), reach * math.sin(th), zb])
+        soil = np.array([0.05 * spread * math.cos(th), 0.05 * spread * math.sin(th), pot_top - 20])
+        mid = (soil + base) / 2 + np.array([0, 0, 0.15 * (zb - pot_top)])
+        try:
+            out.append(("stalk", S.spline_tube([tuple(soil), tuple(mid), tuple(base)], 6), stem))
+        except Exception:
+            out.append(("stalk", S.tube([tuple(soil), tuple(base)], 6), stem))
+        outward = np.array([math.cos(th), math.sin(th), 0.0])
+        droop = math.radians(rng.uniform(15, 45))
+        xdir = outward * math.cos(droop) - np.array([0, 0, math.sin(droop)])
+        side = np.cross([0, 0, 1.0], outward)
+        normal = np.cross(xdir, side)
+        if normal[2] < 0:
+            normal = -normal
+        twist = rng.normal(0, 0.3)
+        normal = normal * math.cos(twist) + side * math.sin(twist)
+        blade = None
+        for kw in (({}, {"holes": False}, {"holes": False, "slits": 0}) if split else ({"holes": False, "slits": 0},)):
+            try:
+                b = monstera_leaf(L, W=(None if split else 0.38 * L), seed=seed * 100 + i, **kw)
+                if b.isValid() and b.Volume() > 10:
+                    blade = b; break
+            except Exception:
+                continue
+        if blade is not None:
+            out.append(("leaf", _frame_to(blade, base, xdir, normal), leaf))
+    return out
+
+
+def palm(height, spread, pot_top, n=12, leaflets=22, seed=0, leaf="leaf_palm", stem="stem"):
+    """A Kentia/Areca-type palm: fronds on arching rachises from the soil, each with narrow leaflets on both sides,
+    longest at mid-frond."""
+    rng = np.random.default_rng(seed)
+    out = []
+    for i in range(n):
+        th = 2 * math.pi * i / n + rng.normal(0, 0.3)
+        lean = math.radians(rng.uniform(8, 38))
+        Lf = rng.uniform(0.75, 1.0) * max(height - pot_top, 300) / max(math.cos(lean) * 0.85, 0.4)
+        outward = np.array([math.cos(th), math.sin(th), 0.0])
+        p0 = np.array([0.04 * spread * math.cos(th), 0.04 * spread * math.sin(th), pot_top - 20])
+        d0 = outward * math.sin(lean) + np.array([0, 0, math.cos(lean)])
+        p1 = p0 + d0 * 0.55 * Lf
+        p2 = p1 + outward * min(0.45 * Lf, 0.4 * spread) + np.array([0, 0, -0.10 * Lf + 0.25 * Lf * math.cos(lean)])
+        pts = [p0 + (p1 - p0) * t for t in (0, 0.5, 1.0)] + [p1 + (p2 - p1) * 0.5, p2]
+        try:
+            out.append(("rachis", S.spline_tube([tuple(p) for p in pts], 4), stem))
+        except Exception:
+            out.append(("rachis", S.tube([tuple(p0), tuple(p1), tuple(p2)], 4), stem))
+        lfs = []
+        for k in range(leaflets):
+            t = 0.2 + 0.78 * k / (leaflets - 1)
+            q = (1 - t) ** 2 * p0 + 2 * (1 - t) * t * p1 + t * t * p2
+            tan = 2 * (1 - t) * (p1 - p0) + 2 * t * (p2 - p1); tan /= np.linalg.norm(tan)
+            side = np.cross(tan, [0, 0, 1.0]); side /= (np.linalg.norm(side) + 1e-9)
+            ll = (0.08 + 0.30 * math.sin(math.pi * min(t * 1.1, 1.0))) * Lf * 0.6
+            for s in (-1, 1):
+                dirv = s * side * 0.75 + tan * 0.55 - np.array([0, 0, 0.35]); dirv /= np.linalg.norm(dirv)
+                nrm = np.cross(dirv, tan); nrm = nrm if nrm[2] > 0 else -nrm
+                w = max(14.0, 0.06 * ll)
+                poly = [(0, 0), (0.15 * ll, w / 2), (0.75 * ll, w / 2.4), (ll, 0), (0.75 * ll, -w / 2.4), (0.15 * ll, -w / 2)]
+                blade = cq.Workplane("XY").polyline(poly).close().extrude(1.2).val()
+                lfs.append(_frame_to(blade, q, dirv, nrm))
+        out.append(("fronds", cq.Compound.makeCompound(lfs), leaf))
+    return out
+
+
+def planter(r, h, mat="pot_terracotta"):
+    return [("pot", S.spline_lathe([(r * 0.82, 0), (r * 0.9, h * 0.3), (r, h * 0.95), (r * 1.02, h)]), mat),
+            ("soil", S.cyl(r * 0.95, 8, at=(0, 0, h - 30)), "soil")]

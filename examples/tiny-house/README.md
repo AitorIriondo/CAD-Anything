@@ -34,7 +34,7 @@ it is not linked here. The author's name is in the file name, so the credit stay
 
 ## How it was measured
 
-1. **Structure from motion** ([`reconstruct.py`](reconstruct.py)). COLMAP (through `pycolmap`) solved every third
+1. **Structure from motion** ([`reconstruct.py`](reconstruct.py), [`cadanything.sfm`](../../skills/cad-anything/scripts/cadanything/sfm.py)). COLMAP (through `pycolmap`) solved every third
    frame:
    - **solved:** all 86 of 86 frames;
    - **points:** 6,855 3D points, seen in 21 frames each on average;

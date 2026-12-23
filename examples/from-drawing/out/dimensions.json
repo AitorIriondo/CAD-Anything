@@ -1,0 +1,246 @@
+{
+ "rows": [
+  {
+   "id": "F1",
+   "written_in": 1.5,
+   "model_in": 1.5,
+   "diff_mm": 0.0
+  },
+  {
+   "id": "F2",
+   "written_in": 2.5,
+   "model_in": 2.5,
+   "diff_mm": 0.0
+  },
+  {
+   "id": "F3",
+   "written_in": 2.5,
+   "model_in": 2.5,
+   "diff_mm": 0.0
+  },
+  {
+   "id": "F4",
+   "written_in": 1.5,
+   "model_in": 1.5,
+   "diff_mm": 0.0
+  },
+  {
+   "id": "F5",
+   "written_in": 8.0,
+   "model_in": 8.0,
+   "diff_mm": 0.0
+  },
+  {
+   "id": "F6",
+   "written_in": 3.3125,
+   "model_in": 3.3125,
+   "diff_mm": -0.0
+  },
+  {
+   "id": "F7",
+   "written_in": 3.3125,
+   "model_in": 3.3125,
+   "diff_mm": -0.0
+  },
+  {
+   "id": "F8",
+   "written_in": 1.25,
+   "model_in": 1.25,
+   "diff_mm": 0.0
+  },
+  {
+   "id": "F9",
+   "written_in": 1.25,
+   "model_in": 1.25,
+   "diff_mm": 0.0
+  },
+  {
+   "id": "F10",
+   "written_in": 3.75,
+   "model_in": 3.75,
+   "diff_mm": -0.0
+  },
+  {
+   "id": "F11",
+   "written_in": 3.5,
+   "model_in": 3.5002,
+   "diff_mm": 0.005
+  },
+  {
+   "id": "F12",
+   "written_in": 0.75,
+   "model_in": 0.75,
+   "diff_mm": 0.0
+  },
+  {
+   "id": "F13",
+   "written_in": 1.5,
+   "model_in": 1.5,
+   "diff_mm": 0.0
+  },
+  {
+   "id": "F14",
+   "written_in": 24.0,
+   "model_in": 24.0,
+   "diff_mm": 0.0
+  },
+  {
+   "id": "F15",
+   "written_in": 0.6875,
+   "model_in": 0.6875,
+   "diff_mm": 0.0
+  },
+  {
+   "id": "S1",
+   "written_in": 9.125,
+   "model_in": 9.125,
+   "diff_mm": 0.0
+  },
+  {
+   "id": "S2",
+   "written_in": 1.25,
+   "model_in": 1.25,
+   "diff_mm": 0.0
+  },
+  {
+   "id": "S3",
+   "written_in": 3.3125,
+   "model_in": 3.3125,
+   "diff_mm": -0.0
+  },
+  {
+   "id": "S4",
+   "written_in": 3.3125,
+   "model_in": 3.3125,
+   "diff_mm": -0.0
+  },
+  {
+   "id": "S5",
+   "written_in": 1.25,
+   "model_in": 1.25,
+   "diff_mm": 0.0
+  },
+  {
+   "id": "S6",
+   "written_in": 2.5,
+   "model_in": 2.5,
+   "diff_mm": 0.0
+  },
+  {
+   "id": "S7",
+   "written_in": 0.375,
+   "model_in": 0.375,
+   "diff_mm": 0.0
+  },
+  {
+   "id": "S8",
+   "written_in": 0.5,
+   "model_in": 0.5,
+   "diff_mm": 0.0
+  },
+  {
+   "id": "S9",
+   "written_in": 0.375,
+   "model_in": 0.375,
+   "diff_mm": -0.0
+  },
+  {
+   "id": "S10",
+   "written_in": 0.375,
+   "model_in": 0.375,
+   "diff_mm": -0.0
+  },
+  {
+   "id": "S11",
+   "written_in": 0.375,
+   "model_in": 0.375,
+   "diff_mm": 0.0
+  },
+  {
+   "id": "S12",
+   "written_in": 0.375,
+   "model_in": 0.375,
+   "diff_mm": -0.0
+  },
+  {
+   "id": "A1",
+   "written_in": 0.375,
+   "model_in": 0.375,
+   "diff_mm": 0.0
+  },
+  {
+   "id": "A2",
+   "written_in": 1.0,
+   "model_in": 1.0,
+   "diff_mm": -0.0
+  },
+  {
+   "id": "A3",
+   "written_in": 7.0,
+   "model_in": 7.0,
+   "diff_mm": 0.0
+  },
+  {
+   "id": "A4",
+   "written_in": 0.375,
+   "model_in": 0.375,
+   "diff_mm": 0.0
+  },
+  {
+   "id": "A5",
+   "written_in": 8.0,
+   "model_in": 8.0,
+   "diff_mm": 0.0
+  },
+  {
+   "id": "A6",
+   "written_in": 2.5,
+   "model_in": 2.5,
+   "diff_mm": 0.0
+  }
+ ],
+ "worst_mm": 0.005039840871748424,
+ "model": {
+  "_rays": {
+   "y_at_x0_z1.5": [
+    1.875,
+    1.5,
+    0.1875,
+    -0.1875,
+    -1.5,
+    -1.875
+   ],
+   "z_at_rib": [
+    2.5,
+    3.875
+   ]
+  },
+  "_bbox_mm": [
+   [
+    -101.6,
+    -115.89,
+    0.0
+   ],
+   [
+    101.6,
+    115.89,
+    63.5
+   ]
+  ],
+  "_radii_in": [
+   0.25,
+   0.3438,
+   0.375,
+   0.75,
+   1.2051,
+   1.5,
+   7.0,
+   20.25,
+   20.625,
+   21.9375,
+   22.3125,
+   23.625,
+   24.0
+  ]
+ }
+}

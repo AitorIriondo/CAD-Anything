@@ -1,0 +1,164 @@
+{
+ "summary": {
+  "scale_px_per_inch": 74.173,
+  "samples": 15906,
+  "median_px": 1.399999976158142,
+  "median_mm": 0.47941972677951283,
+  "p90_mm": 2.565665984551363,
+  "within_1mm": 0.7077203570979504,
+  "within_2mm": 0.8691059977367032,
+  "px_per_mm": 2.920196850393701
+ },
+ "features": [
+  {
+   "view": "front",
+   "feature": "bosses (3/4 R)",
+   "samples": 1396,
+   "median_px": 8.787599563598633,
+   "p90_px": 10.984498977661133,
+   "median_mm": 3.009249038267365,
+   "p90_mm": 3.761561134544818,
+   "within_1mm": 0.07593123209169055
+  },
+  {
+   "view": "front",
+   "feature": "pockets and rib (hidden lines)",
+   "samples": 11195,
+   "median_px": 2.799999952316284,
+   "p90_px": 9.1968994140625,
+   "median_mm": 0.9588394535590257,
+   "p90_mm": 3.1494107709973638,
+   "within_1mm": 0.5168378740509156
+  },
+  {
+   "view": "front",
+   "feature": "notches between the lobes",
+   "samples": 584,
+   "median_px": 2.0,
+   "p90_px": 4.996899604797363,
+   "median_mm": 0.6848853356342604,
+   "p90_mm": 1.7111516314811726,
+   "within_1mm": 0.6232876712328768
+  },
+  {
+   "view": "front",
+   "feature": "box edges (24 R) and bearing face",
+   "samples": 3639,
+   "median_px": 1.0,
+   "p90_px": 6.590699672698975,
+   "median_mm": 0.3424426678171302,
+   "p90_mm": 2.2569367787005237,
+   "within_1mm": 0.798845836768343
+  },
+  {
+   "view": "front",
+   "feature": "straight sides (8 wide)",
+   "samples": 1242,
+   "median_px": 1.0,
+   "p90_px": 3.0,
+   "median_mm": 0.3424426678171302,
+   "p90_mm": 1.0273280034513905,
+   "within_1mm": 0.893719806763285
+  },
+  {
+   "view": "front",
+   "feature": "lobe arcs (1 1/2 R)",
+   "samples": 1156,
+   "median_px": 1.0,
+   "p90_px": 2.196899890899658,
+   "median_mm": 0.3424426678171302,
+   "p90_mm": 0.7523122595668412,
+   "within_1mm": 0.9697231833910035
+  },
+  {
+   "view": "front",
+   "feature": "holes (11/16 D)",
+   "samples": 640,
+   "median_px": 1.0,
+   "p90_px": 2.196899890899658,
+   "median_mm": 0.3424426678171302,
+   "p90_mm": 0.7523122595668412,
+   "within_1mm": 0.9625
+  },
+  {
+   "view": "side",
+   "feature": "box walls and rib (cut)",
+   "samples": 1852,
+   "median_px": 2.0,
+   "p90_px": 8.0,
+   "median_mm": 0.6848853356342604,
+   "p90_mm": 2.7395413425370414,
+   "within_1mm": 0.5966522678185745
+  },
+  {
+   "view": "side",
+   "feature": "flange and bosses",
+   "samples": 1051,
+   "median_px": 2.0,
+   "p90_px": 5.0,
+   "median_mm": 0.6848853356342604,
+   "p90_mm": 1.712213339085651,
+   "within_1mm": 0.6422454804947669
+  },
+  {
+   "view": "side",
+   "feature": "bearing face",
+   "samples": 593,
+   "median_px": 1.0,
+   "p90_px": 2.799999952316284,
+   "median_mm": 0.3424426678171302,
+   "p90_mm": 0.9588394535590257,
+   "within_1mm": 0.9005059021922428
+  },
+  {
+   "view": "side",
+   "feature": "back face",
+   "samples": 732,
+   "median_px": 1.0,
+   "p90_px": 2.0,
+   "median_mm": 0.3424426678171302,
+   "p90_mm": 0.6848853356342604,
+   "within_1mm": 0.9781420765027322
+  },
+  {
+   "view": "section",
+   "feature": "inside of the walls",
+   "samples": 688,
+   "median_px": 4.0,
+   "p90_px": 5.0,
+   "median_mm": 1.3697706712685207,
+   "p90_mm": 1.712213339085651,
+   "within_1mm": 0.25872093023255816
+  },
+  {
+   "view": "section",
+   "feature": "outer walls (8 x 2 1/2)",
+   "samples": 958,
+   "median_px": 2.196899890899658,
+   "p90_px": 4.996899604797363,
+   "median_mm": 0.7523122595668412,
+   "p90_mm": 1.7111516314811726,
+   "within_1mm": 0.592901878914405
+  },
+  {
+   "view": "section",
+   "feature": "rib's back edge (7 R)",
+   "samples": 818,
+   "median_px": 1.0,
+   "p90_px": 2.799999952316284,
+   "median_mm": 0.3424426678171302,
+   "p90_mm": 0.9588394535590257,
+   "within_1mm": 0.902200488997555
+  },
+  {
+   "view": "section",
+   "feature": "flange beyond the cut",
+   "samples": 557,
+   "median_px": 1.0,
+   "p90_px": 2.799999952316284,
+   "median_mm": 0.3424426678171302,
+   "p90_mm": 0.9588394535590257,
+   "within_1mm": 0.9317773788150808
+  }
+ ]
+}

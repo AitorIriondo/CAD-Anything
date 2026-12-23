@@ -18,7 +18,8 @@ for r in Bd.CHAIR_ROWS:
         Vp, Fp = triangles(p.shape, 3, 0.6); tri = Bd.CAM.project(Vp)[Fp]
         dep = (Vp - Bd.CAM.pos) @ Bd.CAM.R[2]
         ok = np.isfinite(tri).all(axis=(1, 2)) & (dep[Fp] > 200).all(axis=1)
-        cv2.fillPoly(s, list(np.round(tri[ok]).astype(np.int32)), 1)
+        for q in np.round(tri[ok]).astype(np.int32):           # each triangle on its own: a solid outline (union)
+            cv2.fillConvexPoly(s, q, 1)
     u0, v0, u1, v1 = r["box"]; pad = max(60, (u1 - u0) // 5)
     u0, v0, u1, v1 = max(0, u0 - pad), max(0, v0 - pad), min(Bd.W, u1 + pad), min(Bd.H, v1 + pad)
     img = cv2.cvtColor(Bd.IMG[v0:v1, u0:u1], cv2.COLOR_RGB2BGR).copy()

@@ -1,96 +1,97 @@
-edge agreement at 1/4 size: median 12.0 px (full-resolution pixels), 41 % of model edge pixels within 8 px of a photo edge
-without the room shell and the ceiling: median 12.0 px, 42 % within 8 px
+edge agreement at 1/4 size: median 12.0 px (full-resolution pixels), 42 % of model edge pixels within 8 px of a photo edge
+without the room shell and the ceiling: median 12.0 px, 43 % within 8 px
 per object (median px, share within 8 px, edge pixels):
-  Monitor 7                        25.0     30 %     531
+  Plant 3                          25.0     26 %    3674
   Monitor 10                       25.0     23 %     459
-  Plant 3                          25.0     27 %    3716
-  Monitor 1                        25.0     19 %     643
-  Chair 10                         25.0      7 %     137
-  Monitor 2                        24.0     29 %     989
+  Chair 10                         25.0      0 %      87
+  Monitor 1                        25.0     34 %     594
+  Monitor 7                        25.0     31 %     536
   Monitor 5                        23.3     24 %     951
-  Floor                            20.0     29 %   71768
   Pendant 3                        20.0      3 %    1105
+  Floor                            20.0     30 %   71500
   Sprinkler pipe 2                 20.0     27 %     558
+  Monitor 2                        20.0     31 %    1013
+  Pendant 2                        16.0     29 %    1336
   Ceiling                          16.0     34 %   30917
   Pendant 4                        16.0      6 %     672
-  Pendant 2                        16.0     29 %    1336
-  Column 5                         16.0     27 %     486
-  Column 3                         16.0     34 %     947
   Pendant 21                       16.0     31 %     332
   Pendant 16                       16.0     30 %     616
   Pendant 1                        16.0     43 %     923
-  Monitor 15                       14.4     38 %     336
-  Chair 12                         14.4     41 %     572
+  Column 5                         16.0     27 %     496
+  Column 3                         14.4     36 %    1098
+  Monitor 15                       12.6     36 %     344
   Column 6                         12.6     42 %     549
-  Pod desk 2                       12.0     44 %    2071
-  Cable tray 2                     12.0     44 %    1034
-  Chair 2                          12.0     40 %    2400
-  Chair 1                          12.0     43 %    2599
   Monitor 8                        12.0     27 %      37
   Column 1                         12.0     35 %    1025
-  Duct 3                           12.0     43 %    4223
+  Chair 15                         12.0     39 %     532
+  Chair 2                          12.0     39 %    2199
+  Pod desk 2                       12.0     45 %    2047
+  Cable tray 2                     12.0     44 %    1034
+  Chair 1                          12.0     42 %    2541
   Column 2                         12.0     26 %     521
-  Chair 4                          11.3     44 %    2311
-  Monitor 6                        10.1     49 %     446
-  Chair 3                           8.9     46 %    2117
-  Window 13                         8.9     48 %     678
-  Monitor 3                         8.9     49 %    1083
-  Column 4                          8.9     47 %     399
-  Plant 5                           8.9     46 %     816
+  Duct 3                           12.0     43 %    4223
+  Chair 4                          11.3     45 %    2217
+  Plant 5                          11.3     44 %     859
+  Monitor 6                        11.3     49 %     437
+  Chair 17                         11.3     46 %     412
+  Column 4                         11.3     45 %     436
+  Chair 3                          11.3     44 %    2044
   Sprinkler pipe 3                  8.9     50 %     527
-  Pendant 15                        8.0     80 %     193
-  Pendant 18                        8.0     65 %     367
-  Chair 16                          8.0     51 %     279
-  Plant 2                           8.0     52 %   16310
-  Duct 1                            8.0     50 %    5452
-  Pendant 17                        8.0     51 %     411
-  Window 8                          8.0     65 %     966
-  Plant 1                           8.0     58 %    3798
-  Column 9                          8.0     56 %     239
-  Pod desk 1                        8.0     52 %    1877
-  Column 7                          8.0     65 %     422
-  Column 11                         8.0     54 %     281
-  Chair 11                          8.0     64 %     409
-  Pendant 7                         8.0     57 %     258
-  Duct 2                            8.0     61 %    1940
-  Room                              8.0     50 %    6169
-  Column 8                          8.0     70 %     272
-  Pendant 5                         8.0     61 %     716
-  Window 16                         8.0     54 %     226
-  Monitor 4                         8.0     52 %     244
+  Chair 9                           8.9     50 %     498
+  Window 13                         8.9     48 %     678
+  Monitor 4                         8.0     51 %     241
   Sprinkler pipe 1                  8.0     60 %     619
-  Column 10                         8.0     62 %     247
-  Chair 14                          8.0     58 %     458
-  Pendant 20                        8.0     57 %     218
+  Column 8                          8.0     71 %     300
+  Column 11                         8.0     53 %     229
+  Pod desk 1                        8.0     54 %    1785
   Pendant 14                        8.0     52 %      50
-  Chair 13                          8.0     58 %     169
-  Chair 6                           5.7     69 %    1398
-  Pod desk 3                        5.7     60 %     464
-  Window 11                         5.7     68 %     832
-  Plant 6                           5.7     71 %     680
+  Pendant 7                         8.0     57 %     258
+  Plant 1                           8.0     56 %    6332
+  Pendant 5                         8.0     61 %     716
+  Duct 2                            8.0     61 %    1940
+  Column 9                          8.0     56 %     240
+  Window 8                          8.0     65 %     963
+  Plant 2                           8.0     52 %   16729
+  Monitor 3                         8.0     50 %    1049
+  Pendant 18                        8.0     65 %     367
+  Chair 14                          8.0     62 %     433
+  Room                              8.0     51 %    6300
+  Column 7                          8.0     65 %     422
+  Pendant 20                        8.0     57 %     218
+  Chair 8                           8.0     57 %     396
+  Pendant 15                        8.0     80 %     193
+  Pendant 17                        8.0     51 %     411
+  Chair 12                          8.0     58 %     551
+  Column 10                         8.0     61 %     272
+  Duct 1                            8.0     50 %    5452
+  Chair 11                          6.8     66 %     186
+  Chair 7                           5.7     63 %    1758
+  Pod desk 3                        5.7     58 %     490
   Window 9                          5.7     65 %    1138
+  Chair 6                           5.7     63 %    1354
+  Chair 5                           5.7     72 %     831
+  Window 16                         5.7     59 %     256
+  Window 11                         5.7     68 %     832
+  Plant 6                           5.7     68 %     729
   Window 4                          5.7     54 %     551
-  Chair 5                           5.7     72 %     635
-  Chair 7                           5.7     60 %    1659
+  Chair 13                          5.7     67 %     268
   Window 12                         5.7     67 %     909
-  Pendant 8                         4.0     93 %     214
-  Window 15                         4.0     79 %     481
+  Pendant 12                        4.0     97 %     271
   Window 14                         4.0     67 %     793
-  Pendant 6                         4.0     93 %     259
-  Window 7                          4.0     86 %    1212
+  Window 17                         4.0     88 %     169
+  Whiteboard                        4.0     87 %     692
+  Exit sign                         4.0     80 %      41
+  Cable tray 1                      4.0     69 %     678
+  Window 7                          4.0     86 %    1218
+  Pendant 9                         4.0     93 %     226
+  Pendant 11                        4.0     91 %     223
+  Window 10                         4.0     77 %     720
+  Window 5                          4.0     66 %    1821
+  Window 15                         4.0     80 %     484
   Window 6                          4.0     75 %    1787
   Pendant 10                        4.0     90 %      63
-  Window 10                         4.0     77 %     720
-  Pendant 12                        4.0     97 %     271
-  Pendant 11                        4.0     91 %     223
-  Pendant 9                         4.0     93 %     226
-  Whiteboard                        4.0     88 %     694
-  Window 17                         4.0     88 %     130
   Plant 4                           4.0     81 %    3783
-  Window 5                          4.0     66 %    1821
-  Cable tray 1                      4.0     69 %     678
-  Chair 8                           4.0     70 %     507
+  Pendant 6                         4.0     93 %     259
   Pendant 19                        4.0     79 %      57
-  Chair 9                           4.0     70 %     494
-  Exit sign                         4.0     80 %      41
+  Pendant 8                         4.0     93 %     214
   Pendant 13                        0.0     96 %     382

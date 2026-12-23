@@ -23,7 +23,7 @@ from scipy.cluster.hierarchy import fcluster, linkage
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parents[1] / "skills" / "cad-anything" / "scripts"))
-from sfmtools import SfM, masks, fit_plane                       # noqa: E402
+from cadanything.sfm import SfM, sam3_masks, fit_plane, points_in_masks, dominant_vertical_plane  # noqa: E402
 from cadanything.knownsize import Ref, scale_from, Catalogue    # noqa: E402
 
 FRAMES = (6, 66, 129, 162, 201, 255)
@@ -34,21 +34,17 @@ EXTRA = {"tiny_house_interior_width": {"kind": "typical", "value": 2350, "lo": 2
                                        "source": "EU road limit 2550 mm outside, minus two framed walls of 50-175 mm"}}
 
 
+def masks(frame):
+    """{label: [(score, mask, box)]} of one frame's SAM 3 outlines (data/sam3_f####.json, 1280 x 720 frames)."""
+    return sam3_masks(HERE / "data" / f"sam3_f{frame:04d}.json", (720, 1280))
+
+
 def per_label(s):
-    out = {}
-    for fr in FRAMES:
-        i = s.index(fr)
-        vis, uv, z = s.visible(i)
-        u, v = uv[vis, 0].astype(int), uv[vis, 1].astype(int)
-        for lab, lst in masks(fr).items():
-            for sc, m, box in lst:
-                if sc >= 0.45:
-                    out.setdefault(lab, set()).update(vis[m[v, u]].tolist())
-    return {k: sorted(v) for k, v in out.items()}
+    return points_in_masks(s, FRAMES, masks, min_score=0.45)
 
 
 def main():
-    s = SfM()
+    s = SfM(HERE / "data" / "sfm.npz")
     lab_pts = per_label(s)
     up0 = -np.mean([r[1] for r in s.R], 0)
     tops = np.array(lab_pts["kitchen counter"] + lab_pts["dining table"])
@@ -59,19 +55,7 @@ def main():
     P = s.X[good]
     cen = np.array([s.centre(i) for i in range(len(s.frames))]).mean(0)
     P = P[np.linalg.norm(P - cen, axis=1) < 140]
-    rng = np.random.default_rng(1)
-    best = None
-    for _ in range(6000):
-        p3 = P[rng.choice(len(P), 3, replace=False)]
-        nn = np.cross(p3[1] - p3[0], p3[2] - p3[0])
-        if np.linalg.norm(nn) < 1e-9:
-            continue
-        nn /= np.linalg.norm(nn)
-        if abs(nn @ up) > 0.05:
-            continue
-        k = (np.abs((P - p3[0]) @ nn) < 0.35).sum()
-        if best is None or k > best[1]:
-            best = (nn, k)
+    best = dominant_vertical_plane(P, up, tol=0.35, iters=6000, max_tilt=0.05, rng=np.random.default_rng(1))
     a = best[0] - (best[0] @ up) * up; a /= np.linalg.norm(a)
     b = np.cross(up, a)
     if np.mean([r[2] for r in s.R], 0) @ b > 0:          # x (= -b) runs the way the camera looks: toward the kitchen
