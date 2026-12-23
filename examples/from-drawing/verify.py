@@ -22,6 +22,7 @@ from pathlib import Path
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
+DATE = "2026-12-23"                      # title-block date of the drawings (SOURCE_DATE_EPOCH wins when set)
 sys.path.insert(0, str(HERE.parents[1] / "skills" / "cad-anything" / "scripts"))
 sys.path.insert(0, str(HERE))
 import cadquery as cq                                                   # noqa: E402
@@ -306,7 +307,7 @@ def redraw(B, shape, meas, dims):
     matplotlib.rcParams["hatch.linewidth"] = 0.25 * GD.PT        # hatching is a thin line too (ISO 128)
     V = views(shape)
     sc = 2.0                                                    # 1:2
-    ds = DrawingSet("CAR BODY SIDE BEARING", "FD-001", scale=sc)
+    ds = DrawingSet("CAR BODY SIDE BEARING", "FD-001", scale=sc, date=DATE)
     sh = ds.sheet("REDRAWN FROM SHOP SKETCHING, PLATE S8 (1919)")
     sh.scale_txt = "1:2"
     p = lambda x, y, z: (x * IN, y * IN, z * IN)

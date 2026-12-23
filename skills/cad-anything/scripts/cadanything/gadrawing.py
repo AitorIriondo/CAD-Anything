@@ -20,11 +20,12 @@ loose B-spline bounding boxes.
 """
 from __future__ import annotations
 
-import datetime
 import math
 from pathlib import Path
 
 import numpy as np
+
+from .drawing import sheet_date
 
 A3 = (420.0, 297.0)
 TXT = 2.5
@@ -501,7 +502,7 @@ class Sheet:
         lab(tx0 + 81, 40, "SHEET"); self.text(tx0 + 90, 35, f"{sheet_no}/{sheets}", h=2.8)
         lab(tx0 + 101, 40, "REV"); self.text(tx0 + 109, 35, revision, h=2.8)
         lab(tx0 + 1.5, 29, "DRAWN"); self.text(tx0 + 1.5, 24.5, "CAD-Anything", h=2.1, ha="left")
-        lab(tx0 + 41, 29, "DATE"); self.text(tx0 + 41, 24.5, datetime.date.today().isoformat(), h=2.1, ha="left")
+        lab(tx0 + 41, 29, "DATE"); self.text(tx0 + 41, 24.5, sheet_date(self.ds.date), h=2.1, ha="left")
         lab(tx0 + 81, 29, "UNITS / SIZE"); self.text(tx0 + 81, 24.5, "mm / A3", h=2.1, ha="left")
         lab(tx0 + 1.5, 19, "SOURCE"); self.text(tx0 + 1.5, 14.5, source, h=min(1.8, 37.0 / (0.6 * max(len(source), 1))), ha="left")
         lab(tx0 + 41, 19, "OVERALL L x W x H"); self.text(tx0 + 41, 14.5, overall, h=2.0, ha="left")
@@ -525,8 +526,9 @@ class Sheet:
 
 
 class DrawingSet:
-    def __init__(self, title, number, scale=25):
-        self.title, self.number, self.scale = title, number, scale
+    def __init__(self, title, number, scale=25, date=None):
+        """date: the title-block date, YYYY-MM-DD (SOURCE_DATE_EPOCH wins when set; None = today)."""
+        self.title, self.number, self.scale, self.date = title, number, scale, date
         self.sheets = []
 
     def sheet(self, title, size=A3):
@@ -540,7 +542,7 @@ class DrawingSet:
         out = Path(out)
         out.parent.mkdir(parents=True, exist_ok=True)
         n = len(self.sheets)
-        with PdfPages(out) as pdf:
+        with PdfPages(out, metadata={"CreationDate": None}) as pdf:
             for i, s in enumerate(self.sheets, start=1):
                 s.title_block(f"{self.number}-{i}", i, n, getattr(s, "scale_txt", f"1:{self.scale}"), source, overall, revision)
                 pdf.savefig(s.fig)

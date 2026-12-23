@@ -102,7 +102,7 @@ def edge_agreement(model, cam, photo, scale=0.5, canny=(60, 160), max_px=25, tol
         if sel.sum() >= 20:
             objs[o] = (float(np.median(d[sel])), float((d[sel] <= tol_px).mean()), int(sel.sum()))
     return {"median_px": float(np.median(d)) if len(d) else None, "within": float((d <= tol_px).mean()) if len(d) else None, "tol_px": tol_px,
-            "edge_pixels": int(me.sum()), "objects": dict(sorted(objs.items(), key=lambda kv: -kv[1][0]))}
+            "edge_pixels": int(me.sum()), "objects": dict(sorted(objs.items(), key=lambda kv: (-kv[1][0], kv[0])))}
 
 
 def exposure_offset(photo, render, patches, scale=None):

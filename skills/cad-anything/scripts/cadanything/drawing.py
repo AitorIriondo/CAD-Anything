@@ -11,10 +11,14 @@ cfg (all optional): "sections": [(letter, "z" | "y", position mm)]; "details": [
 (u0, u1, w0, w1) region in that view's paper axes in model mm, scale factor)]; "notes": [...];
 "finish": {material: text}; "iso": (x0, y0, size) paper mm; "colours": {material: (r, g, b)} for the isometric.
 Write a PDF for the drawing and a PNG to look at; say where the numbers come from.
+
+Reproducible files: the title-block date is SOURCE_DATE_EPOCH when that is set, else the `date` given (an
+example passes its DATE constant), else today; a PDF or SVG carries no creation date.
 """
 import argparse
 import datetime
 import math
+import os
 import re
 import sys
 from collections import OrderedDict
@@ -28,6 +32,20 @@ VIEWS = {"front": ((1, 0, 0), (0, 1, 0)), "left": ((0, -1, 0), (1, 0, 0)), "top"
 SCALES = (1, 2, 5, 10, 20, 50, 100, 200, 500)
 TXT = 2.5                                   # dimension text height, mm
 PT = 72 / 25.4                              # points per mm
+
+
+def sheet_date(date=None):
+    """The title-block date as YYYY-MM-DD: SOURCE_DATE_EPOCH (UTC) when it is set, else `date`, else today."""
+    sde = os.environ.get("SOURCE_DATE_EPOCH")
+    if sde:
+        return datetime.datetime.fromtimestamp(int(sde), datetime.timezone.utc).date().isoformat()
+    return str(date) if date else datetime.date.today().isoformat()
+
+
+def save_metadata(out):
+    """savefig metadata that leaves the creation date out of a PDF or SVG, so a rebuild writes the same bytes."""
+    ext = Path(out).suffix.lower()
+    return {"CreationDate": None} if ext == ".pdf" else {"Date": None} if ext == ".svg" else None
 
 
 # ISO 128 line types: two widths in the ratio 1:2 (0.25 and 0.5 mm, with 0.7 mm for the frame), all black.
@@ -209,10 +227,10 @@ def section_faces(shape, axis, pos, v, xax, yax):
 EVID = {"measured": "M", "stated": "S", "estimated": "E", "typical": "T", "guessed": "G"}
 
 
-def draw(model, out, title=None, number=None, cfg=None, hidden=True):
+def draw(model, out, title=None, number=None, cfg=None, hidden=True, date=None):
     """Draw a cadanything Model (or one object of it) to `out` (.pdf, .png or .svg). Returns (bbox, parts, scale).
     Library objects face -y; cfg["front"] = "-y" (default) turns them so their front is the FRONT VIEW (the drawing's
-    front view looks along -x); use "+x" for models built facing +x."""
+    front view looks along -x); use "+x" for models built facing +x. date: the title-block date (see sheet_date)."""
     cfg = dict(cfg or {})
     if cfg.get("front", "-y") == "-y":
         from .model import Model, Part
@@ -220,10 +238,10 @@ def draw(model, out, title=None, number=None, cfg=None, hidden=True):
         for p in model.parts:
             m2.parts.append(Part(p.label, p.shape.rotate((0, 0, 0), (0, 0, 1), 90), p.material, p.evidence))
         model = m2
-    return cad_drawing(model, out, title, number, cfg, hidden)
+    return cad_drawing(model, out, title, number, cfg, hidden, date)
 
 
-def cad_drawing(model, out, title=None, number=None, cfg=None, hidden=True):
+def cad_drawing(model, out, title=None, number=None, cfg=None, hidden=True, date=None):
     import cadquery as cq
     import matplotlib
     matplotlib.use("Agg")
@@ -544,7 +562,7 @@ def cad_drawing(model, out, title=None, number=None, cfg=None, hidden=True):
     lab(352, 40, "SCALE"); S.text(361, 35, f"1:{ratio}", h=3.0)
     lab(372, 40, "SHEET / SIZE"); S.text(390, 35, "1/1   A3", h=2.8)
     lab(tx0 + 1.5, 29, "DRAWN"); S.text(tx0 + 1.5, 24.5, "CAD-Anything", h=2.1, ha="left")
-    lab(332, 29, "DATE"); S.text(332, 24.5, datetime.date.today().isoformat(), h=2.1, ha="left")
+    lab(332, 29, "DATE"); S.text(332, 24.5, sheet_date(date), h=2.1, ha="left")
     lab(372, 29, "UNITS / TOLERANCES"); S.text(372, 24.5, "mm / ISO 2768-mK", h=2.1, ha="left")
     lab(tx0 + 1.5, 19, "SOURCE")
     src_txt = ", ".join(s_.get("file", "") for s_ in (model.sources or [])) or func
@@ -557,7 +575,7 @@ def cad_drawing(model, out, title=None, number=None, cfg=None, hidden=True):
     S.line([(sx - 1.5, sy), (sx + 9.5, sy)], 0.13, ls=(0, (6, 1, 1, 1)))
     S.circle((sx + 19, sy), 3.8, 0.25); S.circle((sx + 19, sy), 2.0, 0.25)
     S.line([(sx + 14, sy), (sx + 24, sy)], 0.13, ls=(0, (6, 1, 1, 1))); S.line([(sx + 19, sy - 5), (sx + 19, sy + 5)], 0.13, ls=(0, (6, 1, 1, 1)))
-    fig.savefig(out, dpi=200)
+    fig.savefig(out, dpi=200, metadata=save_metadata(out))
     plt.close(fig)
     return bb, len(shapes), ratio
 
@@ -591,5 +609,5 @@ def photo_drawing(image, out, crop=None, dims=(), notes=(), title=""):
         ax.plot([x], [y], "o", ms=4, color="#d00000")
         ax.text(x + 8, y - 8, text, fontsize=8, color="#111", bbox=dict(fc="white", ec="#666", lw=0.4, pad=1.5, alpha=0.9))
     fig.text(0.01, 0.995, title or Path(image).name, va="top", fontsize=10)
-    fig.savefig(out, dpi=150)
+    fig.savefig(out, dpi=150, metadata=save_metadata(out))
     plt.close(fig)

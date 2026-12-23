@@ -12,6 +12,7 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+DATE = "2026-12-23"                      # title-block date of the drawings (SOURCE_DATE_EPOCH wins when set)
 sys.path.insert(0, str(HERE.parents[1] / "skills" / "cad-anything" / "scripts"))
 from cadanything import shapes as S                                   # noqa: E402
 from cadanything.camera import Camera                                 # noqa: E402
@@ -359,7 +360,7 @@ def outputs(m, out):
     d = out / "drawings"; d.mkdir(exist_ok=True)
     for obj, (num, cfg) in DRAWINGS.items():
         for ext in ("pdf", "png"):
-            draw(m.object_model(obj), d / f"{num}_{obj.lower().replace(' ', '-')}.{ext}", title=obj, number=num, cfg=cfg)
+            draw(m.object_model(obj), d / f"{num}_{obj.lower().replace(' ', '-')}.{ext}", title=obj, number=num, cfg=cfg, date=DATE)
     print("drawings:", len(DRAWINGS))
 
 

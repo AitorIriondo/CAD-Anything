@@ -16,6 +16,7 @@ import cv2
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
+DATE = "2026-12-23"                      # title-block date of the drawings (SOURCE_DATE_EPOCH wins when set)
 sys.path.insert(0, str(HERE.parents[1] / "skills" / "cad-anything" / "scripts"))
 from cadanything import shapes as S                                         # noqa: E402
 from cadanything.fit import fit_pose, iou_at, mesh_of, silhouette, caster_points, base_centre, fit_star  # noqa: E402
@@ -864,7 +865,7 @@ def outputs(m, out):
         if obj in m.local:
             dm = drawing_model(m.object_model(obj), obj)
             for ext in ("pdf", "png"):
-                draw(dm, d / f"{num}_{obj.lower().replace(' ', '-')}.{ext}", title=obj, number=num, cfg=cfg)
+                draw(dm, d / f"{num}_{obj.lower().replace(' ', '-')}.{ext}", title=obj, number=num, cfg=cfg, date=DATE)
 
 
 if __name__ == "__main__":
