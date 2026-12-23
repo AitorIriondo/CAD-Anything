@@ -21,7 +21,7 @@ description into CAD solids, then check, render and draw them.
 
 #### Measuring
 - `knownsize`: scale from several objects of known size combined, with hold-out checks and outlier rejection, from a
-  catalogue of typical sizes (`data/known_sizes.json`).
+  catalogue of typical sizes (`data/known_sizes.json`), and `check_holdouts` for sizes that another solver produced.
 - `camera`, `vps`: camera from vanishing points (sequential RANSAC on line segments), the principal-point row from
   three vanishing points, focal length, and radial distortion from straight lines.
 - `grid`: a pegboard or tile grid as a ruler (dot detection, a grid fit per panel, a joint camera solve).
@@ -32,19 +32,22 @@ description into CAD solids, then check, render and draw them.
 
 #### Building
 - `frommask`: solids from outlines (rounded extrusions with holes, lathed parts, bands, standing boxes).
-- `library`: furniture, interior fittings, office pieces (task chair, monitor, ring desk, pendants, ducts, steel
-  windows, whiteboard, floor boards) and plants (including split Monstera leaves).
+- `library`: furniture, interior fittings, office pieces (task chair, monitor, ring desk, sit-stand desk, pendants,
+  ducts, steel windows, whiteboard, floor boards) and plants (including split Monstera leaves).
 - Evidence on every part: measured, stated, estimated, typical or guessed.
 
 #### Checking
-- `check`: penetrations, floating parts and missing support between parts.
-- `overlay.edge_agreement`: how closely the model's edges meet the edges of its source images.
+- `check`: penetrations, floating parts and missing support between parts, with the skipped, allowed and exempted
+  objects listed in the report.
+- `overlay.edge_agreement`: how closely the model's edges meet the edges of its source images; a median at the cap
+  is written ">= 25 (cap)" (`overlay.px_text`).
 
 #### Rendering and drawing
 - `render_blender`: Blender Cycles renders and animations (`render_animation`, H.264 through imageio-ffmpeg),
   colours from a light-corrected `colour.Palette` (never photo pixels), finer meshes with CAD normals for large parts.
 - `drawing`: A3 drawings of parts with ISO conventions (running dimensions without repeating the overall size,
-  diameter callouts outside the views).
+  diameter callouts outside the views), reproducible from one build to the next (no PDF creation date; the
+  title-block date from `SOURCE_DATE_EPOCH` or a fixed date).
 - `gadrawing`: general-arrangement drawing sets for large curved assemblies (silhouettes from hidden-line removal,
   sizes from the mesh, sections, tables, annotations that never overlap).
 - `parallel.pmap`: parallel builds with per-job timeouts and a cache.
