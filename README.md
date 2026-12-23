@@ -81,8 +81,8 @@ bearing for U.P. refrigerator cars" in third-angle projection with hidden lines 
 written dimensions and fitted the scale of the scan over the 20 longest ones (74.17 px per inch; the drawn lengths
 agree with the written ones with a median difference of 0.027 in). The part was then rebuilt as one solid, and the
 solid was drawn again as [FD-001](examples/from-drawing/out/drawings/FD-001_side_bearing.pdf), an A3 sheet at 1:2 in
-mm with the views of the original, the line types of ISO 128 and every dimension given once. The draftsman drew the
-bosses with a radius of 0.85 in and wrote ¾ R. In such cases, the written size is used in the model and the
+mm with the views of the original, the line types of ISO 128 and every dimension given once. The bosses are drawn
+with a radius of 0.85 in, while the radius written on the drawing is ¾ in. In such cases, the written size is used in the model and the
 difference is reported.
 
 ![31 of 31 written sizes met; median outline distance 0.48 mm; scan scale 74.17 px/in; the one clear disagreement, written 3/4 R and drawn 0.85 R](docs/media/numbers_drawing.png)
