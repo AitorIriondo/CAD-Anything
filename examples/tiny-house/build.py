@@ -39,6 +39,10 @@ def cam_of(frame):
     return Camera(np.array(c["pos"]), np.array(c["R"]), MEAS["f_px"], w, h, MEAS["cx"], MEAS["cy"])
 
 
+TALL_X, TALL_W = 2450, 600                  # the tall white unit on the right side: centre x and width, mm
+LAMP_SPREAD, LAMP_LEG_R, LAMP_CLEAR = 330, 11, 20   # floor lamp: leg spread and radius; its clearance to the tall unit
+
+
 def box(lab, k=0):
     o = OBJ[lab][k]
     return np.array(o["lo"]), np.array(o["hi"])
@@ -212,7 +216,7 @@ def kitchen(m):
     m.add("Towel | cloth", S.bx(L_END - d - 8, L_END - d - 2, 760, 970, 560, 880), "towel_check")
     m.evidence("Towel", "measured", "its 181 points on the door", 15)
     # tall white unit on the right side
-    m.add("Tall unit | body", S.rounded_box(600, 620, EAVE - 10, r_v=4, at=(2450, 310, 0)), "column_white")
+    m.add("Tall unit | body", S.rounded_box(TALL_W, 620, EAVE - 10, r_v=4, at=(TALL_X, 310, 0)), "column_white")
     m.evidence("Tall unit", "estimated", "28 points on its face (x 1920-2976, y up to 588 mm); its depth typical", 120)
 
 
@@ -298,9 +302,14 @@ def walls_decor(m):
 
 def lights(m):
     lo, hi = box("floor lamp", 0)
-    lx, ly = (lo[0] + hi[0]) / 2, 330.0
-    m.extend("Floor lamp", I.tripod_floor_lamp(h=1600, shade_r=210, shade_h=300, bulb_mat="lamp_glow"), x=lx, y=ly)
-    m.evidence("Floor lamp", "measured", "its shade's points (x 1787-1923 mm); size typical", 60)
+    # x from its shade's points, but no further than leaves its nearest leg (at 30 deg, spread x cos 30) LAMP_CLEAR mm
+    # short of the tall unit: the legs are typical, and a new SfM solution (another scale) must not push one into it
+    x_max = TALL_X - TALL_W / 2 - LAMP_SPREAD * np.cos(np.radians(30)) - LAMP_LEG_R - LAMP_CLEAR
+    lx, ly = min((lo[0] + hi[0]) / 2, x_max), 330.0
+    m.extend("Floor lamp", I.tripod_floor_lamp(h=1600, shade_r=210, shade_h=300, spread=LAMP_SPREAD, leg_r=LAMP_LEG_R,
+                                               bulb_mat="lamp_glow"), x=lx, y=ly)
+    m.evidence("Floor lamp", "measured", f"its shade's points (x {lo[0]:.0f}-{hi[0]:.0f} mm), placed at x {lx:.0f} mm "
+               f"to keep its legs {LAMP_CLEAR} mm clear of the tall unit; size typical", 60)
     lo, hi = box("lamp shade", 0)
     px, py = (lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2
     m.add("Pendant | crystal drum", S.cyl(150, 140, at=(px, py, lo[2] - 60)), "crystal")

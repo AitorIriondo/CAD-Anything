@@ -17,7 +17,7 @@ it is not linked here. The author's name is in the file name, so the credit stay
 
 ## What came out
 
-- **44 objects, 351 parts**, CadQuery solids in millimetres, all built from parametric pieces
+- **44 objects, 357 parts**, CadQuery solids in millimetres, all built from parametric pieces
   (`cadanything.library.interior`, added for this example):
   - **room:** the floor boards; four walls of pine planks on their backing, with the window openings; the gabled
     ceiling of boards with a ridge beam and rafters; the gable window;
@@ -26,7 +26,10 @@ it is not linked here. The author's name is in the file name, so the credit stay
   - **dining:** the dining peninsula with its rounded end, two X-back counter chairs, and three place settings
     (mat, plate, bowl), with amber glasses and candles;
   - **walls:** three wall shelves with their plants and vases, the picture frames, the round wall planter;
-  - **light:** the tripod floor lamp and the pendant.
+  - **light:** the tripod floor lamp and the pendant. The lamp's x comes from its shade's points (x 1787 to 1923 mm),
+    and the lamp is moved back where needed, so that its nearest leg stays 20 mm clear of the tall unit. With the
+    shipped solution it stands at x 1833 mm (`out/evidence.md`). Before this limit was added, a new solution with a
+    3.3 % larger scale put a leg 155 mm into the tall unit.
 - `out/tiny-house.step` and `out/tiny-house.glb`. Run `build.py` to make them; they are not kept in the repository.
 - [Drawings](out/drawings/) of a chair, the peninsula and the kitchen's end run.
 - [`out/evidence.md`](out/evidence.md) says how each object is known, and [`out/check.txt`](out/check.txt) shows
@@ -45,7 +48,8 @@ it is not linked here. The author's name is in the file name, so the credit stay
    every horizontal edge.
 2. **Up, axes and the floor** ([`measure.py`](measure.py)):
    - **up:** the normal of the counter and dining tops, fitted to their points;
-   - **the house's axis:** the biggest wall, which has the shelves;
+   - **the house's axis:** the biggest wall, which has the shelves. The camera walks in along the house, so when it
+     looks along the normal of the plane that was found, that plane is an end wall and the axes are turned by 90°;
    - **the floor:** the plane of the points on the floor boards.
 3. **Objects from outlines.**
    - **Outlines:** SAM 3 outlined 35 kinds of things in six frames.
@@ -104,8 +108,18 @@ give.
 ## Run it
 
 ```
-python examples/tiny-house/reconstruct.py   # the video -> data/sfm.npz (needs pycolmap)
+python examples/tiny-house/reconstruct.py   # the video -> data/sfm_new.npz, compared with data/sfm.npz (needs pycolmap)
 python examples/tiny-house/measure.py       # -> measurements.json (scale, axes, objects, cameras)
 python examples/tiny-house/build.py         # -> STEP, GLB, evidence, check, drawings
 python examples/tiny-house/render.py --hero # renders from the video's cameras and new views
 ```
+
+COLMAP is not deterministic, so every run of `reconstruct.py` gives a slightly different solution. The numbers on this
+page come from the shipped `data/sfm.npz`, which `reconstruct.py` keeps unless `--overwrite` is given. By default the
+new solution is written to `data/sfm_new.npz`, and its statistics and its scale are printed next to the shipped ones
+(`--compare` prints the table again without a new solve). Three new runs on 2026-12-23 gave 6,691, 6,265 and 6,654
+points, against 6,855 in the shipped file. The first and the third were measured, with a scale of 29.72 and 29.37 mm
+per unit. That is +3.3 % and +2.1 % against 28.77, about one stated uncertainty (± 3.2 %) and less. With the third,
+`measure.py` first took an end wall for the house's axis, which the axis test of step 2 now catches, and `build.py`
+then reported 0 penetrations, 0 floating and 0 unsupported objects. To build from a new solution, copy `data/sfm_new.npz` over
+`data/sfm.npz`; `git checkout examples/tiny-house/data/sfm.npz` brings the shipped one back.

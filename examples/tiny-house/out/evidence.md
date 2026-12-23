@@ -13,7 +13,7 @@ Objects by evidence: measured 32, estimated 11, guessed 1
 | End wall | measured | the kitchen end: points on the planks around the window (median x 3783 mm at the first scale) | ± 40 mm | 26 × 2413 × 3200 |
 | Faucet | measured | its points; shape typical (a tall swan neck) | ± 30 mm | 248 × 52 × 351 |
 | Floor | measured | plane of the points on the floor boards; board width typical (140 mm) | ± 15 mm | 3788 × 2411 × 14 |
-| Floor lamp | measured | its shade's points (x 1787-1923 mm); size typical | ± 60 mm | 593 × 551 × 1603 |
+| Floor lamp | measured | its shade's points (x 1787-1923 mm), placed at x 1833 mm to keep its legs 20 mm clear of the tall unit; size typical | ± 60 mm | 593 × 551 × 1603 |
 | Gable window | measured | points on its frame at z 2750-3080 mm | ± 40 mm | 70 × 1100 × 330 |
 | Kitchen end run | measured | top at the measured counter height (922 mm); front from the doors' points; depth typical (600) | ± 30 mm | 620 × 1853 × 922 |
 | Kitchen wall run | measured | along the shelf wall from x 2400 mm (the counter's points); depth typical | ± 40 mm | 769 × 620 × 922 |

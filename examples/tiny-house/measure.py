@@ -43,8 +43,10 @@ def per_label(s):
     return points_in_masks(s, FRAMES, masks, min_score=0.45)
 
 
-def main():
-    s = SfM(HERE / "data" / "sfm.npz")
+def main(sfm_path=HERE / "data" / "sfm.npz", write=True):
+    """Measure on one SfM solution. write=False only prints and returns the numbers (reconstruct.py uses it to
+    compare a new solution with the shipped one)."""
+    s = SfM(sfm_path)
     lab_pts = per_label(s)
     up0 = -np.mean([r[1] for r in s.R], 0)
     tops = np.array(lab_pts["kitchen counter"] + lab_pts["dining table"])
@@ -58,6 +60,9 @@ def main():
     best = dominant_vertical_plane(P, up, tol=0.35, iters=6000, max_tilt=0.05, rng=np.random.default_rng(1))
     a = best[0] - (best[0] @ up) * up; a /= np.linalg.norm(a)
     b = np.cross(up, a)
+    look = np.mean([r[2] for r in s.R], 0)               # the camera walks in along the house, so it looks along x
+    if abs(look @ a) > abs(look @ b):                    # the plane found is an end wall: turn the axes by 90 deg
+        a, b = b, -a
     if np.mean([r[2] for r in s.R], 0) @ b > 0:          # x (= -b) runs the way the camera looks: toward the kitchen
         a, b = -a, -b
     h_top = c_top @ up
@@ -153,10 +158,13 @@ def main():
         "objects": objects, "cameras": cams,
         "frame_axes": {"up": up.tolist(), "a": a.tolist(), "b": b.tolist(), "h_floor": float(h_floor)},
     }
-    (HERE / "measurements.json").write_text(json.dumps(out, indent=1))
-    np.save(HERE.parents[1] / "work" / "tiny-house" / "points_world.npy", np.c_[Wall, s.rgb[good]])
+    if write:
+        (HERE / "measurements.json").write_text(json.dumps(out, indent=1))
+        (HERE.parents[1] / "work" / "tiny-house").mkdir(parents=True, exist_ok=True)
+        np.save(HERE.parents[1] / "work" / "tiny-house" / "points_world.npy", np.c_[Wall, s.rgb[good]])
     print(f"scale {K:.2f} mm per unit; counter {counter_h * K:.0f} mm, plates {plate_d * K:.0f}, glasses {glass_h * K:.0f}, "
           f"width {width * K:.0f}; camera height {np.mean([c['pos'][2] for c in cams]):.0f} mm on average")
+    return out
 
 
 if __name__ == "__main__":

@@ -13,3 +13,4 @@ examples/*/.cache/
 !examples/*/out/drawings/*.png
 build/
 *.egg-info/
+examples/tiny-house/data/sfm_new.npz
