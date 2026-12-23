@@ -2,7 +2,7 @@
 import os, sys, unittest
 import numpy as np
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "skills", "cad-anything", "scripts"))
-from cadanything.knownsize import Ref, scale_from, Catalogue
+from cadanything.knownsize import Ref, scale_from, Catalogue, check_holdouts
 
 TRUE = 1234.0          # mm per model unit
 
@@ -39,6 +39,20 @@ class KnownSize(unittest.TestCase):
     def test_custom_size(self):
         r = scale_from([Ref("stated", 2.0, "sofa length from the text", value=2200.0)])
         self.assertAlmostEqual(r.scale, 1100.0, 6)
+
+
+    def test_check_holdouts_from_another_solver(self):
+        r = check_holdouts({"us_wall_plate_height": (114.9, "wall plate"), "ceiling_height_us_9ft": 2741,
+                            "sticky_pad_side": 118}, rel_sigma=0.01)
+        ok = {row.ref.key: row.ok for row in r.checks}
+        self.assertTrue(ok["us_wall_plate_height"]); self.assertTrue(ok["ceiling_height_us_9ft"])
+        self.assertFalse(ok["sticky_pad_side"]); self.assertFalse(r.passed)
+        md = r.markdown()
+        self.assertIn("wall plate: measured 115 mm, known 114.3 mm -> **passes**", md)
+        self.assertIn("**FAILS**", md)
+        # the widening by two sigmas of the solver's scale, as for the hold-outs of scale_from
+        self.assertFalse(check_holdouts({"a4_long": 300.5}).passed)
+        self.assertTrue(check_holdouts({"a4_long": 300.5}, rel_sigma=0.01).passed)
 
     def test_new_catalogue_entries_have_sources(self):
         cat = Catalogue.default()

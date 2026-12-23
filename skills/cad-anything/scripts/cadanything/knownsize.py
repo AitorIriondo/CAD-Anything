@@ -15,6 +15,10 @@ whose own scale disagrees with the others by more than `z_max` combined sigmas i
 out (usually it is the wrong object: a cabinet taken for a door, a 27 in monitor for a 24 in). Hold-out references
 never set the scale; each is predicted from it and passes when the prediction lies inside its known range widened
 by two sigmas of the scale. Nothing here changes a known size to make a fit look better.
+
+A joint solve (camera, room and objects in one least-squares fit) may set its own scale. Its hold-outs still go
+through the catalogue: `check_holdouts({"us_wall_plate_height": 114.9, ...}, rel_sigma=0.01)` judges sizes in mm
+from such a solver the same way and gives the same markdown table.
 """
 from __future__ import annotations
 
@@ -96,6 +100,19 @@ class ScaleResult:
         return all(r.ok for r in self.checks)
 
     def markdown(self):
+        if not self.used:                            # check_holdouts: sizes from another solver, no scale set here
+            L = ["## Hold-out checks of sizes from another solver", "",
+                 f"The solver's scale has ± {100 * self.rel_sigma:.1f} % (1 sigma); each size passes inside its known range "
+                 "widened by two of those sigmas.", "",
+                 "| reference | role | known (mm) | measured (mm) | known / measured | ± | z |", "|---|---|---|---|---|---|---|"]
+            for r in self.rows:
+                L.append(f"| {r.ref.label or r.ref.key} ({r.ref.key}) | {r.role} | {r.known_mm:g} | {r.ref.measured:.4g} | "
+                         f"{r.scale:.4g} | {100 * r.rel_sigma:.1f} % | {r.z:+.1f} |")
+            L += ["", "Hold-out checks:", ""]
+            for r in self.checks:
+                L.append(f"- {r.ref.label or r.ref.key}: measured {r.predicted_mm:.0f} mm, known {r.known_mm:g} mm -> "
+                         + ("**passes**" if r.ok else "**FAILS**: look for a wrong identification or a measuring error"))
+            return "\n".join(L)
         L = ["## Scale from known sizes", "",
              f"Scale **{self.scale:.4g} mm per model unit, ± {100 * self.rel_sigma:.1f} %** (1 sigma), from "
              f"{len(self.used)} reference(s)" + (f"; spread of the references {self.chi2_dof:.2f} x what their "
@@ -165,3 +182,27 @@ def scale_from(refs, catalogue=None, z_max=3.0):
         widen = 2 * res.rel_sigma * r.predicted_mm
         r.ok = lo - widen <= r.predicted_mm <= hi + widen
     return res
+
+
+def check_holdouts(values, catalogue=None, rel_sigma=0.0):
+    """Hold-out checks for sizes in mm that another solver produced (a joint fit of camera, room and objects).
+
+    values: {key: mm}, {key: (mm, label)} or a list of Ref whose `measured` is in mm. rel_sigma: the relative 1-sigma
+    uncertainty of that solver's scale. Each size passes when it lies inside its catalogue range widened by two
+    sigmas, as the hold-outs of scale_from are judged. Returns a ScaleResult with scale 1 and only hold-out rows
+    (`.passed`, `.checks`, `.markdown()`)."""
+    cat = catalogue or Catalogue.default()
+    if isinstance(values, dict):
+        refs = [Ref(k, *(v if isinstance(v, (tuple, list)) else (v,)), holdout=True) for k, v in values.items()]
+    else:
+        refs = list(values)
+    rows = []
+    for r in refs:
+        v, s_k, (lo, hi) = _known(r, cat)
+        row = Row(r, v, v / r.measured, math.hypot(s_k, _meas_rel(r)), role="holdout")
+        row.z = math.log(row.scale) / math.hypot(row.rel_sigma, rel_sigma)
+        row.predicted_mm = float(r.measured)
+        widen = 2 * rel_sigma * row.predicted_mm
+        row.ok = lo - widen <= row.predicted_mm <= hi + widen
+        rows.append(row)
+    return ScaleResult(1.0, rel_sigma, rows, None)
