@@ -7,7 +7,7 @@ on the right is a projection of the solid.*
 
 | | |
 |---|---|
-| ![](out/render.png) | ![](out/render_back.png) |
+| ![](out/render.jpg) | ![](out/render_back.jpg) |
 
 *The model rendered in Blender. Turned over (right), it shows what the drawing only gives in hidden lines and
 sections: the two pockets are open at the back, and the middle rib has a curved back edge.*
@@ -153,7 +153,7 @@ rolls.
 python examples/from-drawing/measure.py   # the PDF -> data/plate_S8.png, measurements.json, out/reading.md
 python examples/from-drawing/build.py     # the model -> STEP, GLB, evidence.md, dimensions.md
 python examples/from-drawing/verify.py    # overlay.jpg, deviation.md, the redrawn sheet, compare.jpg
-python examples/from-drawing/render.py    # Blender stills: render.png, render_back.png
+python examples/from-drawing/render.py    # Blender stills: render.jpg, render_back.jpg
 ```
 
 `measure.py` needs `pypdfium2` to read the PDF (`pip install pypdfium2`).
